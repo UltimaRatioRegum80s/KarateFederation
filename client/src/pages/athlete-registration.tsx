@@ -26,19 +26,10 @@ export default function AthleteRegistration() {
       firstName: '',
       secondName: '',
       surname: '',
-      email: '',
-      phone: '',
       dateOfBirth: '',
       gender: '',
       style: '',
       dojo: '',
-      city: '',
-      region: '',
-      belt: '',
-      category: '',
-      emergencyContactName: '',
-      emergencyContactPhone: '',
-      medicalConditions: '',
     }
   });
 
@@ -188,7 +179,7 @@ export default function AthleteRegistration() {
                   </div>
 
                   <div>
-                    <Label htmlFor="surname">Last Name *</Label>
+                    <Label htmlFor="surname">Surname *</Label>
                     <Input
                       id="surname"
                       {...form.register('surname')}
@@ -202,10 +193,11 @@ export default function AthleteRegistration() {
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   <div>
-                    <Label htmlFor="secondName">Second Name</Label>
+                    <Label htmlFor="secondName">2nd Name</Label>
                     <Input
                       id="secondName"
                       {...form.register('secondName')}
+                      placeholder="Optional middle name"
                     />
                   </div>
 
@@ -219,35 +211,6 @@ export default function AthleteRegistration() {
                     />
                     {form.formState.errors.dateOfBirth && (
                       <p className="text-red-500 text-sm mt-1">{form.formState.errors.dateOfBirth.message}</p>
-                    )}
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                  <div>
-                    <Label htmlFor="email">Email Address *</Label>
-                    <Input
-                      id="email"
-                      type="email"
-                      {...form.register('email')}
-                      className={form.formState.errors.email ? 'border-red-500' : ''}
-                    />
-                    {form.formState.errors.email && (
-                      <p className="text-red-500 text-sm mt-1">{form.formState.errors.email.message}</p>
-                    )}
-                  </div>
-
-                  <div>
-                    <Label htmlFor="phone">Phone Number *</Label>
-                    <Input
-                      id="phone"
-                      type="tel"
-                      placeholder="+264 XX XXX XXXX"
-                      {...form.register('phone')}
-                      className={form.formState.errors.phone ? 'border-red-500' : ''}
-                    />
-                    {form.formState.errors.phone && (
-                      <p className="text-red-500 text-sm mt-1">{form.formState.errors.phone.message}</p>
                     )}
                   </div>
                 </div>
@@ -292,116 +255,15 @@ export default function AthleteRegistration() {
                   </div>
 
                   <div>
-                    <Label htmlFor="belt">Current Belt Rank *</Label>
-                    <Select onValueChange={(value) => form.setValue('belt', value)}>
-                      <SelectTrigger className={form.formState.errors.belt ? 'border-red-500' : ''}>
-                        <SelectValue placeholder="Select your belt rank" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {belts.map((belt) => (
-                          <SelectItem key={belt} value={belt}>{belt}</SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                    {form.formState.errors.belt && (
-                      <p className="text-red-500 text-sm mt-1">{form.formState.errors.belt.message}</p>
-                    )}
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                  <div>
-                    <Label htmlFor="dojo">Dojo / Club Name *</Label>
+                    <Label htmlFor="dojo">Dojo / City *</Label>
                     <Input
                       id="dojo"
                       {...form.register('dojo')}
-                      placeholder="Enter your club name"
+                      placeholder="Enter your dojo or city"
                       className={form.formState.errors.dojo ? 'border-red-500' : ''}
                     />
                     {form.formState.errors.dojo && (
                       <p className="text-red-500 text-sm mt-1">{form.formState.errors.dojo.message}</p>
-                    )}
-                  </div>
-
-                  <div>
-                    <Label htmlFor="city">City *</Label>
-                    <Input
-                      id="city"
-                      {...form.register('city')}
-                      placeholder="Enter your city"
-                      className={form.formState.errors.city ? 'border-red-500' : ''}
-                    />
-                    {form.formState.errors.city && (
-                      <p className="text-red-500 text-sm mt-1">{form.formState.errors.city.message}</p>
-                    )}
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                  <div>
-                    <Label htmlFor="region">Region *</Label>
-                    <Select onValueChange={(value) => form.setValue('region', value)}>
-                      <SelectTrigger className={form.formState.errors.region ? 'border-red-500' : ''}>
-                        <SelectValue placeholder="Select your region" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {regions.map((region) => (
-                          <SelectItem key={region} value={region}>{region}</SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                    {form.formState.errors.region && (
-                      <p className="text-red-500 text-sm mt-1">{form.formState.errors.region.message}</p>
-                    )}
-                  </div>
-
-                  <div>
-                    <Label htmlFor="category">Competition Category *</Label>
-                    <Select onValueChange={(value) => form.setValue('category', value)}>
-                      <SelectTrigger className={form.formState.errors.category ? 'border-red-500' : ''}>
-                        <SelectValue placeholder="Select your category" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {categories.map((category) => (
-                          <SelectItem key={category} value={category}>{category}</SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                    {form.formState.errors.category && (
-                      <p className="text-red-500 text-sm mt-1">{form.formState.errors.category.message}</p>
-                    )}
-                  </div>
-                </div>
-              </div>
-
-              {/* Emergency Contact */}
-              <div className="space-y-6">
-                <h3 className="text-lg font-semibold text-gray-900 border-b pb-2">Emergency Contact</h3>
-                
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                  <div>
-                    <Label htmlFor="emergencyContactName">Emergency Contact Name *</Label>
-                    <Input
-                      id="emergencyContactName"
-                      {...form.register('emergencyContactName')}
-                      className={form.formState.errors.emergencyContactName ? 'border-red-500' : ''}
-                    />
-                    {form.formState.errors.emergencyContactName && (
-                      <p className="text-red-500 text-sm mt-1">{form.formState.errors.emergencyContactName.message}</p>
-                    )}
-                  </div>
-
-                  <div>
-                    <Label htmlFor="emergencyContactPhone">Emergency Contact Phone *</Label>
-                    <Input
-                      id="emergencyContactPhone"
-                      type="tel"
-                      placeholder="+264 XX XXX XXXX"
-                      {...form.register('emergencyContactPhone')}
-                      className={form.formState.errors.emergencyContactPhone ? 'border-red-500' : ''}
-                    />
-                    {form.formState.errors.emergencyContactPhone && (
-                      <p className="text-red-500 text-sm mt-1">{form.formState.errors.emergencyContactPhone.message}</p>
                     )}
                   </div>
                 </div>
@@ -443,22 +305,6 @@ export default function AthleteRegistration() {
                   <p className="text-xs text-gray-500 text-center">
                     Upload a clear photo for your athlete profile (Optional)
                   </p>
-                </div>
-              </div>
-
-              {/* Medical Information */}
-              <div className="space-y-6">
-                <h3 className="text-lg font-semibold text-gray-900 border-b pb-2">Medical Information</h3>
-                
-                <div>
-                  <Label htmlFor="medicalConditions">Medical Conditions or Allergies</Label>
-                  <Textarea
-                    id="medicalConditions"
-                    {...form.register('medicalConditions')}
-                    placeholder="Please list any medical conditions, allergies, or medications that we should be aware of (optional)"
-                    rows={4}
-                  />
-                  <p className="text-xs text-gray-500 mt-1">This information is kept confidential and used only for safety purposes.</p>
                 </div>
               </div>
 

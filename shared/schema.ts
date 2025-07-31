@@ -90,17 +90,19 @@ export const insertEventRegistrationSchema = createInsertSchema(eventRegistratio
   paymentStatus: true,
 });
 
-// Enhanced schemas with validation
-export const athleteRegistrationSchema = insertAthleteSchema.extend({
-  email: z.string().email("Invalid email address"),
-  phone: z.string().min(10, "Phone number must be at least 10 digits"),
-  emergencyContactName: z.string().min(1, "Emergency contact name is required"),
-  emergencyContactPhone: z.string().min(10, "Emergency contact phone must be at least 10 digits"),
+// Simplified athlete registration schema
+export const athleteRegistrationSchema = z.object({
+  firstName: z.string().min(1, "First name is required"),
+  secondName: z.string().optional(),
+  surname: z.string().min(1, "Surname is required"),
   dateOfBirth: z.string().refine((date) => {
     const birthDate = new Date(date);
     const age = new Date().getFullYear() - birthDate.getFullYear();
     return age >= 6 && age <= 100;
   }, "Age must be between 6 and 100 years"),
+  gender: z.enum(["male", "female"], { required_error: "Please select gender" }),
+  style: z.string().min(1, "Karate style is required"),
+  dojo: z.string().min(1, "Dojo/City is required"),
 });
 
 export const eventRegistrationFormSchema = z.object({

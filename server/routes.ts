@@ -254,13 +254,21 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ error: "Invalid athlete data", details: result.error.errors });
       }
 
-      // Check if athlete with email already exists
-      const existingAthlete = await storage.getAthleteByEmail(result.data.email);
-      if (existingAthlete) {
-        return res.status(409).json({ error: "Athlete with this email already exists" });
-      }
+      // For simplified registration, generate placeholder values for required database fields
+      const athleteData = {
+        ...result.data,
+        email: '', // Optional for simplified registration
+        phone: '',
+        city: result.data.dojo, // Use dojo as city
+        region: '',
+        belt: '',
+        category: '',
+        emergencyContactName: '',
+        emergencyContactPhone: '',
+        medicalConditions: ''
+      };
 
-      const athlete = await storage.createAthlete(result.data);
+      const athlete = await storage.createAthlete(athleteData);
       res.status(201).json(athlete);
     } catch (error) {
       res.status(500).json({ error: "Failed to register athlete" });
