@@ -5,7 +5,7 @@ export default function HeroSection() {
 
   return (
     <section id="home" className="hero-gradient pt-16 pb-20">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-16">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-16 relative z-10">
         <div className="text-center animate-fade-in">
           <h1 className="text-4xl md:text-6xl font-bold text-white mb-6">
             Namibia Karate Federation
