@@ -4,7 +4,7 @@ import StatsSection from '@/components/stats-section';
 import EventsSection from '@/components/events-section';
 import CalendarSection from '@/components/calendar-section';
 import AthletesSection from '@/components/athletes-section';
-import RankingsSection from '@/components/rankings-section';
+import CollapsibleRankings from '@/components/collapsible-rankings';
 import GovernanceSection from '@/components/governance-section';
 import ContactSection from '@/components/contact-section';
 import Footer from '@/components/footer';
@@ -18,7 +18,7 @@ export default function Home() {
       <EventsSection />
       <CalendarSection />
       <AthletesSection />
-      <RankingsSection />
+      <CollapsibleRankings />
       <GovernanceSection />
       <ContactSection />
       <Footer />
