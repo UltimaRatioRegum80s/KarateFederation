@@ -1,8 +1,33 @@
-import { Download, Eye, FileText, DollarSign, Clipboard, Info, Globe } from 'lucide-react';
-import { ExecutiveMember, Region, Affiliation } from '@shared/types';
+import { useState } from 'react';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
+import { useToast } from '@/hooks/use-toast';
+import { Users, Award, MapPin, Edit3, Settings, Key, User, Globe } from 'lucide-react';
+
+interface ExecutiveMember {
+  id: string;
+  name: string;
+  position: string;
+  organization?: string;
+  term: string;
+  initials: string;
+}
+
+interface Affiliation {
+  id: string;
+  name: string;
+  type: string;
+}
 
 export default function GovernanceSection() {
-  const executiveCommittee: ExecutiveMember[] = [
+  const [adminMode, setAdminMode] = useState(false);
+  const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
+  const [memberToEdit, setMemberToEdit] = useState<ExecutiveMember | null>(null);
+  const [executiveCommittee, setExecutiveCommittee] = useState<ExecutiveMember[]>([
     {
       id: '1',
       name: 'DeWet Moolman',
@@ -65,7 +90,7 @@ export default function GovernanceSection() {
       term: '2022-2026',
       initials: 'NM'
     }
-  ];
+  ]);
 
   const affiliations: Affiliation[] = [
     { id: '1', name: 'Namibia Sports Commission (NSC)', type: 'National' },
@@ -76,148 +101,239 @@ export default function GovernanceSection() {
     { id: '6', name: 'World Karate Federation (WKF)', type: 'International' }
   ];
 
-  const regions: Region[] = [
-    { id: '1', name: 'Khomas Region', clubs: '15 Affiliated Clubs', athletes: '120 Registered Athletes' },
-    { id: '2', name: 'Erongo Region', clubs: '8 Affiliated Clubs', athletes: '65 Registered Athletes' },
-    { id: '3', name: 'Oshana Region', clubs: '12 Affiliated Clubs', athletes: '85 Registered Athletes' },
-    { id: '4', name: 'Otjozondjupa Region', clubs: '6 Affiliated Clubs', athletes: '45 Registered Athletes' },
-    { id: '5', name: 'Hardap Region', clubs: '4 Affiliated Clubs', athletes: '30 Registered Athletes' },
-    { id: '6', name: 'Other Regions', clubs: '25 Affiliated Clubs', athletes: '155 Registered Athletes' }
-  ];
+  const { toast } = useToast();
 
-  const documents = [
-    {
-      title: 'Constitution & Bylaws',
-      icon: FileText,
-      action: 'Download'
-    },
-    {
-      title: 'Financial Reports 2024',
-      icon: DollarSign,
-      action: 'Download'
-    },
-    {
-      title: 'Meeting Minutes',
-      icon: Clipboard,
-      action: 'View Archive'
-    },
-    {
-      title: 'Policies & Procedures',
-      icon: Info,
-      action: 'View'
+  const toggleAdminMode = () => {
+    setAdminMode(!adminMode);
+  };
+
+  const handleEditMember = (member: ExecutiveMember) => {
+    setMemberToEdit(member);
+    setIsEditDialogOpen(true);
+  };
+
+  const handleUpdateMember = (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const formData = new FormData(event.currentTarget);
+    
+    if (memberToEdit) {
+      const updatedMember: ExecutiveMember = {
+        ...memberToEdit,
+        name: formData.get('name') as string,
+        position: formData.get('position') as string,
+        organization: formData.get('organization') as string || undefined,
+        term: formData.get('term') as string,
+        initials: formData.get('initials') as string
+      };
+
+      setExecutiveCommittee(prev => 
+        prev.map(member => 
+          member.id === memberToEdit.id ? updatedMember : member
+        )
+      );
+
+      setIsEditDialogOpen(false);
+      setMemberToEdit(null);
+      toast({ 
+        title: 'Success', 
+        description: 'Executive committee member updated successfully' 
+      });
     }
-  ];
+  };
 
-  const handleDocumentAction = (title: string) => {
-    // TODO: Implement document download/view logic
-    console.log('Document action for:', title);
+  const getBadgeColor = (type: string) => {
+    switch (type) {
+      case 'National':
+        return 'bg-blue-100 text-blue-800';
+      case 'Regional':
+        return 'bg-green-100 text-green-800';
+      case 'International':
+        return 'bg-purple-100 text-purple-800';
+      default:
+        return 'bg-gray-100 text-gray-800';
+    }
   };
 
   return (
-    <section id="governance" className="py-20 bg-gray-50">
+    <section className="py-16 bg-gray-50">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="text-center mb-16">
-          <h2 className="text-3xl md:text-4xl font-bold text-gray-900 mb-4">Federation Governance</h2>
-          <p className="text-xl text-gray-600 max-w-3xl mx-auto">
-            Transparent leadership and democratic governance ensuring integrity and accountability in Namibian karate
-          </p>
+        {/* Admin Mode Toggle */}
+        <div className="flex justify-end mb-8">
+          <Button
+            onClick={toggleAdminMode}
+            variant={adminMode ? "default" : "outline"}
+            size="sm"
+            className={adminMode ? "bg-orange-600 hover:bg-orange-700" : ""}
+          >
+            {adminMode ? <Settings className="w-4 h-4 mr-2" /> : <Key className="w-4 h-4 mr-2" />}
+            {adminMode ? 'Exit Governance Admin' : 'Governance Admin'}
+          </Button>
         </div>
 
-        {/* Leadership Structure */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 mb-16">
-          {/* Executive Committee */}
-          <div className="bg-white rounded-xl shadow-lg p-8">
-            <h3 className="text-2xl font-bold text-gray-900 mb-6">Executive Committee</h3>
-            
-            <div className="space-y-4">
+        <div className="text-center mb-12">
+          <h2 className="text-3xl font-bold text-gray-900 mb-4">Federation Governance</h2>
+          <p className="text-lg text-gray-600 max-w-3xl mx-auto">
+            Transparent leadership and democratic governance ensuring integrity and accountability in Namibian karate
+          </p>
+          {adminMode && (
+            <div className="flex justify-center mt-6">
+              <Badge variant="secondary" className="bg-orange-100 text-orange-800 px-4 py-2">
+                <Settings className="w-4 h-4 mr-2" />
+                Admin Mode - Executive Committee Management
+              </Badge>
+            </div>
+          )}
+        </div>
+
+        {/* Executive Committee - Horizontal Layout */}
+        <Card className="mb-12">
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2 text-2xl">
+              <Users className="w-6 h-6 text-blue-600" />
+              Executive Committee
+            </CardTitle>
+            <CardDescription>
+              Current elected leadership serving the 2022-2026 term
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
               {executiveCommittee.map((member) => (
-                <div key={member.id} className="flex items-center space-x-4">
-                  <div className="w-12 h-12 bg-blue-100 rounded-full flex items-center justify-center">
-                    <span className="text-blue-600 font-bold">{member.initials}</span>
+                <div 
+                  key={member.id} 
+                  className="relative group bg-white rounded-lg border border-gray-200 p-4 hover:shadow-lg transition-all duration-200"
+                >
+                  {adminMode && (
+                    <Button
+                      size="sm"
+                      variant="secondary"
+                      className="absolute -top-2 -right-2 rounded-full p-2 opacity-0 group-hover:opacity-100 transition-opacity"
+                      onClick={() => handleEditMember(member)}
+                    >
+                      <Edit3 className="w-3 h-3" />
+                    </Button>
+                  )}
+                  
+                  {/* Member Avatar */}
+                  <div className="flex justify-center mb-4">
+                    <div className="w-16 h-16 rounded-full bg-gradient-to-br from-blue-500 to-blue-600 flex items-center justify-center text-white text-xl font-bold border-4 border-blue-300">
+                      {member.initials}
+                    </div>
                   </div>
-                  <div>
-                    <h4 className="font-bold text-gray-900">{member.name}</h4>
-                    <p className="text-sm text-gray-600">{member.position}</p>
+
+                  {/* Member Details */}
+                  <div className="text-center">
+                    <h3 className="font-bold text-lg text-gray-900 mb-1">{member.name}</h3>
+                    <p className="text-sm font-medium text-blue-600 mb-2">{member.position}</p>
                     {member.organization && (
-                      <p className="text-xs text-blue-600 font-medium">{member.organization}</p>
+                      <p className="text-xs text-gray-600 mb-2">{member.organization}</p>
                     )}
-                    <p className="text-xs text-gray-500">Term: {member.term}</p>
+                    <Badge variant="outline" className="text-xs">
+                      Term: {member.term}
+                    </Badge>
                   </div>
                 </div>
               ))}
             </div>
-          </div>
-
-          {/* Governance Documents */}
-          <div className="bg-white rounded-xl shadow-lg p-8">
-            <h3 className="text-2xl font-bold text-gray-900 mb-6">Governance Documents</h3>
-            <div className="space-y-4">
-              {documents.map((doc, index) => {
-                const IconComponent = doc.icon;
-                return (
-                  <div key={index} className="flex items-center justify-between p-4 bg-gray-50 rounded-lg">
-                    <div className="flex items-center space-x-3">
-                      <IconComponent className="w-6 h-6 text-blue-600" />
-                      <span className="font-medium text-gray-900">{doc.title}</span>
-                    </div>
-                    <button 
-                      onClick={() => handleDocumentAction(doc.title)}
-                      className="text-blue-600 hover:text-blue-700 font-medium"
-                    >
-                      {doc.action}
-                    </button>
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-        </div>
+          </CardContent>
+        </Card>
 
         {/* Official Affiliations */}
-        <div className="bg-white rounded-xl shadow-lg p-8 mb-12">
-          <h3 className="text-2xl font-bold text-gray-900 mb-6 flex items-center">
-            <Globe className="w-6 h-6 text-blue-600 mr-3" />
-            Official Affiliations
-          </h3>
-          <p className="text-gray-600 mb-8">
-            NKF maintains official membership and recognition with national, regional, and international karate organizations
-          </p>
-          
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {affiliations.map((affiliation) => (
-              <div key={affiliation.id} className="p-4 border border-gray-200 rounded-lg hover:border-blue-300 transition-colors">
-                <div className="flex items-center justify-between mb-2">
-                  <span className={`text-xs px-2 py-1 rounded-full font-medium ${
-                    affiliation.type === 'International' ? 'bg-red-100 text-red-700' :
-                    affiliation.type === 'Regional' ? 'bg-yellow-100 text-yellow-700' :
-                    'bg-blue-100 text-blue-700'
-                  }`}>
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2 text-2xl">
+              <Globe className="w-6 h-6 text-green-600" />
+              Official Affiliations
+            </CardTitle>
+            <CardDescription>
+              Organizations and federations with which NKF maintains official partnerships
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+              {affiliations.map((affiliation) => (
+                <div 
+                  key={affiliation.id}
+                  className="flex items-center justify-between p-4 bg-white rounded-lg border border-gray-200 hover:shadow-md transition-shadow"
+                >
+                  <div className="flex-1">
+                    <h4 className="font-semibold text-gray-900 text-sm">{affiliation.name}</h4>
+                  </div>
+                  <Badge variant="secondary" className={`text-xs ${getBadgeColor(affiliation.type)}`}>
                     {affiliation.type}
-                  </span>
+                  </Badge>
                 </div>
-                <h4 className="font-bold text-gray-900 text-sm leading-tight">{affiliation.name}</h4>
-              </div>
-            ))}
-          </div>
-        </div>
+              ))}
+            </div>
+          </CardContent>
+        </Card>
 
-        {/* Regional Structure */}
-        <div className="bg-white rounded-xl shadow-lg p-8">
-          <h3 className="text-2xl font-bold text-gray-900 mb-6">Regional Structure</h3>
-          <p className="text-gray-600 mb-8">
-            The NKF operates through regional associations across Namibia's 14 regions, ensuring grassroots development and national representation
-          </p>
-          
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {regions.map((region) => (
-              <div key={region.id} className="p-4 border border-gray-200 rounded-lg">
-                <h4 className="font-bold text-gray-900 mb-2">{region.name}</h4>
-                <p className="text-sm text-gray-600 mb-2">{region.clubs}</p>
-                <p className="text-sm text-gray-600">{region.athletes}</p>
-              </div>
-            ))}
-          </div>
-        </div>
+        {/* Edit Member Dialog */}
+        <Dialog open={isEditDialogOpen} onOpenChange={setIsEditDialogOpen}>
+          <DialogContent className="max-w-md">
+            <DialogHeader>
+              <DialogTitle>Edit Executive Member</DialogTitle>
+              <DialogDescription>
+                Update committee member information and details.
+              </DialogDescription>
+            </DialogHeader>
+            {memberToEdit && (
+              <form onSubmit={handleUpdateMember} className="space-y-4">
+                <div>
+                  <Label htmlFor="name">Full Name</Label>
+                  <Input
+                    id="name"
+                    name="name"
+                    defaultValue={memberToEdit.name}
+                    required
+                  />
+                </div>
+                <div>
+                  <Label htmlFor="position">Position</Label>
+                  <Input
+                    id="position"
+                    name="position"
+                    defaultValue={memberToEdit.position}
+                    required
+                  />
+                </div>
+                <div>
+                  <Label htmlFor="organization">Organization (Optional)</Label>
+                  <Input
+                    id="organization"
+                    name="organization"
+                    defaultValue={memberToEdit.organization || ''}
+                  />
+                </div>
+                <div>
+                  <Label htmlFor="term">Term</Label>
+                  <Input
+                    id="term"
+                    name="term"
+                    defaultValue={memberToEdit.term}
+                    required
+                  />
+                </div>
+                <div>
+                  <Label htmlFor="initials">Initials</Label>
+                  <Input
+                    id="initials"
+                    name="initials"
+                    defaultValue={memberToEdit.initials}
+                    maxLength={3}
+                    required
+                  />
+                </div>
+                <div className="flex justify-end gap-2 pt-4">
+                  <Button type="button" variant="outline" onClick={() => setIsEditDialogOpen(false)}>
+                    Cancel
+                  </Button>
+                  <Button type="submit">Update Member</Button>
+                </div>
+              </form>
+            )}
+          </DialogContent>
+        </Dialog>
       </div>
     </section>
   );
