@@ -6,7 +6,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { useToast } from '@/hooks/use-toast';
-import { Users, Award, MapPin, Edit3, Settings, Key, User, Globe } from 'lucide-react';
+import { Users, Award, MapPin, Edit3, Settings, Key, User, Globe, Building, Phone, Mail, Clock, Facebook, Twitter, Instagram } from 'lucide-react';
 
 interface ExecutiveMember {
   id: string;
@@ -31,6 +31,27 @@ interface Region {
   registeredAthletes: number;
 }
 
+interface OfficeInfo {
+  address: {
+    building: string;
+    street: string;
+    city: string;
+    postalCode: string;
+  };
+  phone: string;
+  email: string;
+  hours: {
+    weekdays: string;
+    saturday: string;
+    sunday: string;
+  };
+  socialMedia: {
+    facebook: string;
+    twitter: string;
+    instagram: string;
+  };
+}
+
 export default function GovernanceSection() {
   const [adminMode, setAdminMode] = useState(false);
   const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
@@ -39,6 +60,7 @@ export default function GovernanceSection() {
   const [affiliationToEdit, setAffiliationToEdit] = useState<Affiliation | null>(null);
   const [isRegionEditOpen, setIsRegionEditOpen] = useState(false);
   const [regionToEdit, setRegionToEdit] = useState<Region | null>(null);
+  const [isOfficeEditOpen, setIsOfficeEditOpen] = useState(false);
   const [executiveCommittee, setExecutiveCommittee] = useState<ExecutiveMember[]>([
     {
       id: '1',
@@ -121,6 +143,27 @@ export default function GovernanceSection() {
     { id: '5', name: 'Hardap Region', affiliatedClubs: 4, registeredAthletes: 30 },
     { id: '6', name: 'Other Regions', affiliatedClubs: 25, registeredAthletes: 155 }
   ]);
+
+  const [officeInfo, setOfficeInfo] = useState<OfficeInfo>({
+    address: {
+      building: 'Olympic House, Sport Commission Building',
+      street: 'Cnr Uhland & Körner Street',
+      city: 'Windhoek, Namibia',
+      postalCode: 'Private Bag 13386'
+    },
+    phone: '+264 61 284 3700',
+    email: 'info@namibiakarate.org.na',
+    hours: {
+      weekdays: 'Monday - Friday: 8:00 AM - 5:00 PM',
+      saturday: 'Saturday: 8:00 AM - 12:00 PM',
+      sunday: 'Sunday: Closed'
+    },
+    socialMedia: {
+      facebook: 'https://facebook.com/NamibiaKarateFederation',
+      twitter: 'https://twitter.com/NamibiaKarate',
+      instagram: 'https://instagram.com/namibiakarate'
+    }
+  });
 
   const { toast } = useToast();
 
@@ -224,6 +267,43 @@ export default function GovernanceSection() {
         description: 'Region updated successfully' 
       });
     }
+  };
+
+  const handleEditOffice = () => {
+    setIsOfficeEditOpen(true);
+  };
+
+  const handleUpdateOffice = (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const formData = new FormData(event.currentTarget);
+    
+    const updatedOfficeInfo: OfficeInfo = {
+      address: {
+        building: formData.get('building') as string,
+        street: formData.get('street') as string,
+        city: formData.get('city') as string,
+        postalCode: formData.get('postalCode') as string
+      },
+      phone: formData.get('phone') as string,
+      email: formData.get('email') as string,
+      hours: {
+        weekdays: formData.get('weekdays') as string,
+        saturday: formData.get('saturday') as string,
+        sunday: formData.get('sunday') as string
+      },
+      socialMedia: {
+        facebook: formData.get('facebook') as string,
+        twitter: formData.get('twitter') as string,
+        instagram: formData.get('instagram') as string
+      }
+    };
+
+    setOfficeInfo(updatedOfficeInfo);
+    setIsOfficeEditOpen(false);
+    toast({ 
+      title: 'Success', 
+      description: 'Federation office information updated successfully' 
+    });
   };
 
   const getBadgeColor = (type: string) => {
@@ -434,6 +514,107 @@ export default function GovernanceSection() {
           </CardContent>
         </Card>
 
+        {/* Federation Office */}
+        <Card className="mt-12">
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2 text-2xl">
+              <Building className="w-6 h-6 text-purple-600" />
+              Federation Office
+              {adminMode && (
+                <Button
+                  size="sm"
+                  variant="secondary"
+                  className="ml-auto"
+                  onClick={handleEditOffice}
+                >
+                  <Edit3 className="w-4 h-4 mr-2" />
+                  Edit Office Info
+                </Button>
+              )}
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+              {/* Address */}
+              <div className="space-y-4">
+                <div className="flex items-start gap-3">
+                  <MapPin className="w-5 h-5 text-purple-600 mt-1 flex-shrink-0" />
+                  <div>
+                    <h4 className="font-semibold text-gray-900 mb-2">Address</h4>
+                    <div className="text-gray-600 space-y-1">
+                      <p>{officeInfo.address.building}</p>
+                      <p>{officeInfo.address.street}</p>
+                      <p>{officeInfo.address.city}</p>
+                      <p>{officeInfo.address.postalCode}</p>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="flex items-start gap-3">
+                  <Phone className="w-5 h-5 text-purple-600 mt-1 flex-shrink-0" />
+                  <div>
+                    <h4 className="font-semibold text-gray-900 mb-2">Phone</h4>
+                    <p className="text-gray-600">{officeInfo.phone}</p>
+                  </div>
+                </div>
+
+                <div className="flex items-start gap-3">
+                  <Mail className="w-5 h-5 text-purple-600 mt-1 flex-shrink-0" />
+                  <div>
+                    <h4 className="font-semibold text-gray-900 mb-2">Email</h4>
+                    <p className="text-gray-600">{officeInfo.email}</p>
+                  </div>
+                </div>
+              </div>
+
+              {/* Office Hours & Social Media */}
+              <div className="space-y-4">
+                <div className="flex items-start gap-3">
+                  <Clock className="w-5 h-5 text-purple-600 mt-1 flex-shrink-0" />
+                  <div>
+                    <h4 className="font-semibold text-gray-900 mb-2">Office Hours</h4>
+                    <div className="text-gray-600 space-y-1">
+                      <p>{officeInfo.hours.weekdays}</p>
+                      <p>{officeInfo.hours.saturday}</p>
+                      <p>{officeInfo.hours.sunday}</p>
+                    </div>
+                  </div>
+                </div>
+
+                <div>
+                  <h4 className="font-semibold text-gray-900 mb-3">Follow Us</h4>
+                  <div className="flex gap-3">
+                    <a
+                      href={officeInfo.socialMedia.facebook}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="w-10 h-10 bg-blue-600 rounded-full flex items-center justify-center text-white hover:bg-blue-700 transition-colors"
+                    >
+                      <Facebook className="w-5 h-5" />
+                    </a>
+                    <a
+                      href={officeInfo.socialMedia.twitter}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="w-10 h-10 bg-sky-500 rounded-full flex items-center justify-center text-white hover:bg-sky-600 transition-colors"
+                    >
+                      <Twitter className="w-5 h-5" />
+                    </a>
+                    <a
+                      href={officeInfo.socialMedia.instagram}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="w-10 h-10 bg-pink-600 rounded-full flex items-center justify-center text-white hover:bg-pink-700 transition-colors"
+                    >
+                      <Instagram className="w-5 h-5" />
+                    </a>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+
         {/* Edit Member Dialog */}
         <Dialog open={isEditDialogOpen} onOpenChange={setIsEditDialogOpen}>
           <DialogContent className="max-w-md">
@@ -625,6 +806,163 @@ export default function GovernanceSection() {
                 </div>
               </form>
             )}
+          </DialogContent>
+        </Dialog>
+
+        {/* Edit Office Dialog */}
+        <Dialog open={isOfficeEditOpen} onOpenChange={setIsOfficeEditOpen}>
+          <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+            <DialogHeader>
+              <DialogTitle>Edit Federation Office Information</DialogTitle>
+              <DialogDescription>
+                Update contact details, address, office hours, and social media links.
+              </DialogDescription>
+            </DialogHeader>
+            <form onSubmit={handleUpdateOffice} className="space-y-6">
+              {/* Address Section */}
+              <div className="space-y-4">
+                <h4 className="font-semibold text-gray-900">Address</h4>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div>
+                    <Label htmlFor="building">Building</Label>
+                    <Input
+                      id="building"
+                      name="building"
+                      defaultValue={officeInfo.address.building}
+                      required
+                    />
+                  </div>
+                  <div>
+                    <Label htmlFor="street">Street</Label>
+                    <Input
+                      id="street"
+                      name="street"
+                      defaultValue={officeInfo.address.street}
+                      required
+                    />
+                  </div>
+                  <div>
+                    <Label htmlFor="city">City</Label>
+                    <Input
+                      id="city"
+                      name="city"
+                      defaultValue={officeInfo.address.city}
+                      required
+                    />
+                  </div>
+                  <div>
+                    <Label htmlFor="postalCode">Postal Code</Label>
+                    <Input
+                      id="postalCode"
+                      name="postalCode"
+                      defaultValue={officeInfo.address.postalCode}
+                      required
+                    />
+                  </div>
+                </div>
+              </div>
+
+              {/* Contact Section */}
+              <div className="space-y-4">
+                <h4 className="font-semibold text-gray-900">Contact Information</h4>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div>
+                    <Label htmlFor="phone">Phone</Label>
+                    <Input
+                      id="phone"
+                      name="phone"
+                      defaultValue={officeInfo.phone}
+                      required
+                    />
+                  </div>
+                  <div>
+                    <Label htmlFor="email">Email</Label>
+                    <Input
+                      id="email"
+                      name="email"
+                      type="email"
+                      defaultValue={officeInfo.email}
+                      required
+                    />
+                  </div>
+                </div>
+              </div>
+
+              {/* Office Hours Section */}
+              <div className="space-y-4">
+                <h4 className="font-semibold text-gray-900">Office Hours</h4>
+                <div className="space-y-3">
+                  <div>
+                    <Label htmlFor="weekdays">Weekdays</Label>
+                    <Input
+                      id="weekdays"
+                      name="weekdays"
+                      defaultValue={officeInfo.hours.weekdays}
+                      required
+                    />
+                  </div>
+                  <div>
+                    <Label htmlFor="saturday">Saturday</Label>
+                    <Input
+                      id="saturday"
+                      name="saturday"
+                      defaultValue={officeInfo.hours.saturday}
+                      required
+                    />
+                  </div>
+                  <div>
+                    <Label htmlFor="sunday">Sunday</Label>
+                    <Input
+                      id="sunday"
+                      name="sunday"
+                      defaultValue={officeInfo.hours.sunday}
+                      required
+                    />
+                  </div>
+                </div>
+              </div>
+
+              {/* Social Media Section */}
+              <div className="space-y-4">
+                <h4 className="font-semibold text-gray-900">Social Media</h4>
+                <div className="space-y-3">
+                  <div>
+                    <Label htmlFor="facebook">Facebook URL</Label>
+                    <Input
+                      id="facebook"
+                      name="facebook"
+                      type="url"
+                      defaultValue={officeInfo.socialMedia.facebook}
+                    />
+                  </div>
+                  <div>
+                    <Label htmlFor="twitter">Twitter URL</Label>
+                    <Input
+                      id="twitter"
+                      name="twitter"
+                      type="url"
+                      defaultValue={officeInfo.socialMedia.twitter}
+                    />
+                  </div>
+                  <div>
+                    <Label htmlFor="instagram">Instagram URL</Label>
+                    <Input
+                      id="instagram"
+                      name="instagram"
+                      type="url"
+                      defaultValue={officeInfo.socialMedia.instagram}
+                    />
+                  </div>
+                </div>
+              </div>
+
+              <div className="flex justify-end gap-2 pt-4">
+                <Button type="button" variant="outline" onClick={() => setIsOfficeEditOpen(false)}>
+                  Cancel
+                </Button>
+                <Button type="submit">Update Office Information</Button>
+              </div>
+            </form>
           </DialogContent>
         </Dialog>
       </div>
