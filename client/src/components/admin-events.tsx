@@ -10,7 +10,7 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, Di
 import { Badge } from '@/components/ui/badge';
 import { useToast } from '@/hooks/use-toast';
 import { Event, InsertEvent, insertEventSchema } from '@shared/schema';
-import { Calendar, MapPin, Users, Plus, Edit3, Image, Settings, Clock, FileText, Globe } from 'lucide-react';
+import { Calendar, MapPin, Users, Plus, Edit3, Image, Settings, Clock, FileText, Globe, Trash2 } from 'lucide-react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 
@@ -98,6 +98,22 @@ export default function AdminEvents({ isAdminMode }: AdminEventsProps) {
     }
   });
 
+  const deleteMutation = useMutation({
+    mutationFn: async (id: string) => {
+      const response = await fetch(`/api/events/${id}`, {
+        method: 'DELETE'
+      });
+      if (!response.ok) throw new Error('Failed to delete event');
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/events'] });
+      toast({ title: 'Success', description: 'Event deleted successfully' });
+    },
+    onError: (error: Error) => {
+      toast({ title: 'Error', description: error.message, variant: 'destructive' });
+    }
+  });
+
   const handleCreateEvent = (data: InsertEvent) => {
     createMutation.mutate(data);
   };
@@ -114,6 +130,12 @@ export default function AdminEvents({ isAdminMode }: AdminEventsProps) {
       data: { customImageUrl: imageUrl, aiGenerated: false } 
     });
     setIsImageDialogOpen(false);
+  };
+
+  const handleDeleteEvent = (eventId: string, eventTitle: string) => {
+    if (window.confirm(`Are you sure you want to delete "${eventTitle}"? This action cannot be undone.`)) {
+      deleteMutation.mutate(eventId);
+    }
   };
 
   const openEditDialog = (event: Event) => {
@@ -285,6 +307,14 @@ export default function AdminEvents({ isAdminMode }: AdminEventsProps) {
                       onClick={() => openEditDialog(event)}
                     >
                       <Edit3 className="w-4 h-4" />
+                    </Button>
+                    <Button
+                      size="sm"
+                      variant="destructive"
+                      onClick={() => handleDeleteEvent(event.id, event.title)}
+                      disabled={deleteMutation.isPending}
+                    >
+                      <Trash2 className="w-4 h-4" />
                     </Button>
                   </div>
                 )}
