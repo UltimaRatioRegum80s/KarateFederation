@@ -12,6 +12,8 @@ export interface Event {
   type: 'Competition' | 'Training' | 'International';
   description: string;
   imageUrl?: string;
+  customImageUrl?: string;
+  aiGenerated: boolean;
   gradientFrom: string;
   gradientTo: string;
   buttonColor: string;
