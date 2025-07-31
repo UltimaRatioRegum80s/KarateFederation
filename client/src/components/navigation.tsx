@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Menu, X } from 'lucide-react';
 import { useScrollTo } from '@/hooks/use-scroll';
-import nkfLogo from '@assets/image_1753966050927.png';
+import nkfLogo from '@assets/NKF_1753966911477.png';
 
 export default function Navigation() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -27,14 +27,13 @@ export default function Navigation() {
           {/* Logo and Brand */}
           <div className="flex items-center space-x-4">
             <div className="relative">
-              <div className="w-14 h-14 bg-white rounded-full flex items-center justify-center shadow-lg ring-4 ring-blue-600/20 border-2 border-blue-600">
+              <div className="w-14 h-14 rounded-full overflow-hidden shadow-lg ring-2 ring-white border-2 border-gray-200">
                 <img 
                   src={nkfLogo} 
                   alt="NKF Logo" 
-                  className="w-11 h-8 object-contain"
+                  className="w-full h-full object-cover"
                 />
               </div>
-              <div className="absolute -bottom-1 -right-1 w-4 h-4 bg-gradient-to-br from-red-500 to-red-600 rounded-full border-2 border-white shadow-sm"></div>
             </div>
             <div>
               <h1 className="text-xl font-bold text-gray-900">Namibia Karate Federation</h1>
