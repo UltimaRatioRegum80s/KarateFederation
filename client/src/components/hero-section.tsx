@@ -1,16 +1,29 @@
 import { useScrollTo } from '@/hooks/use-scroll';
+import karateBanner from '@assets/image_1753968186967.png';
 
 export default function HeroSection() {
   const { scrollToSection } = useScrollTo();
 
   return (
-    <section id="home" className="hero-gradient pt-16 pb-20">
+    <section id="home" className="relative pt-16 pb-20 overflow-hidden">
+      {/* Background Image */}
+      <div 
+        className="absolute inset-0 bg-cover bg-center bg-no-repeat"
+        style={{
+          backgroundImage: `url(${karateBanner})`,
+          backgroundPosition: 'center center'
+        }}
+      >
+        {/* Overlay for better text readability */}
+        <div className="absolute inset-0 bg-black bg-opacity-40"></div>
+      </div>
+      
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-16 relative z-10">
         <div className="text-center animate-fade-in">
-          <h1 className="text-4xl md:text-6xl font-bold text-white mb-6">
+          <h1 className="text-4xl md:text-6xl font-bold text-white mb-6 drop-shadow-lg">
             Namibia Karate Federation
           </h1>
-          <p className="text-xl md:text-2xl text-blue-100 mb-8 max-w-3xl mx-auto">
+          <p className="text-xl md:text-2xl text-white mb-8 max-w-3xl mx-auto drop-shadow-md">
             Building champions, developing character, and uniting communities through the art of karate
           </p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
