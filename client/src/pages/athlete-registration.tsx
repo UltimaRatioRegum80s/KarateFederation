@@ -11,6 +11,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { useToast } from '@/hooks/use-toast';
 import { AthleteRegistrationForm, athleteRegistrationSchema } from '@shared/schema';
 import { UserPlus, Award, Upload, Camera } from 'lucide-react';
+import Navigation from '@/components/navigation';
 
 export default function AthleteRegistration() {
   const [isSubmitted, setIsSubmitted] = useState(false);
@@ -148,8 +149,10 @@ export default function AthleteRegistration() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 to-green-50 py-12 px-4">
-      <div className="max-w-4xl mx-auto">
+    <>
+      <Navigation />
+      <div className="min-h-screen bg-gradient-to-br from-blue-50 to-green-50 py-12 px-4 pt-24">
+        <div className="max-w-4xl mx-auto">
         <div className="text-center mb-8">
           <div className="mx-auto w-16 h-16 bg-blue-600 rounded-full flex items-center justify-center mb-4">
             <UserPlus className="w-8 h-8 text-white" />
@@ -471,7 +474,8 @@ export default function AthleteRegistration() {
             </form>
           </CardContent>
         </Card>
+        </div>
       </div>
-    </div>
+    </>
   );
 }

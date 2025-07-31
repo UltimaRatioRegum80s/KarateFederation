@@ -1,14 +1,21 @@
 import { useState } from 'react';
-import { Menu, X } from 'lucide-react';
+import { Menu, X, Home } from 'lucide-react';
 import { useScrollTo } from '@/hooks/use-scroll';
+import { Link, useLocation } from 'wouter';
 import nkfLogo from '@assets/NKF_1753966911477.png';
 
 export default function Navigation() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const { scrollToSection } = useScrollTo();
+  const [location] = useLocation();
 
   const handleNavClick = (sectionId: string) => {
-    scrollToSection(sectionId);
+    if (location !== '/') {
+      // If not on homepage, navigate home first then scroll
+      window.location.href = `/#${sectionId}`;
+    } else {
+      scrollToSection(sectionId);
+    }
     setMobileMenuOpen(false);
   };
 
@@ -26,7 +33,7 @@ export default function Navigation() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex justify-between items-center h-16">
           {/* Logo and Brand */}
-          <div className="flex items-center space-x-4">
+          <Link href="/" className="flex items-center space-x-4 hover:opacity-80 transition-opacity">
             <div className="relative">
               <div className="w-14 h-14 rounded-full overflow-hidden shadow-lg ring-2 ring-white border-2 border-gray-200">
                 <img 
@@ -40,10 +47,19 @@ export default function Navigation() {
               <h1 className="text-xl font-bold text-gray-900">Namibia Karate Federation</h1>
               <p className="text-xs text-gray-600">Excellence in Martial Arts</p>
             </div>
-          </div>
+          </Link>
 
           {/* Desktop Navigation */}
           <div className="hidden md:flex items-center space-x-6">
+            {location !== '/' && (
+              <Link 
+                href="/"
+                className="flex items-center space-x-1 text-gray-700 hover:text-blue-600 font-medium transition-colors"
+              >
+                <Home className="w-4 h-4" />
+                <span>Home</span>
+              </Link>
+            )}
             {navItems.map((item) => (
               <button
                 key={item.id}
@@ -54,18 +70,18 @@ export default function Navigation() {
               </button>
             ))}
             <div className="flex items-center space-x-2 ml-4 border-l border-gray-300 pl-4">
-              <a 
+              <Link 
                 href="/register/athlete"
                 className="bg-blue-600 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-blue-700 transition-colors"
               >
                 Register Athlete
-              </a>
-              <a 
+              </Link>
+              <Link 
                 href="/register/event"
                 className="bg-green-600 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-green-700 transition-colors"
               >
                 Register Event
-              </a>
+              </Link>
             </div>
           </div>
 
@@ -87,6 +103,16 @@ export default function Navigation() {
       {mobileMenuOpen && (
         <div className="md:hidden bg-white border-t border-gray-200">
           <div className="px-4 py-2 space-y-1">
+            {location !== '/' && (
+              <Link 
+                href="/"
+                className="flex items-center space-x-2 w-full text-left px-3 py-2 text-gray-700 hover:text-blue-600 hover:bg-gray-50 rounded-md font-medium"
+                onClick={() => setMobileMenuOpen(false)}
+              >
+                <Home className="w-4 h-4" />
+                <span>Home</span>
+              </Link>
+            )}
             {navItems.map((item) => (
               <button
                 key={item.id}
@@ -97,20 +123,20 @@ export default function Navigation() {
               </button>
             ))}
             <div className="pt-2 mt-2 border-t border-gray-200 space-y-2">
-              <a 
+              <Link 
                 href="/register/athlete"
                 className="block w-full text-center bg-blue-600 text-white px-3 py-2 rounded-lg text-sm font-medium hover:bg-blue-700 transition-colors"
                 onClick={() => setMobileMenuOpen(false)}
               >
                 Register Athlete
-              </a>
-              <a 
+              </Link>
+              <Link 
                 href="/register/event"
                 className="block w-full text-center bg-green-600 text-white px-3 py-2 rounded-lg text-sm font-medium hover:bg-green-700 transition-colors"
                 onClick={() => setMobileMenuOpen(false)}
               >
                 Register for Events
-              </a>
+              </Link>
             </div>
           </div>
         </div>

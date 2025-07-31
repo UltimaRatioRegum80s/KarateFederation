@@ -10,6 +10,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { useToast } from '@/hooks/use-toast';
 import { EventRegistrationForm, eventRegistrationFormSchema, Event, Athlete } from '@shared/schema';
 import { Calendar, Users, Clock, MapPin, Award, CheckCircle } from 'lucide-react';
+import Navigation from '@/components/navigation';
 
 export default function EventRegistration() {
   const [isSubmitted, setIsSubmitted] = useState(false);
@@ -57,10 +58,9 @@ export default function EventRegistration() {
       return response.json();
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['/api/event-registrations'] });
-      queryClient.invalidateQueries({ queryKey: ['/api/events'] });
       setIsSubmitted(true);
-      toast({ title: 'Registration Successful!', description: 'You are now registered for the event!' });
+      queryClient.invalidateQueries({ queryKey: ['/api/event-registrations'] });
+      toast({ title: 'Success!', description: 'Event registration completed successfully' });
     },
     onError: (error: Error) => {
       toast({ title: 'Registration Failed', description: error.message, variant: 'destructive' });
@@ -114,227 +114,218 @@ export default function EventRegistration() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-green-50 to-blue-50 py-12 px-4">
-      <div className="max-w-6xl mx-auto">
-        <div className="text-center mb-8">
-          <div className="mx-auto w-16 h-16 bg-green-600 rounded-full flex items-center justify-center mb-4">
-            <Calendar className="w-8 h-8 text-white" />
+    <>
+      <Navigation />
+      <div className="min-h-screen bg-gradient-to-br from-green-50 to-blue-50 py-12 px-4 pt-24">
+        <div className="max-w-6xl mx-auto">
+          <div className="text-center mb-8">
+            <div className="mx-auto w-16 h-16 bg-green-600 rounded-full flex items-center justify-center mb-4">
+              <Calendar className="w-8 h-8 text-white" />
+            </div>
+            <h1 className="text-3xl font-bold text-gray-900">Event Registration Portal</h1>
+            <p className="text-lg text-gray-600 mt-2">Register for NKF Events and Competitions</p>
           </div>
-          <h1 className="text-3xl font-bold text-gray-900">Event Registration Portal</h1>
-          <p className="text-lg text-gray-600 mt-2">Register for NKF Events and Competitions</p>
-        </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-          {/* Registration Form */}
-          <Card>
-            <CardHeader>
-              <CardTitle>Event Registration Form</CardTitle>
-              <CardDescription>
-                Select an athlete and event to complete your registration.
-              </CardDescription>
-            </CardHeader>
-            <CardContent>
-              <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
-                <div>
-                  <Label htmlFor="athleteId">Select Athlete *</Label>
-                  <Select onValueChange={(value) => form.setValue('athleteId', value)}>
-                    <SelectTrigger className={form.formState.errors.athleteId ? 'border-red-500' : ''}>
-                      <SelectValue placeholder="Choose an athlete" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {athletes?.map((athlete) => (
-                        <SelectItem key={athlete.id} value={athlete.id}>
-                          {athlete.firstName} {athlete.lastName} - {athlete.belt}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                  {form.formState.errors.athleteId && (
-                    <p className="text-sm text-red-500 mt-1">{form.formState.errors.athleteId.message}</p>
-                  )}
-                  {athletes?.length === 0 && (
-                    <p className="text-sm text-amber-600 mt-1">
-                      No athletes found. Please register an athlete first.
-                    </p>
-                  )}
-                </div>
-
-                <div>
-                  <Label htmlFor="eventId">Select Event *</Label>
-                  <Select onValueChange={(value) => form.setValue('eventId', value)}>
-                    <SelectTrigger className={form.formState.errors.eventId ? 'border-red-500' : ''}>
-                      <SelectValue placeholder="Choose an event" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {availableEvents.map((event) => (
-                        <SelectItem key={event.id} value={event.id}>
-                          {event.title} - {event.date}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                  {form.formState.errors.eventId && (
-                    <p className="text-sm text-red-500 mt-1">{form.formState.errors.eventId.message}</p>
-                  )}
-                  {availableEvents.length === 0 && (
-                    <p className="text-sm text-amber-600 mt-1">
-                      No events currently open for registration.
-                    </p>
-                  )}
-                </div>
-
-                <div>
-                  <Label htmlFor="notes">Additional Notes</Label>
-                  <Textarea
-                    id="notes"
-                    {...form.register('notes')}
-                    placeholder="Any special requirements, dietary restrictions, or additional information..."
-                    rows={4}
-                  />
-                </div>
-
-                <Button 
-                  type="submit" 
-                  className="w-full" 
-                  disabled={registerMutation.isPending || availableEvents.length === 0 || athletes?.length === 0}
-                >
-                  {registerMutation.isPending ? 'Registering...' : 'Complete Registration'}
-                </Button>
-              </form>
-            </CardContent>
-          </Card>
-
-          {/* Event/Athlete Details */}
-          <div className="space-y-6">
-            {/* Selected Event Details */}
-            {selectedEvent && (
-              <Card>
-                <CardHeader>
-                  <CardTitle className="flex items-center gap-2">
-                    <Calendar className="w-5 h-5" />
-                    Event Details
-                  </CardTitle>
-                </CardHeader>
-                <CardContent className="space-y-4">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+            {/* Registration Form */}
+            <Card>
+              <CardHeader>
+                <CardTitle>Event Registration Form</CardTitle>
+                <CardDescription>
+                  Select an athlete and event to complete your registration.
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
                   <div>
-                    <h3 className="font-semibold text-lg">{selectedEvent.title}</h3>
-                    <p className="text-gray-600">{selectedEvent.description}</p>
-                  </div>
-                  
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
-                    <div className="flex items-center gap-2">
-                      <Clock className="w-4 h-4 text-gray-500" />
-                      <span>{selectedEvent.date}</span>
-                    </div>
-                    
-                    <div className="flex items-center gap-2">
-                      <Award className="w-4 h-4 text-gray-500" />
-                      <span>{selectedEvent.type}</span>
-                    </div>
-                    
-                    {selectedEvent.venue && (
-                      <div className="flex items-center gap-2">
-                        <MapPin className="w-4 h-4 text-gray-500" />
-                        <span>{selectedEvent.venue}</span>
-                      </div>
+                    <Label htmlFor="athleteId">Select Athlete *</Label>
+                    <Select onValueChange={(value) => form.setValue('athleteId', value)}>
+                      <SelectTrigger className={form.formState.errors.athleteId ? 'border-red-500' : ''}>
+                        <SelectValue placeholder="Choose an athlete" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {athletes?.map((athlete) => (
+                          <SelectItem key={athlete.id} value={athlete.id}>
+                            {athlete.firstName} {athlete.surname} - {athlete.belt}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                    {form.formState.errors.athleteId && (
+                      <p className="text-sm text-red-500 mt-1">{form.formState.errors.athleteId.message}</p>
                     )}
-                    
-                    {selectedEvent.maxParticipants && (
-                      <div className="flex items-center gap-2">
-                        <Users className="w-4 h-4 text-gray-500" />
-                        <span>{selectedEvent.currentParticipants || 0}/{selectedEvent.maxParticipants} registered</span>
-                      </div>
+                    {athletes?.length === 0 && (
+                      <p className="text-sm text-amber-600 mt-1">
+                        No athletes found. Please register an athlete first.
+                      </p>
                     )}
                   </div>
 
-                  {selectedEvent.requirements && (
-                    <div>
-                      <h4 className="font-medium mb-2">Requirements:</h4>
-                      <p className="text-sm text-gray-600">{selectedEvent.requirements}</p>
-                    </div>
-                  )}
-
-                  {selectedEvent.contactEmail && (
-                    <div>
-                      <h4 className="font-medium mb-1">Contact:</h4>
-                      <p className="text-sm text-gray-600">{selectedEvent.contactEmail}</p>
-                    </div>
-                  )}
-                </CardContent>
-              </Card>
-            )}
-
-            {/* Selected Athlete Details */}
-            {selectedAthlete && (
-              <Card>
-                <CardHeader>
-                  <CardTitle className="flex items-center gap-2">
-                    <Users className="w-5 h-5" />
-                    Athlete Details
-                  </CardTitle>
-                </CardHeader>
-                <CardContent className="space-y-3">
                   <div>
-                    <h3 className="font-semibold text-lg">
-                      {selectedAthlete.firstName} {selectedAthlete.lastName}
-                    </h3>
-                    <p className="text-gray-600">{selectedAthlete.email}</p>
+                    <Label htmlFor="eventId">Select Event *</Label>
+                    <Select onValueChange={(value) => form.setValue('eventId', value)}>
+                      <SelectTrigger className={form.formState.errors.eventId ? 'border-red-500' : ''}>
+                        <SelectValue placeholder="Choose an event" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {availableEvents.map((event) => (
+                          <SelectItem key={event.id} value={event.id}>
+                            {event.title} - {event.date}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                    {form.formState.errors.eventId && (
+                      <p className="text-sm text-red-500 mt-1">{form.formState.errors.eventId.message}</p>
+                    )}
+                    {availableEvents.length === 0 && (
+                      <p className="text-sm text-amber-600 mt-1">
+                        No events currently open for registration.
+                      </p>
+                    )}
                   </div>
-                  
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
+
+                  <div>
+                    <Label htmlFor="notes">Additional Notes</Label>
+                    <Textarea
+                      id="notes"
+                      {...form.register('notes')}
+                      placeholder="Any special requirements, dietary restrictions, or additional information..."
+                      rows={4}
+                    />
+                  </div>
+
+                  <Button 
+                    type="submit" 
+                    className="w-full" 
+                    disabled={registerMutation.isPending || availableEvents.length === 0 || athletes?.length === 0}
+                  >
+                    {registerMutation.isPending ? 'Registering...' : 'Complete Registration'}
+                  </Button>
+                </form>
+              </CardContent>
+            </Card>
+
+            {/* Event/Athlete Details */}
+            <div className="space-y-6">
+              {/* Selected Event Details */}
+              {selectedEvent && (
+                <Card>
+                  <CardHeader>
+                    <CardTitle className="flex items-center gap-2">
+                      <Calendar className="w-5 h-5" />
+                      Event Details
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent className="space-y-4">
                     <div>
-                      <span className="font-medium">Belt Rank:</span>
-                      <span className="ml-2">{selectedAthlete.belt}</span>
+                      <h3 className="font-semibold text-lg">{selectedEvent.title}</h3>
+                      <p className="text-gray-600">{selectedEvent.description}</p>
                     </div>
                     
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
+                      <div className="flex items-center gap-2">
+                        <Clock className="w-4 h-4 text-gray-500" />
+                        <span>{selectedEvent.date}</span>
+                      </div>
+                      
+                      <div className="flex items-center gap-2">
+                        <Award className="w-4 h-4 text-gray-500" />
+                        <span>{selectedEvent.type}</span>
+                      </div>
+                      
+                      {selectedEvent.venue && (
+                        <div className="flex items-center gap-2">
+                          <MapPin className="w-4 h-4 text-gray-500" />
+                          <span>{selectedEvent.venue}</span>
+                        </div>
+                      )}
+                      
+                      {selectedEvent.maxParticipants && (
+                        <div className="flex items-center gap-2">
+                          <Users className="w-4 h-4 text-gray-500" />
+                          <span>
+                            {selectedEvent.currentParticipants || 0}/{selectedEvent.maxParticipants} registered
+                          </span>
+                        </div>
+                      )}
+                    </div>
+                  </CardContent>
+                </Card>
+              )}
+
+              {/* Selected Athlete Details */}
+              {selectedAthlete && (
+                <Card>
+                  <CardHeader>
+                    <CardTitle className="flex items-center gap-2">
+                      <Users className="w-5 h-5" />
+                      Athlete Details
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent className="space-y-3">
                     <div>
-                      <span className="font-medium">Category:</span>
-                      <span className="ml-2">{selectedAthlete.category}</span>
+                      <h3 className="font-semibold text-lg">
+                        {selectedAthlete.firstName} {selectedAthlete.surname}
+                      </h3>
+                      <p className="text-gray-600">{selectedAthlete.email}</p>
                     </div>
                     
-                    <div>
-                      <span className="font-medium">Region:</span>
-                      <span className="ml-2">{selectedAthlete.region}</span>
-                    </div>
-                    
-                    {selectedAthlete.club && (
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
                       <div>
-                        <span className="font-medium">Club:</span>
-                        <span className="ml-2">{selectedAthlete.club}</span>
+                        <span className="font-medium">Belt Rank:</span>
+                        <span className="ml-2">{selectedAthlete.belt}</span>
                       </div>
-                    )}
-                  </div>
-                </CardContent>
-              </Card>
-            )}
+                      
+                      <div>
+                        <span className="font-medium">Category:</span>
+                        <span className="ml-2">{selectedAthlete.category}</span>
+                      </div>
+                      
+                      <div>
+                        <span className="font-medium">Region:</span>
+                        <span className="ml-2">{selectedAthlete.region}</span>
+                      </div>
+                      
+                      {selectedAthlete.dojo && (
+                        <div>
+                          <span className="font-medium">Dojo:</span>
+                          <span className="ml-2">{selectedAthlete.dojo}</span>
+                        </div>
+                      )}
+                    </div>
+                  </CardContent>
+                </Card>
+              )}
 
-            {/* Available Events List */}
-            {!selectedEvent && availableEvents.length > 0 && (
-              <Card>
-                <CardHeader>
-                  <CardTitle>Available Events</CardTitle>
-                  <CardDescription>Events currently open for registration</CardDescription>
-                </CardHeader>
-                <CardContent>
-                  <div className="space-y-3">
-                    {availableEvents.map((event) => (
-                      <div key={event.id} className="p-3 border rounded-lg">
-                        <h4 className="font-medium">{event.title}</h4>
-                        <p className="text-sm text-gray-600">{event.date} • {event.type}</p>
-                        {event.maxParticipants && (
-                          <p className="text-xs text-gray-500">
-                            {event.currentParticipants || 0}/{event.maxParticipants} registered
-                          </p>
-                        )}
-                      </div>
-                    ))}
-                  </div>
-                </CardContent>
-              </Card>
-            )}
+              {/* Available Events List */}
+              {!selectedEvent && availableEvents.length > 0 && (
+                <Card>
+                  <CardHeader>
+                    <CardTitle>Available Events</CardTitle>
+                    <CardDescription>Events currently open for registration</CardDescription>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="space-y-3">
+                      {availableEvents.map((event) => (
+                        <div key={event.id} className="p-3 border rounded-lg">
+                          <h4 className="font-medium">{event.title}</h4>
+                          <p className="text-sm text-gray-600">{event.date} • {event.type}</p>
+                          {event.maxParticipants && (
+                            <p className="text-xs text-gray-500">
+                              {event.currentParticipants || 0}/{event.maxParticipants} registered
+                            </p>
+                          )}
+                        </div>
+                      ))}
+                    </div>
+                  </CardContent>
+                </Card>
+              )}
+            </div>
           </div>
         </div>
       </div>
-    </div>
+    </>
   );
 }
