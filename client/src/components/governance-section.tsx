@@ -21,12 +21,15 @@ interface Affiliation {
   id: string;
   name: string;
   type: string;
+  logoUrl?: string;
 }
 
 export default function GovernanceSection() {
   const [adminMode, setAdminMode] = useState(false);
   const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
   const [memberToEdit, setMemberToEdit] = useState<ExecutiveMember | null>(null);
+  const [isAffiliationEditOpen, setIsAffiliationEditOpen] = useState(false);
+  const [affiliationToEdit, setAffiliationToEdit] = useState<Affiliation | null>(null);
   const [executiveCommittee, setExecutiveCommittee] = useState<ExecutiveMember[]>([
     {
       id: '1',
@@ -92,14 +95,14 @@ export default function GovernanceSection() {
     }
   ]);
 
-  const affiliations: Affiliation[] = [
+  const [affiliations, setAffiliations] = useState<Affiliation[]>([
     { id: '1', name: 'Namibia Sports Commission (NSC)', type: 'National' },
     { id: '2', name: 'Namibia National Olympic Committee', type: 'National' },
     { id: '3', name: 'Region 5 Karate Federation', type: 'Regional' },
     { id: '4', name: 'Union for African Karate Federations (UFAK)', type: 'International' },
     { id: '5', name: 'Commonwealth Karate Federation (CKF)', type: 'International' },
     { id: '6', name: 'World Karate Federation (WKF)', type: 'International' }
-  ];
+  ]);
 
   const { toast } = useToast();
 
@@ -137,6 +140,38 @@ export default function GovernanceSection() {
       toast({ 
         title: 'Success', 
         description: 'Executive committee member updated successfully' 
+      });
+    }
+  };
+
+  const handleEditAffiliation = (affiliation: Affiliation) => {
+    setAffiliationToEdit(affiliation);
+    setIsAffiliationEditOpen(true);
+  };
+
+  const handleUpdateAffiliation = (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const formData = new FormData(event.currentTarget);
+    
+    if (affiliationToEdit) {
+      const updatedAffiliation: Affiliation = {
+        ...affiliationToEdit,
+        name: formData.get('name') as string,
+        type: formData.get('type') as string,
+        logoUrl: formData.get('logoUrl') as string || undefined
+      };
+
+      setAffiliations(prev => 
+        prev.map(affiliation => 
+          affiliation.id === affiliationToEdit.id ? updatedAffiliation : affiliation
+        )
+      );
+
+      setIsAffiliationEditOpen(false);
+      setAffiliationToEdit(null);
+      toast({ 
+        title: 'Success', 
+        description: 'Affiliation updated successfully' 
       });
     }
   };
@@ -246,22 +281,56 @@ export default function GovernanceSection() {
               Official Affiliations
             </CardTitle>
             <CardDescription>
-              Organizations and federations with which NKF maintains official partnerships
+              NKF maintains official membership and recognition with national, regional, and international karate organizations
             </CardDescription>
           </CardHeader>
           <CardContent>
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
               {affiliations.map((affiliation) => (
                 <div 
                   key={affiliation.id}
-                  className="flex items-center justify-between p-4 bg-white rounded-lg border border-gray-200 hover:shadow-md transition-shadow"
+                  className="relative group bg-white rounded-lg border border-gray-200 p-6 hover:shadow-lg transition-all duration-200"
                 >
-                  <div className="flex-1">
-                    <h4 className="font-semibold text-gray-900 text-sm">{affiliation.name}</h4>
+                  {adminMode && (
+                    <Button
+                      size="sm"
+                      variant="secondary"
+                      className="absolute -top-2 -right-2 rounded-full p-2 opacity-0 group-hover:opacity-100 transition-opacity"
+                      onClick={() => handleEditAffiliation(affiliation)}
+                    >
+                      <Edit3 className="w-3 h-3" />
+                    </Button>
+                  )}
+
+                  {/* Organization Logo */}
+                  <div className="flex justify-center mb-4">
+                    {affiliation.logoUrl ? (
+                      <img 
+                        src={affiliation.logoUrl} 
+                        alt={`${affiliation.name} logo`}
+                        className="w-16 h-16 object-contain rounded-lg bg-gray-50 p-2"
+                        onError={(e) => {
+                          e.currentTarget.style.display = 'none';
+                          e.currentTarget.nextElementSibling?.setAttribute('style', 'display: flex;');
+                        }}
+                      />
+                    ) : null}
+                    <div 
+                      className={`w-16 h-16 rounded-lg bg-gradient-to-br from-gray-300 to-gray-400 flex items-center justify-center text-white text-lg font-bold ${affiliation.logoUrl ? 'hidden' : 'flex'}`}
+                    >
+                      {affiliation.name.split(' ').map(word => word[0]).join('').substring(0, 3)}
+                    </div>
                   </div>
-                  <Badge variant="secondary" className={`text-xs ${getBadgeColor(affiliation.type)}`}>
-                    {affiliation.type}
-                  </Badge>
+
+                  {/* Affiliation Details */}
+                  <div className="text-center">
+                    <Badge variant="secondary" className={`text-xs mb-2 ${getBadgeColor(affiliation.type)}`}>
+                      {affiliation.type}
+                    </Badge>
+                    <h4 className="font-semibold text-gray-900 text-sm leading-tight">
+                      {affiliation.name}
+                    </h4>
+                  </div>
                 </div>
               ))}
             </div>
@@ -329,6 +398,80 @@ export default function GovernanceSection() {
                     Cancel
                   </Button>
                   <Button type="submit">Update Member</Button>
+                </div>
+              </form>
+            )}
+          </DialogContent>
+        </Dialog>
+
+        {/* Edit Affiliation Dialog */}
+        <Dialog open={isAffiliationEditOpen} onOpenChange={setIsAffiliationEditOpen}>
+          <DialogContent className="max-w-md">
+            <DialogHeader>
+              <DialogTitle>Edit Official Affiliation</DialogTitle>
+              <DialogDescription>
+                Update affiliation details and add organization logo.
+              </DialogDescription>
+            </DialogHeader>
+            {affiliationToEdit && (
+              <form onSubmit={handleUpdateAffiliation} className="space-y-4">
+                <div>
+                  <Label htmlFor="affiliation-name">Organization Name</Label>
+                  <Input
+                    id="affiliation-name"
+                    name="name"
+                    defaultValue={affiliationToEdit.name}
+                    required
+                  />
+                </div>
+                <div>
+                  <Label htmlFor="affiliation-type">Type</Label>
+                  <select
+                    id="affiliation-type"
+                    name="type"
+                    defaultValue={affiliationToEdit.type}
+                    className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    required
+                  >
+                    <option value="National">National</option>
+                    <option value="Regional">Regional</option>
+                    <option value="International">International</option>
+                  </select>
+                </div>
+                <div>
+                  <Label htmlFor="affiliation-logo">Logo URL</Label>
+                  <Input
+                    id="affiliation-logo"
+                    name="logoUrl"
+                    type="url"
+                    defaultValue={affiliationToEdit.logoUrl || ''}
+                    placeholder="https://example.com/logo.png"
+                  />
+                  <p className="text-xs text-gray-500 mt-1">
+                    Enter the URL of the organization's logo image
+                  </p>
+                </div>
+                {affiliationToEdit.logoUrl && (
+                  <div>
+                    <Label>Current Logo Preview</Label>
+                    <div className="mt-2 p-2 border rounded-lg bg-gray-50">
+                      <img 
+                        src={affiliationToEdit.logoUrl} 
+                        alt="Current logo"
+                        className="w-16 h-16 object-contain mx-auto"
+                        onError={(e) => {
+                          e.currentTarget.src = '';
+                          e.currentTarget.alt = 'Failed to load logo';
+                        }}
+                      />
+                    </div>
+                  </div>
+                )}
+                <div className="flex justify-end gap-2 pt-4">
+                  <Button type="button" variant="outline" onClick={() => setIsAffiliationEditOpen(false)}>
+                    Cancel
+                  </Button>
+                  <Button type="submit">Update Affiliation</Button>
                 </div>
               </form>
             )}
