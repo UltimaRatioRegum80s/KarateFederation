@@ -42,7 +42,7 @@ export default function Navigation() {
           </div>
 
           {/* Desktop Navigation */}
-          <div className="hidden md:flex items-center space-x-8">
+          <div className="hidden md:flex items-center space-x-6">
             {navItems.map((item) => (
               <button
                 key={item.id}
@@ -52,6 +52,20 @@ export default function Navigation() {
                 {item.label}
               </button>
             ))}
+            <div className="flex items-center space-x-2 ml-4 border-l border-gray-300 pl-4">
+              <a 
+                href="/register/athlete"
+                className="bg-blue-600 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-blue-700 transition-colors"
+              >
+                Register Athlete
+              </a>
+              <a 
+                href="/register/event"
+                className="bg-green-600 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-green-700 transition-colors"
+              >
+                Register Event
+              </a>
+            </div>
           </div>
 
           {/* Mobile Menu Button */}
@@ -81,6 +95,22 @@ export default function Navigation() {
                 {item.label}
               </button>
             ))}
+            <div className="pt-2 mt-2 border-t border-gray-200 space-y-2">
+              <a 
+                href="/register/athlete"
+                className="block w-full text-center bg-blue-600 text-white px-3 py-2 rounded-lg text-sm font-medium hover:bg-blue-700 transition-colors"
+                onClick={() => setMobileMenuOpen(false)}
+              >
+                Register Athlete
+              </a>
+              <a 
+                href="/register/event"
+                className="block w-full text-center bg-green-600 text-white px-3 py-2 rounded-lg text-sm font-medium hover:bg-green-700 transition-colors"
+                onClick={() => setMobileMenuOpen(false)}
+              >
+                Register for Events
+              </a>
+            </div>
           </div>
         </div>
       )}

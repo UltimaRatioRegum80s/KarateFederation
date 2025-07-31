@@ -1,5 +1,5 @@
 import { sql } from "drizzle-orm";
-import { pgTable, text, varchar, boolean } from "drizzle-orm/pg-core";
+import { pgTable, text, varchar, boolean, integer, timestamp, date, unique } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 
@@ -21,27 +21,95 @@ export const events = pgTable("events", {
   gradientFrom: text("gradient_from").notNull(),
   gradientTo: text("gradient_to").notNull(),
   buttonColor: text("button_color").notNull(),
+  registrationOpen: boolean("registration_open").default(true),
+  maxParticipants: integer("max_participants"),
+  currentParticipants: integer("current_participants").default(0),
+  registrationDeadline: timestamp("registration_deadline"),
+  venue: text("venue"),
+  requirements: text("requirements"),
+  contactEmail: varchar("contact_email"),
 });
+
+export const athletes = pgTable("athletes", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  firstName: varchar("first_name").notNull(),
+  lastName: varchar("last_name").notNull(),
+  email: varchar("email").unique().notNull(),
+  phone: varchar("phone"),
+  dateOfBirth: date("date_of_birth").notNull(),
+  gender: varchar("gender").notNull(),
+  nationality: varchar("nationality").default("Namibian"),
+  region: varchar("region").notNull(),
+  club: varchar("club"),
+  belt: varchar("belt").notNull(),
+  category: varchar("category").notNull(),
+  emergencyContact: varchar("emergency_contact").notNull(),
+  emergencyPhone: varchar("emergency_phone").notNull(),
+  medicalConditions: text("medical_conditions"),
+  profileImageUrl: text("profile_image_url"),
+  isActive: boolean("is_active").default(true),
+  registrationDate: timestamp("registration_date").defaultNow(),
+});
+
+export const eventRegistrations = pgTable("event_registrations", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  eventId: varchar("event_id").notNull().references(() => events.id),
+  athleteId: varchar("athlete_id").notNull().references(() => athletes.id),
+  registrationDate: timestamp("registration_date").defaultNow(),
+  status: varchar("status").default("pending"),
+  paymentStatus: varchar("payment_status").default("pending"),
+  notes: text("notes"),
+}, (table) => ({
+  uniqueRegistration: unique().on(table.eventId, table.athleteId),
+}));
 
 export const insertUserSchema = createInsertSchema(users).pick({
   username: true,
   password: true,
 });
 
-export const insertEventSchema = createInsertSchema(events).pick({
-  title: true,
-  date: true,
-  type: true,
-  description: true,
-  imageUrl: true,
-  customImageUrl: true,
-  aiGenerated: true,
-  gradientFrom: true,
-  gradientTo: true,
-  buttonColor: true,
+export const insertEventSchema = createInsertSchema(events).omit({
+  id: true,
+  currentParticipants: true,
+});
+
+export const insertAthleteSchema = createInsertSchema(athletes).omit({
+  id: true,
+  isActive: true,
+  registrationDate: true,
+});
+
+export const insertEventRegistrationSchema = createInsertSchema(eventRegistrations).omit({
+  id: true,
+  registrationDate: true,
+  status: true,
+  paymentStatus: true,
+});
+
+// Enhanced schemas with validation
+export const athleteRegistrationSchema = insertAthleteSchema.extend({
+  email: z.string().email("Invalid email address"),
+  phone: z.string().min(10, "Phone number must be at least 10 digits"),
+  dateOfBirth: z.string().refine((date) => {
+    const birthDate = new Date(date);
+    const age = new Date().getFullYear() - birthDate.getFullYear();
+    return age >= 6 && age <= 100;
+  }, "Age must be between 6 and 100 years"),
+});
+
+export const eventRegistrationFormSchema = z.object({
+  athleteId: z.string().min(1, "Athlete selection required"),
+  eventId: z.string().min(1, "Event selection required"),
+  notes: z.string().optional(),
 });
 
 export type InsertUser = z.infer<typeof insertUserSchema>;
 export type User = typeof users.$inferSelect;
 export type InsertEvent = z.infer<typeof insertEventSchema>;
 export type Event = typeof events.$inferSelect;
+export type InsertAthlete = z.infer<typeof insertAthleteSchema>;
+export type Athlete = typeof athletes.$inferSelect;
+export type InsertEventRegistration = z.infer<typeof insertEventRegistrationSchema>;
+export type EventRegistration = typeof eventRegistrations.$inferSelect;
+export type AthleteRegistrationForm = z.infer<typeof athleteRegistrationSchema>;
+export type EventRegistrationForm = z.infer<typeof eventRegistrationFormSchema>;

@@ -14,18 +14,18 @@ export default function HeroSection() {
             Building champions, developing character, and uniting communities through the art of karate
           </p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
-            <button 
-              onClick={() => scrollToSection('events')}
-              className="bg-white text-blue-600 px-8 py-4 rounded-lg font-semibold hover:bg-blue-50 transition-all transform hover:scale-105 shadow-lg"
+            <a 
+              href="/register/athlete"
+              className="bg-white text-blue-600 px-8 py-4 rounded-lg font-semibold hover:bg-blue-50 transition-all transform hover:scale-105 shadow-lg text-center"
             >
-              Join Our Events
-            </button>
-            <button 
-              onClick={() => scrollToSection('athletes')}
-              className="border-2 border-white text-white px-8 py-4 rounded-lg font-semibold hover:bg-white hover:text-blue-600 transition-all transform hover:scale-105"
+              Register as Athlete
+            </a>
+            <a 
+              href="/register/event"
+              className="border-2 border-white text-white px-8 py-4 rounded-lg font-semibold hover:bg-white hover:text-blue-600 transition-all transform hover:scale-105 text-center"
             >
-              Start Your Journey
-            </button>
+              Register for Events
+            </a>
           </div>
         </div>
       </div>
