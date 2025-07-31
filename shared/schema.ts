@@ -1,5 +1,5 @@
 import { sql } from "drizzle-orm";
-import { pgTable, text, varchar, boolean, integer, timestamp, date, unique } from "drizzle-orm/pg-core";
+import { pgTable, text, varchar, boolean, integer, timestamp, date, unique, decimal } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 
@@ -57,6 +57,8 @@ export const eventRegistrations = pgTable("event_registrations", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
   eventId: varchar("event_id").notNull().references(() => events.id),
   athleteId: varchar("athlete_id").notNull().references(() => athletes.id),
+  currentWeight: decimal("current_weight", { precision: 5, scale: 2 }).notNull(), // Current weight in kg
+  categories: text("categories").array().notNull(), // Array of categories: kata, kumite, team_kata, team_kumite
   registrationDate: timestamp("registration_date").defaultNow(),
   status: varchar("status").default("pending"),
   paymentStatus: varchar("payment_status").default("pending"),
@@ -102,8 +104,13 @@ export const athleteRegistrationSchema = insertAthleteSchema.extend({
 });
 
 export const eventRegistrationFormSchema = z.object({
-  athleteId: z.string().min(1, "Athlete selection required"),
-  eventId: z.string().min(1, "Event selection required"),
+  athleteId: z.string().min(1, "Please select an athlete"),
+  eventId: z.string().min(1, "Please select an event"),
+  currentWeight: z.string().min(1, "Please enter current weight").refine((val) => {
+    const weight = parseFloat(val);
+    return !isNaN(weight) && weight > 0 && weight <= 200;
+  }, "Weight must be between 0.1 and 200 kg"),
+  categories: z.array(z.enum(["kata", "kumite", "team_kata", "team_kumite"])).min(1, "Please select at least one category"),
   notes: z.string().optional(),
 });
 
