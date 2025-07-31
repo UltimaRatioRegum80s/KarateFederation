@@ -44,6 +44,21 @@ export interface Affiliation {
   description?: string;
 }
 
+export interface AthleteRanking {
+  id: string;
+  rank: number;
+  name: string;
+  age: number;
+  category: 'Senior' | 'Junior' | 'Under 21' | 'Cadet';
+  division: 'Kumite' | 'Kata';
+  weightClass?: string; // For Kumite only
+  gender: 'Male' | 'Female';
+  points: number;
+  club: string;
+  region: string;
+  lastUpdated: string;
+}
+
 export interface Region {
   id: string;
   name: string;

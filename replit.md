@@ -10,6 +10,8 @@ This project is a modern, full-stack web application for the Namibia Karate Fede
 - Enhanced hero section with custom Namibian karate banner image
 - Added karate-themed SVG images to all event cards
 - Implemented full registration workflow with form validation and error handling
+- Added national athlete rankings section with official WKF competition categories
+- Updated governance section with real executive committee and official affiliations
 
 ## User Preferences
 

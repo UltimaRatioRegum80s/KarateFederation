@@ -16,6 +16,7 @@ export default function Navigation() {
     { label: 'Home', id: 'home' },
     { label: 'Events', id: 'events' },
     { label: 'Athletes', id: 'athletes' },
+    { label: 'Rankings', id: 'rankings' },
     { label: 'Governance', id: 'governance' },
     { label: 'Contact', id: 'contact' },
   ];
