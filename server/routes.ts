@@ -175,7 +175,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
 
       // Check capacity
-      if (event.maxParticipants && event.currentParticipants >= event.maxParticipants) {
+      if (event.maxParticipants && (event.currentParticipants || 0) >= event.maxParticipants) {
         return res.status(400).json({ error: "Event is at full capacity" });
       }
 

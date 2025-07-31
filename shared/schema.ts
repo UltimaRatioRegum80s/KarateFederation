@@ -33,18 +33,20 @@ export const events = pgTable("events", {
 export const athletes = pgTable("athletes", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
   firstName: varchar("first_name").notNull(),
-  lastName: varchar("last_name").notNull(),
+  secondName: varchar("second_name"),
+  surname: varchar("surname").notNull(),
   email: varchar("email").unique().notNull(),
-  phone: varchar("phone"),
+  phone: varchar("phone").notNull(),
   dateOfBirth: date("date_of_birth").notNull(),
   gender: varchar("gender").notNull(),
-  nationality: varchar("nationality").default("Namibian"),
+  style: varchar("style").notNull(),
+  dojo: varchar("dojo").notNull(),
+  city: varchar("city").notNull(),
   region: varchar("region").notNull(),
-  club: varchar("club"),
   belt: varchar("belt").notNull(),
   category: varchar("category").notNull(),
-  emergencyContact: varchar("emergency_contact").notNull(),
-  emergencyPhone: varchar("emergency_phone").notNull(),
+  emergencyContactName: varchar("emergency_contact_name").notNull(),
+  emergencyContactPhone: varchar("emergency_contact_phone").notNull(),
   medicalConditions: text("medical_conditions"),
   profileImageUrl: text("profile_image_url"),
   isActive: boolean("is_active").default(true),
@@ -90,6 +92,8 @@ export const insertEventRegistrationSchema = createInsertSchema(eventRegistratio
 export const athleteRegistrationSchema = insertAthleteSchema.extend({
   email: z.string().email("Invalid email address"),
   phone: z.string().min(10, "Phone number must be at least 10 digits"),
+  emergencyContactName: z.string().min(1, "Emergency contact name is required"),
+  emergencyContactPhone: z.string().min(10, "Emergency contact phone must be at least 10 digits"),
   dateOfBirth: z.string().refine((date) => {
     const birthDate = new Date(date);
     const age = new Date().getFullYear() - birthDate.getFullYear();

@@ -66,6 +66,7 @@ export class MemStorage implements IStorage {
         maxParticipants: 150,
         currentParticipants: 0,
         registrationOpen: true,
+        registrationDeadline: new Date('2025-06-30'),
         requirements: 'Open to all youth athletes aged 12-17. Valid NKF registration required.',
         contactEmail: 'youth@nkf.na'
       },
@@ -85,6 +86,7 @@ export class MemStorage implements IStorage {
         maxParticipants: 80,
         currentParticipants: 0,
         registrationOpen: true,
+        registrationDeadline: new Date('2025-06-10'),
         requirements: 'All belt levels welcome. Bring your gi and protective gear.',
         contactEmail: 'training@nkf.na'
       },
@@ -104,6 +106,7 @@ export class MemStorage implements IStorage {
         maxParticipants: 200,
         currentParticipants: 0,
         registrationOpen: false,
+        registrationDeadline: new Date('2025-12-01'),
         requirements: 'International competitors only. Minimum brown belt level.',
         contactEmail: 'international@nkf.na'
       }
@@ -116,57 +119,66 @@ export class MemStorage implements IStorage {
       {
         id: 'athlete-1',
         firstName: 'Sakura',
-        lastName: 'Nakamura',
+        secondName: '',
+        surname: 'Nakamura',
         email: 'sakura.nakamura@email.com',
         phone: '+264 81 123 4567',
         dateOfBirth: '2005-03-15',
-        gender: 'Female',
-        nationality: 'Namibian',
+        gender: 'female',
+        style: 'Shotokan',
+        dojo: 'Windhoek Karate Club',
+        city: 'Windhoek',
         region: 'Khomas',
-        club: 'Windhoek Karate Club',
         belt: 'Black Belt (1st Dan)',
-        category: 'Youth Kumite',
-        emergencyContact: 'Hiroshi Nakamura',
-        emergencyPhone: '+264 81 987 6543',
+        category: 'Junior Female (-59kg)',
+        emergencyContactName: 'Hiroshi Nakamura',
+        emergencyContactPhone: '+264 81 987 6543',
         medicalConditions: null,
+        profileImageUrl: null,
         isActive: true,
         registrationDate: new Date('2025-01-01')
       },
       {
         id: 'athlete-2',
         firstName: 'Johannes',
-        lastName: 'Mukonda',
+        secondName: '',
+        surname: 'Mukonda',
         email: 'johannes.mukonda@email.com',
         phone: '+264 85 234 5678',
         dateOfBirth: '2003-08-22',
-        gender: 'Male',
-        nationality: 'Namibian',
+        gender: 'male',
+        style: 'Kyokushin',
+        dojo: 'Oshakati Martial Arts',
+        city: 'Oshakati',
         region: 'Oshana',
-        club: 'Oshakati Martial Arts',
         belt: 'Brown Belt (1st Kyu)',
-        category: 'Senior Kata',
-        emergencyContact: 'Maria Mukonda',
-        emergencyPhone: '+264 85 876 5432',
+        category: 'Senior Kata Male',
+        emergencyContactName: 'Maria Mukonda',
+        emergencyContactPhone: '+264 85 876 5432',
         medicalConditions: null,
+        profileImageUrl: null,
         isActive: true,
         registrationDate: new Date('2025-01-15')
       },
       {
         id: 'athlete-3',
         firstName: 'Amara',
-        lastName: 'Shipanga',
+        secondName: '',
+        surname: 'Shipanga',
         email: 'amara.shipanga@email.com',
         phone: '+264 86 345 6789',
         dateOfBirth: '2007-11-08',
-        gender: 'Female',
-        nationality: 'Namibian',
+        gender: 'female',
+        style: 'Goju-Ryu',
+        dojo: 'Swakopmund Karate Academy',
+        city: 'Swakopmund',
         region: 'Erongo',
-        club: 'Swakopmund Karate Academy',
-        belt: 'Green Belt (6th Kyu)',
-        category: 'Youth Kata',
-        emergencyContact: 'Peter Shipanga',
-        emergencyPhone: '+264 86 765 4321',
+        belt: 'Green Belt (7th Kyu)',
+        category: 'Junior Kata Female',
+        emergencyContactName: 'Peter Shipanga',
+        emergencyContactPhone: '+264 86 765 4321',
         medicalConditions: 'Asthma (mild)',
+        profileImageUrl: null,
         isActive: true,
         registrationDate: new Date('2025-01-20')
       }
@@ -207,7 +219,14 @@ export class MemStorage implements IStorage {
       id,
       imageUrl: insertEvent.imageUrl || null,
       customImageUrl: insertEvent.customImageUrl || null,
-      aiGenerated: insertEvent.aiGenerated ?? true
+      aiGenerated: insertEvent.aiGenerated ?? true,
+      currentParticipants: 0,
+      registrationDeadline: insertEvent.registrationDeadline || null,
+      maxParticipants: insertEvent.maxParticipants || null,
+      venue: insertEvent.venue || null,
+      requirements: insertEvent.requirements || null,
+      contactEmail: insertEvent.contactEmail || null,
+      registrationOpen: insertEvent.registrationOpen ?? true
     };
     this.events.set(id, event);
     return event;
@@ -241,11 +260,14 @@ export class MemStorage implements IStorage {
 
   async createAthlete(insertAthlete: InsertAthlete): Promise<Athlete> {
     const id = randomUUID();
-    const athlete: Athlete = { 
-      ...insertAthlete, 
+    const athlete: Athlete = {
+      ...insertAthlete,
       id,
+      secondName: insertAthlete.secondName || null,
+      profileImageUrl: insertAthlete.profileImageUrl || null,
+      medicalConditions: insertAthlete.medicalConditions || null,
       isActive: true,
-      registrationDate: new Date()
+      registrationDate: new Date(),
     };
     this.athletes.set(id, athlete);
     return athlete;
@@ -288,7 +310,8 @@ export class MemStorage implements IStorage {
       id,
       registrationDate: new Date(),
       status: "pending",
-      paymentStatus: "pending"
+      paymentStatus: "pending",
+      notes: insertRegistration.notes || null
     };
     this.eventRegistrations.set(id, registration);
 
