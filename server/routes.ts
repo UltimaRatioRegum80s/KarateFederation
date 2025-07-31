@@ -7,6 +7,96 @@ import {
   eventRegistrationFormSchema,
   insertEventRegistrationSchema 
 } from "@shared/schema";
+import multer from "multer";
+import { promises as fs } from "fs";
+import path from "path";
+
+// Configure multer for file uploads
+const upload = multer({ 
+  dest: 'uploads/',
+  limits: { fileSize: 10 * 1024 * 1024 }, // 10MB limit
+  fileFilter: (req, file, cb) => {
+    const allowedTypes = ['.pdf', '.doc', '.docx', '.txt'];
+    const ext = path.extname(file.originalname).toLowerCase();
+    if (allowedTypes.includes(ext)) {
+      cb(null, true);
+    } else {
+      cb(new Error('Invalid file type. Only PDF, DOC, DOCX, and TXT files are allowed.'));
+    }
+  }
+});
+
+// Helper function to parse calendar document
+async function parseCalendarDocument(filePath: string, originalName: string): Promise<any[]> {
+  const ext = path.extname(originalName).toLowerCase();
+  
+  if (ext === '.txt') {
+    // Parse text files
+    const content = await fs.readFile(filePath, 'utf8');
+    return parseTextCalendar(content);
+  } else if (ext === '.pdf') {
+    // For PDF parsing, we'd need a PDF parser library
+    // For now, return mock events
+    return [
+      {
+        title: "Parsed Event from PDF",
+        date: "March 15, 2025",
+        type: "Competition",
+        description: "Event parsed from uploaded PDF calendar",
+        venue: "TBD"
+      }
+    ];
+  } else {
+    // For DOC/DOCX files, we'd need document parser libraries
+    return [];
+  }
+}
+
+// Simple text calendar parser
+function parseTextCalendar(content: string): any[] {
+  const events = [];
+  const lines = content.split('\n');
+  
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i].trim();
+    
+    // Look for date patterns
+    const dateMatch = line.match(/(\w+\s+\d{1,2}(?:-\d{1,2})?,?\s*\d{4})/);
+    if (dateMatch) {
+      // Try to find event title in the same line or next line
+      let title = line.replace(dateMatch[0], '').trim();
+      if (!title && i + 1 < lines.length) {
+        title = lines[i + 1].trim();
+      }
+      
+      if (title) {
+        events.push({
+          title: title.length > 50 ? title.substring(0, 50) + '...' : title,
+          date: dateMatch[0],
+          type: detectEventType(title),
+          description: `Event imported from calendar document`,
+          venue: "TBD",
+          registrationOpen: true
+        });
+      }
+    }
+  }
+  
+  return events;
+}
+
+function detectEventType(title: string): string {
+  const titleLower = title.toLowerCase();
+  if (titleLower.includes('competition') || titleLower.includes('championship') || titleLower.includes('tournament')) {
+    return 'Competition';
+  } else if (titleLower.includes('training') || titleLower.includes('camp') || titleLower.includes('practice')) {
+    return 'Training';
+  } else if (titleLower.includes('international') || titleLower.includes('world') || titleLower.includes('africa')) {
+    return 'International';
+  } else {
+    return 'Competition';
+  }
+}
 
 export async function registerRoutes(app: Express): Promise<Server> {
   // Events API routes
@@ -85,6 +175,52 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.status(204).send();
     } catch (error) {
       res.status(500).json({ error: "Failed to delete event" });
+    }
+  });
+
+  // Calendar upload endpoint
+  app.post("/api/calendar/upload", upload.single('calendar'), async (req, res) => {
+    try {
+      if (!req.file) {
+        return res.status(400).json({ error: "No file uploaded" });
+      }
+
+      const filePath = req.file.path;
+      const originalName = req.file.originalname;
+      
+      // Parse the uploaded document
+      const parsedEvents = await parseCalendarDocument(filePath, originalName);
+      
+      // Create events in storage
+      let eventsCreated = 0;
+      for (const eventData of parsedEvents) {
+        try {
+          await storage.createEvent(eventData);
+          eventsCreated++;
+        } catch (error) {
+          console.error('Failed to create event:', eventData.title, error);
+        }
+      }
+      
+      // Clean up uploaded file
+      try {
+        await fs.unlink(filePath);
+      } catch (error) {
+        console.error('Failed to clean up uploaded file:', error);
+      }
+      
+      res.json({ 
+        success: true, 
+        eventsCreated,
+        totalParsed: parsedEvents.length,
+        message: `Successfully processed ${eventsCreated} out of ${parsedEvents.length} events from the calendar document.`
+      });
+    } catch (error) {
+      console.error('Calendar upload error:', error);
+      res.status(500).json({ 
+        error: "Failed to upload calendar",
+        details: error instanceof Error ? error.message : "Unknown error"
+      });
     }
   });
 

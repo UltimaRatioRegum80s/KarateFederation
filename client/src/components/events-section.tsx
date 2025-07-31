@@ -3,6 +3,7 @@ import { Settings, Key } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import AdminEvents from '@/components/admin-events';
+import CalendarSection from '@/components/calendar-section';
 
 export default function EventsSection() {
   const [adminMode, setAdminMode] = useState(false);
@@ -28,6 +29,13 @@ export default function EventsSection() {
 
       {/* Events Content */}
       <AdminEvents isAdminMode={adminMode} />
+      
+      {/* Calendar Section with Admin Mode */}
+      {adminMode && (
+        <div className="mt-16">
+          <CalendarSection isAdminMode={adminMode} />
+        </div>
+      )}
     </div>
   );
 }

@@ -2,6 +2,7 @@ import Navigation from '@/components/navigation';
 import HeroSection from '@/components/hero-section';
 import StatsSection from '@/components/stats-section';
 import EventsSection from '@/components/events-section';
+import CalendarSection from '@/components/calendar-section';
 import AthletesSection from '@/components/athletes-section';
 import RankingsSection from '@/components/rankings-section';
 import GovernanceSection from '@/components/governance-section';
@@ -15,6 +16,7 @@ export default function Home() {
       <HeroSection />
       <StatsSection />
       <EventsSection />
+      <CalendarSection />
       <AthletesSection />
       <RankingsSection />
       <GovernanceSection />
