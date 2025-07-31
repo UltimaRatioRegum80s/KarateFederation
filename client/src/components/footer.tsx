@@ -1,3 +1,5 @@
+import nkfLogo from '@/assets/nkf-logo.png';
+
 export default function Footer() {
   const quickLinks = [
     { label: 'Events', href: '#events' },
@@ -22,8 +24,12 @@ export default function Footer() {
           {/* Federation Info */}
           <div className="md:col-span-2">
             <div className="flex items-center space-x-3 mb-4">
-              <div className="w-10 h-10 bg-blue-600 rounded-full flex items-center justify-center">
-                <span className="text-white font-bold text-lg">NKF</span>
+              <div className="w-12 h-12 bg-blue-600 rounded-full flex items-center justify-center p-1">
+                <img 
+                  src={nkfLogo} 
+                  alt="NKF Logo" 
+                  className="w-full h-full object-contain"
+                />
               </div>
               <div>
                 <h3 className="text-xl font-bold">Namibia Karate Federation</h3>
