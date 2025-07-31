@@ -32,8 +32,16 @@ export interface ExecutiveMember {
   id: string;
   name: string;
   position: string;
+  organization?: string;
   term: string;
   initials: string;
+}
+
+export interface Affiliation {
+  id: string;
+  name: string;
+  type: 'National' | 'Regional' | 'International';
+  description?: string;
 }
 
 export interface Region {
