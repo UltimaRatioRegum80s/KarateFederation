@@ -11,20 +11,20 @@ export default function HeroSection() {
             Namibia Karate Federation
           </h1>
           <p className="text-xl md:text-2xl text-blue-100 mb-8 max-w-3xl mx-auto">
-            Promoting excellence in karate through strong governance, athlete development, and transparent operations across Namibia
+            Building champions, developing character, and uniting communities through the art of karate
           </p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
             <button 
               onClick={() => scrollToSection('events')}
-              className="bg-white text-blue-600 px-8 py-3 rounded-lg font-semibold hover:bg-blue-50 transition-colors"
+              className="bg-white text-blue-600 px-8 py-4 rounded-lg font-semibold hover:bg-blue-50 transition-all transform hover:scale-105 shadow-lg"
             >
-              View Upcoming Events
+              Join Our Events
             </button>
             <button 
               onClick={() => scrollToSection('athletes')}
-              className="border-2 border-white text-white px-8 py-3 rounded-lg font-semibold hover:bg-white hover:text-blue-600 transition-colors"
+              className="border-2 border-white text-white px-8 py-4 rounded-lg font-semibold hover:bg-white hover:text-blue-600 transition-all transform hover:scale-105"
             >
-              Athlete Registration
+              Start Your Journey
             </button>
           </div>
         </div>
