@@ -25,8 +25,9 @@ export default function Navigation() {
         <div className="flex justify-between items-center h-16">
           {/* Logo and Brand */}
           <div className="flex items-center space-x-3">
-            <div className="w-10 h-10 bg-blue-600 rounded-full flex items-center justify-center">
-              <span className="text-white font-bold text-lg">NKF</span>
+            <div className="w-10 h-10 bg-gradient-to-br from-blue-600 via-red-500 to-green-600 rounded-full flex items-center justify-center relative overflow-hidden">
+              <div className="absolute inset-0 bg-gradient-to-br from-yellow-400/20 to-transparent"></div>
+              <span className="text-white font-bold text-lg relative z-10">NKF</span>
             </div>
             <div>
               <h1 className="text-xl font-bold text-gray-900">Namibia Karate Federation</h1>
