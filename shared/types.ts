@@ -1,0 +1,50 @@
+export interface FederationStats {
+  affiliatedStyles: string;
+  registeredAthletes: string;
+  annualEvents: string;
+  yearsExcellence: string;
+}
+
+export interface Event {
+  id: string;
+  title: string;
+  date: string;
+  type: 'Competition' | 'Training' | 'International';
+  description: string;
+  imageUrl?: string;
+  gradientFrom: string;
+  gradientTo: string;
+  buttonColor: string;
+}
+
+export interface Athlete {
+  id: string;
+  name: string;
+  achievement: string;
+  discipline: string;
+  imageUrl?: string;
+  initials: string;
+}
+
+export interface ExecutiveMember {
+  id: string;
+  name: string;
+  position: string;
+  term: string;
+  initials: string;
+}
+
+export interface Region {
+  id: string;
+  name: string;
+  clubs: string;
+  athletes: string;
+}
+
+export interface ContactForm {
+  firstName: string;
+  lastName: string;
+  email: string;
+  subject: string;
+  message: string;
+}
