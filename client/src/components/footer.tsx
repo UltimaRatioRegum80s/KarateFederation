@@ -1,4 +1,4 @@
-import nkfLogo from '@/assets/nkf-logo.png';
+import nkfLogo from '@assets/image_1753966050927.png';
 
 export default function Footer() {
   const quickLinks = [
@@ -23,13 +23,16 @@ export default function Footer() {
         <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
           {/* Federation Info */}
           <div className="md:col-span-2">
-            <div className="flex items-center space-x-3 mb-4">
-              <div className="w-12 h-12 bg-blue-600 rounded-full flex items-center justify-center p-1">
-                <img 
-                  src={nkfLogo} 
-                  alt="NKF Logo" 
-                  className="w-full h-full object-contain"
-                />
+            <div className="flex items-center space-x-4 mb-4">
+              <div className="relative">
+                <div className="w-16 h-16 bg-white rounded-full flex items-center justify-center shadow-lg ring-4 ring-blue-400/30 border-2 border-blue-600">
+                  <img 
+                    src={nkfLogo} 
+                    alt="NKF Logo" 
+                    className="w-14 h-9 object-contain"
+                  />
+                </div>
+                <div className="absolute -bottom-1 -right-1 w-5 h-5 bg-gradient-to-br from-red-500 to-red-600 rounded-full border-2 border-gray-900 shadow-sm"></div>
               </div>
               <div>
                 <h3 className="text-xl font-bold">Namibia Karate Federation</h3>
