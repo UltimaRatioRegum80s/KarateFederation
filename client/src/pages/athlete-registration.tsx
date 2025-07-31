@@ -10,13 +10,14 @@ import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useToast } from '@/hooks/use-toast';
 import { AthleteRegistrationForm, athleteRegistrationSchema } from '@shared/schema';
-import { UserPlus, Award, Upload, Camera } from 'lucide-react';
+import { UserPlus, Award, Upload, Camera, FileText } from 'lucide-react';
 import Navigation from '@/components/navigation';
 
 export default function AthleteRegistration() {
   const [isSubmitted, setIsSubmitted] = useState(false);
   const [selectedImage, setSelectedImage] = useState<File | null>(null);
   const [imagePreview, setImagePreview] = useState<string | null>(null);
+  const [selectedBirthCertificate, setSelectedBirthCertificate] = useState<File | null>(null);
   const { toast } = useToast();
   const queryClient = useQueryClient();
 
@@ -45,6 +46,11 @@ export default function AthleteRegistration() {
       // Add image if selected
       if (selectedImage) {
         formData.append('profileImage', selectedImage);
+      }
+      
+      // Add birth certificate if selected
+      if (selectedBirthCertificate) {
+        formData.append('birthCertificate', selectedBirthCertificate);
       }
 
       const response = await fetch('/api/athletes', {
@@ -81,6 +87,13 @@ export default function AthleteRegistration() {
         setImagePreview(e.target?.result as string);
       };
       reader.readAsDataURL(file);
+    }
+  };
+
+  const handleBirthCertificateChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (file) {
+      setSelectedBirthCertificate(file);
     }
   };
 
@@ -269,42 +282,88 @@ export default function AthleteRegistration() {
                 </div>
               </div>
 
-              {/* Photo Upload */}
+              {/* Document Uploads */}
               <div className="space-y-6">
-                <h3 className="text-lg font-semibold text-gray-900 border-b pb-2">Upload Photo</h3>
+                <h3 className="text-lg font-semibold text-gray-900 border-b pb-2">Upload Documents</h3>
                 
-                <div className="flex flex-col items-center space-y-4">
-                  <div className="w-32 h-32 border-2 border-dashed border-gray-300 rounded-lg flex items-center justify-center bg-gray-50">
-                    {imagePreview ? (
-                      <img src={imagePreview} alt="Preview" className="w-full h-full object-cover rounded-lg" />
-                    ) : (
-                      <div className="text-center">
-                        <Camera className="w-8 h-8 text-gray-400 mx-auto mb-2" />
-                        <p className="text-sm text-gray-500">Photo</p>
-                      </div>
-                    )}
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+                  {/* Photo Upload */}
+                  <div className="flex flex-col items-center space-y-4">
+                    <h4 className="text-md font-medium text-gray-700">Profile Photo</h4>
+                    <div className="w-32 h-32 border-2 border-dashed border-gray-300 rounded-lg flex items-center justify-center bg-gray-50">
+                      {imagePreview ? (
+                        <img src={imagePreview} alt="Preview" className="w-full h-full object-cover rounded-lg" />
+                      ) : (
+                        <div className="text-center">
+                          <Camera className="w-8 h-8 text-gray-400 mx-auto mb-2" />
+                          <p className="text-sm text-gray-500">Photo</p>
+                        </div>
+                      )}
+                    </div>
+                    
+                    <div>
+                      <input
+                        type="file"
+                        id="photo-upload"
+                        accept="image/*"
+                        onChange={handleImageChange}
+                        className="hidden"
+                      />
+                      <Button
+                        type="button"
+                        variant="outline"
+                        onClick={() => document.getElementById('photo-upload')?.click()}
+                      >
+                        <Upload className="w-4 h-4 mr-2" />
+                        Choose Photo
+                      </Button>
+                    </div>
+                    <p className="text-xs text-gray-500 text-center">
+                      Upload a clear photo for your athlete profile (Optional)
+                    </p>
                   </div>
-                  
-                  <div>
-                    <input
-                      type="file"
-                      id="photo-upload"
-                      accept="image/*"
-                      onChange={handleImageChange}
-                      className="hidden"
-                    />
-                    <Button
-                      type="button"
-                      variant="outline"
-                      onClick={() => document.getElementById('photo-upload')?.click()}
-                    >
-                      <Upload className="w-4 h-4 mr-2" />
-                      Choose Photo
-                    </Button>
+
+                  {/* Birth Certificate Upload */}
+                  <div className="flex flex-col items-center space-y-4">
+                    <h4 className="text-md font-medium text-gray-700">Birth Certificate</h4>
+                    <div className="w-32 h-32 border-2 border-dashed border-gray-300 rounded-lg flex items-center justify-center bg-gray-50">
+                      {selectedBirthCertificate ? (
+                        <div className="text-center">
+                          <FileText className="w-8 h-8 text-green-500 mx-auto mb-2" />
+                          <p className="text-xs text-green-600 font-medium">Uploaded</p>
+                          <p className="text-xs text-gray-500 truncate max-w-24">
+                            {selectedBirthCertificate.name}
+                          </p>
+                        </div>
+                      ) : (
+                        <div className="text-center">
+                          <FileText className="w-8 h-8 text-gray-400 mx-auto mb-2" />
+                          <p className="text-sm text-gray-500">Certificate</p>
+                        </div>
+                      )}
+                    </div>
+                    
+                    <div>
+                      <input
+                        type="file"
+                        id="birth-certificate-upload"
+                        accept=".pdf,.jpg,.jpeg,.png"
+                        onChange={handleBirthCertificateChange}
+                        className="hidden"
+                      />
+                      <Button
+                        type="button"
+                        variant="outline"
+                        onClick={() => document.getElementById('birth-certificate-upload')?.click()}
+                      >
+                        <Upload className="w-4 h-4 mr-2" />
+                        Choose Certificate
+                      </Button>
+                    </div>
+                    <p className="text-xs text-gray-500 text-center">
+                      Upload birth certificate (PDF, JPG, PNG - Optional)
+                    </p>
                   </div>
-                  <p className="text-xs text-gray-500 text-center">
-                    Upload a clear photo for your athlete profile (Optional)
-                  </p>
                 </div>
               </div>
 
