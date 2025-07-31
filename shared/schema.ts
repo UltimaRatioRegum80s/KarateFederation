@@ -124,3 +124,14 @@ export type InsertEventRegistration = z.infer<typeof insertEventRegistrationSche
 export type EventRegistration = typeof eventRegistrations.$inferSelect;
 export type AthleteRegistrationForm = z.infer<typeof athleteRegistrationSchema>;
 export type EventRegistrationForm = z.infer<typeof eventRegistrationFormSchema>;
+
+// Contact form schema
+export const contactFormSchema = z.object({
+  firstName: z.string().min(1, "First name is required"),
+  lastName: z.string().min(1, "Last name is required"),
+  email: z.string().email("Valid email is required"),
+  subject: z.string().min(1, "Subject is required"),
+  message: z.string().min(10, "Message must be at least 10 characters long")
+});
+
+export type ContactForm = z.infer<typeof contactFormSchema>;

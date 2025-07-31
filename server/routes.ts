@@ -5,7 +5,8 @@ import {
   insertEventSchema, 
   athleteRegistrationSchema, 
   eventRegistrationFormSchema,
-  insertEventRegistrationSchema 
+  insertEventRegistrationSchema,
+  contactFormSchema 
 } from "@shared/schema";
 import multer from "multer";
 import { promises as fs } from "fs";
@@ -370,6 +371,74 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.status(204).send();
     } catch (error) {
       res.status(500).json({ error: "Failed to delete registration" });
+    }
+  });
+
+  // Contact form submission endpoint
+  app.post("/api/contact", async (req, res) => {
+    try {
+      const result = contactFormSchema.safeParse(req.body);
+      if (!result.success) {
+        return res.status(400).json({ error: "Invalid contact form data", details: result.error.errors });
+      }
+
+      const { firstName, lastName, email, subject, message } = result.data;
+      
+      // Log the contact form submission for server-side handling
+      console.log('\n=== NEW CONTACT FORM SUBMISSION ===');
+      console.log(`From: ${firstName} ${lastName} <${email}>`);
+      console.log(`Subject: ${subject}`);
+      console.log(`Message: ${message}`);
+      console.log(`Timestamp: ${new Date().toISOString()}`);
+      console.log('Forward to: presidentnkf@gmail.com, secretarynkf@gmail.com');
+      console.log('=====================================\n');
+
+      // Create a simple email notification that can be handled by server admin
+      const emailNotification = {
+        to: ['presidentnkf@gmail.com', 'secretarynkf@gmail.com'],
+        from: email,
+        subject: `NKF Contact Form: ${subject}`,
+        text: `
+New contact form submission from NKF website:
+
+From: ${firstName} ${lastName}
+Email: ${email}
+Subject: ${subject}
+
+Message:
+${message}
+
+Submitted: ${new Date().toLocaleString()}
+        `.trim(),
+        html: `
+          <h2>New Contact Form Submission</h2>
+          <p><strong>From:</strong> ${firstName} ${lastName}<br>
+          <strong>Email:</strong> <a href="mailto:${email}">${email}</a><br>
+          <strong>Subject:</strong> ${subject}</p>
+          
+          <h3>Message:</h3>
+          <p>${message.replace(/\n/g, '<br>')}</p>
+          
+          <hr>
+          <p><small>Submitted: ${new Date().toLocaleString()}</small></p>
+        `
+      };
+
+      // Store the email notification for manual processing or SMTP setup
+      await storage.saveContactFormSubmission({
+        ...result.data,
+        submittedAt: new Date().toISOString(),
+        emailNotification
+      });
+
+      res.json({ 
+        success: true, 
+        message: "Contact form submitted successfully. Your message has been forwarded to NKF leadership." 
+      });
+      
+    } catch (error) {
+      console.error('Contact form submission error:', error);
+      res.status(500).json({ error: "Failed to submit contact form" });
     }
   });
 

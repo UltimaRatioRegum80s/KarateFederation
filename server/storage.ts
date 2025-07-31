@@ -34,6 +34,9 @@ export interface IStorage {
   createEventRegistration(registration: InsertEventRegistration): Promise<EventRegistration>;
   updateEventRegistration(id: string, registration: Partial<InsertEventRegistration>): Promise<EventRegistration | undefined>;
   deleteEventRegistration(id: string): Promise<boolean>;
+
+  // Contact form
+  saveContactFormSubmission(submission: any): Promise<void>;
 }
 
 export class MemStorage implements IStorage {
@@ -345,6 +348,12 @@ export class MemStorage implements IStorage {
       }
     }
     return this.eventRegistrations.delete(id);
+  }
+
+  async saveContactFormSubmission(submission: any): Promise<void> {
+    // In a real implementation, this would save to database
+    // For now, we just log the submission for server admin processing
+    console.log('Contact form submission saved:', JSON.stringify(submission, null, 2));
   }
 }
 

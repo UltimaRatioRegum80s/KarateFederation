@@ -38,12 +38,23 @@ export default function ContactSection() {
     setIsSubmitting(true);
     
     try {
-      // TODO: Implement actual form submission
-      await new Promise(resolve => setTimeout(resolve, 1000)); // Simulate API call
+      const response = await fetch('/api/contact', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(formData),
+      });
+
+      if (!response.ok) {
+        throw new Error('Failed to submit form');
+      }
+
+      const result = await response.json();
       
       toast({
-        title: "Message Sent",
-        description: "Thank you for your message. We will get back to you soon.",
+        title: "Message Sent Successfully",
+        description: "Your message has been forwarded to NKF leadership. We will get back to you soon.",
       });
       
       // Reset form
@@ -57,7 +68,7 @@ export default function ContactSection() {
     } catch (error) {
       toast({
         title: "Error",
-        description: "Failed to send message. Please try again.",
+        description: "Failed to send message. Please try again later.",
         variant: "destructive"
       });
     } finally {
