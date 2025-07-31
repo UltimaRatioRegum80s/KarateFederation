@@ -60,6 +60,22 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  app.put("/api/events/:id", async (req, res) => {
+    try {
+      const result = insertEventSchema.partial().safeParse(req.body);
+      if (!result.success) {
+        return res.status(400).json({ error: "Invalid event data", details: result.error });
+      }
+      const event = await storage.updateEvent(req.params.id, result.data);
+      if (!event) {
+        return res.status(404).json({ error: "Event not found" });
+      }
+      res.json(event);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to update event" });
+    }
+  });
+
   app.delete("/api/events/:id", async (req, res) => {
     try {
       const success = await storage.deleteEvent(req.params.id);
