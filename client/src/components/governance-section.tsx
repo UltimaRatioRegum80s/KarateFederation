@@ -24,12 +24,21 @@ interface Affiliation {
   logoUrl?: string;
 }
 
+interface Region {
+  id: string;
+  name: string;
+  affiliatedClubs: number;
+  registeredAthletes: number;
+}
+
 export default function GovernanceSection() {
   const [adminMode, setAdminMode] = useState(false);
   const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
   const [memberToEdit, setMemberToEdit] = useState<ExecutiveMember | null>(null);
   const [isAffiliationEditOpen, setIsAffiliationEditOpen] = useState(false);
   const [affiliationToEdit, setAffiliationToEdit] = useState<Affiliation | null>(null);
+  const [isRegionEditOpen, setIsRegionEditOpen] = useState(false);
+  const [regionToEdit, setRegionToEdit] = useState<Region | null>(null);
   const [executiveCommittee, setExecutiveCommittee] = useState<ExecutiveMember[]>([
     {
       id: '1',
@@ -104,6 +113,15 @@ export default function GovernanceSection() {
     { id: '6', name: 'World Karate Federation (WKF)', type: 'International' }
   ]);
 
+  const [regions, setRegions] = useState<Region[]>([
+    { id: '1', name: 'Khomas Region', affiliatedClubs: 15, registeredAthletes: 120 },
+    { id: '2', name: 'Erongo Region', affiliatedClubs: 8, registeredAthletes: 65 },
+    { id: '3', name: 'Oshana Region', affiliatedClubs: 12, registeredAthletes: 85 },
+    { id: '4', name: 'Otjozondjupa Region', affiliatedClubs: 6, registeredAthletes: 45 },
+    { id: '5', name: 'Hardap Region', affiliatedClubs: 4, registeredAthletes: 30 },
+    { id: '6', name: 'Other Regions', affiliatedClubs: 25, registeredAthletes: 155 }
+  ]);
+
   const { toast } = useToast();
 
   const toggleAdminMode = () => {
@@ -172,6 +190,38 @@ export default function GovernanceSection() {
       toast({ 
         title: 'Success', 
         description: 'Affiliation updated successfully' 
+      });
+    }
+  };
+
+  const handleEditRegion = (region: Region) => {
+    setRegionToEdit(region);
+    setIsRegionEditOpen(true);
+  };
+
+  const handleUpdateRegion = (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const formData = new FormData(event.currentTarget);
+    
+    if (regionToEdit) {
+      const updatedRegion: Region = {
+        ...regionToEdit,
+        name: formData.get('name') as string,
+        affiliatedClubs: parseInt(formData.get('affiliatedClubs') as string) || 0,
+        registeredAthletes: parseInt(formData.get('registeredAthletes') as string) || 0
+      };
+
+      setRegions(prev => 
+        prev.map(region => 
+          region.id === regionToEdit.id ? updatedRegion : region
+        )
+      );
+
+      setIsRegionEditOpen(false);
+      setRegionToEdit(null);
+      toast({ 
+        title: 'Success', 
+        description: 'Region updated successfully' 
       });
     }
   };
@@ -337,6 +387,53 @@ export default function GovernanceSection() {
           </CardContent>
         </Card>
 
+        {/* Regional Structure */}
+        <Card className="mt-12">
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2 text-2xl">
+              <MapPin className="w-6 h-6 text-orange-600" />
+              Regional Structure
+            </CardTitle>
+            <CardDescription>
+              The NKF operates through regional associations across Namibia's 14 regions, ensuring grassroots development and national representation
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              {regions.map((region) => (
+                <div 
+                  key={region.id}
+                  className="relative group bg-white rounded-lg border border-gray-200 p-6 hover:shadow-lg transition-all duration-200"
+                >
+                  {adminMode && (
+                    <Button
+                      size="sm"
+                      variant="secondary"
+                      className="absolute -top-2 -right-2 rounded-full p-2 opacity-0 group-hover:opacity-100 transition-opacity"
+                      onClick={() => handleEditRegion(region)}
+                    >
+                      <Edit3 className="w-3 h-3" />
+                    </Button>
+                  )}
+
+                  {/* Region Details */}
+                  <div>
+                    <h4 className="font-bold text-lg text-gray-900 mb-4">{region.name}</h4>
+                    <div className="space-y-2">
+                      <div className="flex items-center justify-between">
+                        <span className="text-sm text-blue-600">{region.affiliatedClubs} Affiliated Clubs</span>
+                      </div>
+                      <div className="flex items-center justify-between">
+                        <span className="text-sm text-green-600">{region.registeredAthletes} Registered Athletes</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </CardContent>
+        </Card>
+
         {/* Edit Member Dialog */}
         <Dialog open={isEditDialogOpen} onOpenChange={setIsEditDialogOpen}>
           <DialogContent className="max-w-md">
@@ -472,6 +569,59 @@ export default function GovernanceSection() {
                     Cancel
                   </Button>
                   <Button type="submit">Update Affiliation</Button>
+                </div>
+              </form>
+            )}
+          </DialogContent>
+        </Dialog>
+
+        {/* Edit Region Dialog */}
+        <Dialog open={isRegionEditOpen} onOpenChange={setIsRegionEditOpen}>
+          <DialogContent className="max-w-md">
+            <DialogHeader>
+              <DialogTitle>Edit Regional Structure</DialogTitle>
+              <DialogDescription>
+                Update regional information including clubs and athlete counts.
+              </DialogDescription>
+            </DialogHeader>
+            {regionToEdit && (
+              <form onSubmit={handleUpdateRegion} className="space-y-4">
+                <div>
+                  <Label htmlFor="region-name">Region Name</Label>
+                  <Input
+                    id="region-name"
+                    name="name"
+                    defaultValue={regionToEdit.name}
+                    required
+                  />
+                </div>
+                <div>
+                  <Label htmlFor="affiliated-clubs">Affiliated Clubs</Label>
+                  <Input
+                    id="affiliated-clubs"
+                    name="affiliatedClubs"
+                    type="number"
+                    min="0"
+                    defaultValue={regionToEdit.affiliatedClubs}
+                    required
+                  />
+                </div>
+                <div>
+                  <Label htmlFor="registered-athletes">Registered Athletes</Label>
+                  <Input
+                    id="registered-athletes"
+                    name="registeredAthletes"
+                    type="number"
+                    min="0"
+                    defaultValue={regionToEdit.registeredAthletes}
+                    required
+                  />
+                </div>
+                <div className="flex justify-end gap-2 pt-4">
+                  <Button type="button" variant="outline" onClick={() => setIsRegionEditOpen(false)}>
+                    Cancel
+                  </Button>
+                  <Button type="submit">Update Region</Button>
                 </div>
               </form>
             )}
