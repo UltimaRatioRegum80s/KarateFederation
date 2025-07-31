@@ -1,37 +1,12 @@
-import { Users, Award, BookOpen, Zap } from 'lucide-react';
-import { Athlete } from '@shared/types';
+import { useState } from 'react';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Users, Award, BookOpen, Settings, Key } from 'lucide-react';
+import FeaturedAthletes from '@/components/featured-athletes-simple';
 
 export default function AthletesSection() {
-  const featuredAthletes: Athlete[] = [
-    {
-      id: '1',
-      name: 'Johan Smith',
-      achievement: 'National Champion 2024',
-      discipline: 'Kumite +84kg',
-      initials: 'JS'
-    },
-    {
-      id: '2',
-      name: 'Maria Uukule',
-      achievement: 'Regional Champion 2024',
-      discipline: 'Kata Senior',
-      initials: 'MU'
-    },
-    {
-      id: '3',
-      name: 'Peter Nehale',
-      achievement: 'Youth Champion 2024',
-      discipline: 'Kumite U18',
-      initials: 'PN'
-    },
-    {
-      id: '4',
-      name: 'Sarah Amukwata',
-      achievement: 'Rising Star 2024',
-      discipline: 'Kata U16',
-      initials: 'SA'
-    }
-  ];
+  const [adminMode, setAdminMode] = useState(false);
 
   const programs = [
     {
@@ -74,60 +49,87 @@ export default function AthletesSection() {
     }
   ];
 
+  const getBadgeVariant = (type: string) => {
+    switch (type) {
+      case 'beginner':
+        return 'bg-green-100 text-green-800';
+      case 'intermediate':
+        return 'bg-yellow-100 text-yellow-800';
+      case 'advanced':
+        return 'bg-red-100 text-red-800';
+      default:
+        return 'bg-gray-100 text-gray-800';
+    }
+  };
+
+  const toggleAdminMode = () => {
+    setAdminMode(!adminMode);
+  };
+
   return (
-    <section id="athletes" className="py-20 bg-white">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="text-center mb-16">
-          <h2 className="text-3xl md:text-4xl font-bold text-gray-900 mb-4">Athlete Development</h2>
-          <p className="text-xl text-gray-600 max-w-3xl mx-auto">
-            Supporting athletes through comprehensive development pathways and programs from grassroots to elite levels
-          </p>
-        </div>
+    <div className="relative">
+      {/* Admin Mode Toggle for Athletes */}
+      <div className="fixed top-20 right-4 z-50">
+        <Button
+          onClick={toggleAdminMode}
+          variant={adminMode ? "default" : "outline"}
+          size="sm"
+          className={adminMode ? "bg-orange-600 hover:bg-orange-700" : ""}
+        >
+          {adminMode ? <Settings className="w-4 h-4 mr-2" /> : <Key className="w-4 h-4 mr-2" />}
+          {adminMode ? 'Exit Athletes Admin' : 'Athletes Admin'}
+        </Button>
+      </div>
 
-        {/* Development Programs */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 mb-16">
-          {programs.map((program) => {
-            const IconComponent = program.icon;
-            return (
-              <div key={program.id} className="bg-gray-50 rounded-xl p-6 card-hover">
-                <div className={`w-12 h-12 ${program.iconBg} rounded-lg flex items-center justify-center mb-4`}>
-                  <IconComponent className={`w-6 h-6 ${program.iconColor}`} />
-                </div>
-                <h3 className="text-xl font-bold text-gray-900 mb-3">{program.title}</h3>
-                <p className="text-gray-600 mb-4">{program.description}</p>
-                <div className="flex flex-wrap gap-2">
-                  {program.badges.map((badge, index) => (
-                    <span
-                      key={index}
-                      className={`program-badge ${badge.type}`}
-                    >
-                      {badge.label}
-                    </span>
-                  ))}
-                </div>
-              </div>
-            );
-          })}
-        </div>
+      {/* Featured Athletes Section */}
+      <FeaturedAthletes isAdminMode={adminMode} />
 
-        {/* Featured Athletes */}
-        <div className="bg-gray-50 rounded-xl p-8">
-          <h3 className="text-2xl font-bold text-gray-900 mb-8 text-center">Featured Athletes</h3>
-          
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-            {featuredAthletes.map((athlete) => (
-              <div key={athlete.id} className="text-center">
-                <div className="w-24 h-24 bg-blue-600 rounded-full mx-auto mb-4 flex items-center justify-center">
-                  <span className="text-white text-2xl font-bold">{athlete.initials}</span>
-                </div>
-                <h4 className="font-bold text-gray-900">{athlete.name}</h4>
-                <p className="text-sm text-gray-600">{athlete.achievement}</p>
-                <p className="text-xs text-blue-600">{athlete.discipline}</p>
-              </div>
-            ))}
+      {/* Development Programs Section */}
+      <section className="py-16 bg-white">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="text-center mb-12">
+            <h2 className="text-3xl font-bold text-gray-900 mb-4">Development Programs</h2>
+            <p className="text-lg text-gray-600 max-w-3xl mx-auto">
+              Comprehensive training programs designed to nurture talent and build excellence at every level of karate practice
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+            {programs.map((program) => {
+              const IconComponent = program.icon;
+              return (
+                <Card key={program.id} className="hover:shadow-lg transition-shadow duration-300">
+                  <CardHeader>
+                    <div className={`w-12 h-12 rounded-lg ${program.iconBg} flex items-center justify-center mb-4`}>
+                      <IconComponent className={`w-6 h-6 ${program.iconColor}`} />
+                    </div>
+                    <CardTitle className="text-xl mb-2">{program.title}</CardTitle>
+                    <CardDescription className="text-gray-600 leading-relaxed">
+                      {program.description}
+                    </CardDescription>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="flex flex-wrap gap-2 mb-4">
+                      {program.badges.map((badge, index) => (
+                        <Badge
+                          key={index}
+                          variant="secondary"
+                          className={`text-xs ${getBadgeVariant(badge.type)}`}
+                        >
+                          {badge.label}
+                        </Badge>
+                      ))}
+                    </div>
+                    <Button className="w-full bg-blue-600 hover:bg-blue-700">
+                      Learn More
+                    </Button>
+                  </CardContent>
+                </Card>
+              );
+            })}
           </div>
         </div>
-      </div>
-    </section>
+      </section>
+    </div>
   );
 }

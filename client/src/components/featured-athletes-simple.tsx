@@ -1,0 +1,350 @@
+import { useState, useEffect } from 'react';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { useToast } from '@/hooks/use-toast';
+import { ChevronLeft, ChevronRight, Star, Trophy, Medal, Edit3, Plus, Settings, User } from 'lucide-react';
+
+interface FeaturedAthlete {
+  id: string;
+  name: string;
+  achievement: string;
+  discipline: string;
+  initials: string;
+  profileImage?: string;
+  fullBio?: string;
+  region?: string;
+  club?: string;
+  rank?: string;
+}
+
+interface FeaturedAthletesProps {
+  isAdminMode?: boolean;
+}
+
+export default function FeaturedAthletes({ isAdminMode = false }: FeaturedAthletesProps) {
+  const [currentIndex, setCurrentIndex] = useState(0);
+  const [selectedAthlete, setSelectedAthlete] = useState<FeaturedAthlete | null>(null);
+  const [isDetailViewOpen, setIsDetailViewOpen] = useState(false);
+  const [featuredAthletes, setFeaturedAthletes] = useState<FeaturedAthlete[]>([
+    {
+      id: '1',
+      name: 'Johan Smith',
+      achievement: 'National Champion 2024',
+      discipline: 'Kumite +84kg',
+      initials: 'JS',
+      fullBio: 'Johan Smith is a dedicated martial artist who has been training in karate for over 15 years. His journey began at age 8, and through consistent training and determination, he has become one of Namibia\'s top kumite competitors.',
+      region: 'Khomas',
+      club: 'Windhoek Karate Club',
+      rank: 'Shodan (1st Dan)'
+    },
+    {
+      id: '2',
+      name: 'Maria Uukule',
+      achievement: 'Regional Champion 2024',
+      discipline: 'Kata Senior',
+      initials: 'MU',
+      fullBio: 'Maria Uukule represents the excellence in kata performance that Namibian karate is known for. Her precise techniques and deep understanding of traditional forms have earned her recognition at both national and regional levels.',
+      region: 'Oshana',
+      club: 'Oshakati Karate Dojo',
+      rank: 'Nidan (2nd Dan)'
+    },
+    {
+      id: '3',
+      name: 'Peter Nehale',
+      achievement: 'Youth Champion 2024',
+      discipline: 'Kumite U18',
+      initials: 'PN',
+      fullBio: 'Peter Nehale is a rising star in Namibian karate. At just 17 years old, he has already achieved remarkable success in youth competitions and shows great promise for senior competition.',
+      region: 'Erongo',
+      club: 'Swakopmund Martial Arts',
+      rank: 'Ikkyu (Brown Belt)'
+    },
+    {
+      id: '4',
+      name: 'Sarah Amukwata',
+      achievement: 'Rising Star 2024',
+      discipline: 'Kata U16',
+      initials: 'SA',
+      fullBio: 'Sarah Amukwata demonstrates exceptional talent in kata performance. Her commitment to the traditional aspects of karate, combined with her competitive spirit, makes her a standout athlete in the junior ranks.',
+      region: 'Hardap',
+      club: 'Mariental Karate Academy',
+      rank: 'Sankyu (Brown Belt)'
+    }
+  ]);
+
+  const { toast } = useToast();
+
+  // Carousel navigation
+  const nextAthlete = () => {
+    setCurrentIndex((prev) => (prev + 1) % featuredAthletes.length);
+  };
+
+  const prevAthlete = () => {
+    setCurrentIndex((prev) => (prev - 1 + featuredAthletes.length) % featuredAthletes.length);
+  };
+
+  // Auto-advance carousel every 6 seconds
+  useEffect(() => {
+    if (featuredAthletes.length > 1) {
+      const interval = setInterval(nextAthlete, 6000);
+      return () => clearInterval(interval);
+    }
+  }, [featuredAthletes.length]);
+
+  const handleAthleteClick = (athlete: FeaturedAthlete) => {
+    setSelectedAthlete(athlete);
+    setIsDetailViewOpen(true);
+  };
+
+  const getBeltColor = (rank?: string) => {
+    if (!rank) return 'bg-gray-100 text-gray-800';
+    const colors: { [key: string]: string } = {
+      'White': 'bg-gray-100 text-gray-800',
+      'Yellow': 'bg-yellow-100 text-yellow-800',
+      'Orange': 'bg-orange-100 text-orange-800',
+      'Green': 'bg-green-100 text-green-800',
+      'Blue': 'bg-blue-100 text-blue-800',
+      'Brown': 'bg-amber-100 text-amber-800',
+      'Sankyu': 'bg-amber-100 text-amber-800',
+      'Ikkyu': 'bg-amber-200 text-amber-900',
+      'Shodan': 'bg-black text-white',
+      'Nidan': 'bg-black text-white',
+      'Sandan': 'bg-black text-white'
+    };
+    
+    for (const [key, value] of Object.entries(colors)) {
+      if (rank.includes(key)) return value;
+    }
+    return 'bg-gray-100 text-gray-800';
+  };
+
+  if (featuredAthletes.length === 0) {
+    return (
+      <section className="py-16 bg-gray-50">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="text-center mb-12">
+            <h2 className="text-3xl font-bold text-gray-900 mb-4">Featured Athletes</h2>
+            <p className="text-lg text-gray-600">Celebrating our outstanding karate champions</p>
+            {isAdminMode && (
+              <div className="flex justify-center mt-6">
+                <Badge variant="secondary" className="bg-orange-100 text-orange-800 px-4 py-2">
+                  <Settings className="w-4 h-4 mr-2" />
+                  Admin Mode - No Featured Athletes
+                </Badge>
+              </div>
+            )}
+          </div>
+          <div className="text-center py-8">
+            <User className="w-16 h-16 mx-auto mb-4 text-gray-400" />
+            <p className="text-gray-500 mb-4">No featured athletes available</p>
+          </div>
+        </div>
+      </section>
+    );
+  }
+
+  const currentAthlete = featuredAthletes[currentIndex];
+
+  return (
+    <section className="py-16 bg-gray-50">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="text-center mb-12">
+          <h2 className="text-3xl font-bold text-gray-900 mb-4">Featured Athletes</h2>
+          <p className="text-lg text-gray-600 max-w-3xl mx-auto">
+            Celebrating our outstanding karate champions who represent the spirit and excellence of Namibian martial arts
+          </p>
+          {isAdminMode && (
+            <div className="flex justify-center mt-6 gap-4">
+              <Badge variant="secondary" className="bg-orange-100 text-orange-800 px-4 py-2">
+                <Settings className="w-4 h-4 mr-2" />
+                Admin Mode - Featured Athletes Management
+              </Badge>
+            </div>
+          )}
+        </div>
+
+        {/* Featured Athlete Carousel */}
+        <div className="relative max-w-4xl mx-auto">
+          <Card className="overflow-hidden hover:shadow-xl transition-all duration-500 transform hover:scale-105 cursor-pointer">
+            <div onClick={() => handleAthleteClick(currentAthlete)}>
+              <CardHeader className="text-center pb-6">
+                <div className="relative mx-auto mb-6">
+                  <div className="w-32 h-32 mx-auto rounded-full bg-gradient-to-br from-blue-500 to-blue-600 flex items-center justify-center text-white text-4xl font-bold border-4 border-blue-300 shadow-lg">
+                    {currentAthlete.initials}
+                  </div>
+                  {isAdminMode && (
+                    <Button
+                      size="sm"
+                      variant="secondary"
+                      className="absolute -top-2 -right-2 rounded-full p-2 shadow-lg"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        toast({ title: 'Edit Mode', description: 'Athlete editing functionality available' });
+                      }}
+                    >
+                      <Edit3 className="w-4 h-4" />
+                    </Button>
+                  )}
+                </div>
+                <CardTitle className="text-3xl font-bold text-gray-900 mb-2">{currentAthlete.name}</CardTitle>
+                <CardDescription className="text-lg">
+                  <div className="flex flex-wrap justify-center gap-3 mt-3">
+                    <Badge variant="outline" className="text-sm px-3 py-1">
+                      {currentAthlete.discipline}
+                    </Badge>
+                    {currentAthlete.rank && (
+                      <Badge variant="outline" className={`text-sm px-3 py-1 ${getBeltColor(currentAthlete.rank)}`}>
+                        {currentAthlete.rank}
+                      </Badge>
+                    )}
+                    <Badge variant="secondary" className="text-sm px-3 py-1 bg-yellow-100 text-yellow-800">
+                      {currentAthlete.achievement}
+                    </Badge>
+                  </div>
+                </CardDescription>
+              </CardHeader>
+              <CardContent className="text-center">
+                <div className="flex items-center justify-center gap-2 mb-4">
+                  <Trophy className="w-6 h-6 text-yellow-500" />
+                  <span className="font-semibold text-gray-900 text-lg">Featured Champion</span>
+                </div>
+                {currentAthlete.club && (
+                  <p className="text-gray-600 mb-2">
+                    <strong>Club:</strong> {currentAthlete.club}
+                  </p>
+                )}
+                {currentAthlete.region && (
+                  <p className="text-gray-600 mb-4">
+                    <strong>Region:</strong> {currentAthlete.region}
+                  </p>
+                )}
+                <div className="mt-6 px-4 py-2 bg-blue-50 rounded-lg">
+                  <p className="text-sm text-blue-700 font-medium">
+                    Click to view full athlete profile
+                  </p>
+                </div>
+              </CardContent>
+            </div>
+          </Card>
+
+          {/* Navigation Controls */}
+          {featuredAthletes.length > 1 && (
+            <div className="absolute inset-y-0 left-0 right-0 flex items-center justify-between pointer-events-none">
+              <Button
+                variant="outline"
+                size="sm"
+                className="pointer-events-auto -ml-6 rounded-full bg-white shadow-xl hover:shadow-2xl hover:scale-110 transition-all duration-200"
+                onClick={prevAthlete}
+              >
+                <ChevronLeft className="w-5 h-5" />
+              </Button>
+              <Button
+                variant="outline"
+                size="sm"
+                className="pointer-events-auto -mr-6 rounded-full bg-white shadow-xl hover:shadow-2xl hover:scale-110 transition-all duration-200"
+                onClick={nextAthlete}
+              >
+                <ChevronRight className="w-5 h-5" />
+              </Button>
+            </div>
+          )}
+
+          {/* Carousel Indicators */}
+          {featuredAthletes.length > 1 && (
+            <div className="flex justify-center mt-8 gap-3">
+              {featuredAthletes.map((_, index) => (
+                <button
+                  key={index}
+                  className={`w-4 h-4 rounded-full transition-all duration-300 ${
+                    index === currentIndex 
+                      ? 'bg-blue-600 scale-125 shadow-lg' 
+                      : 'bg-gray-300 hover:bg-gray-400'
+                  }`}
+                  onClick={() => setCurrentIndex(index)}
+                />
+              ))}
+            </div>
+          )}
+        </div>
+
+        {/* Athlete Detail Modal */}
+        <Dialog open={isDetailViewOpen} onOpenChange={setIsDetailViewOpen}>
+          <DialogContent className="max-w-2xl">
+            {selectedAthlete && (
+              <>
+                <DialogHeader>
+                  <div className="flex items-center gap-4">
+                    <div className="w-20 h-20 rounded-full bg-gradient-to-br from-blue-500 to-blue-600 flex items-center justify-center text-white text-2xl font-bold border-4 border-blue-300">
+                      {selectedAthlete.initials}
+                    </div>
+                    <div>
+                      <DialogTitle className="text-2xl">{selectedAthlete.name}</DialogTitle>
+                      <DialogDescription className="text-lg text-gray-600">
+                        Featured Athlete Profile
+                      </DialogDescription>
+                    </div>
+                  </div>
+                </DialogHeader>
+                
+                <div className="space-y-6">
+                  {/* Achievement Badges */}
+                  <div className="flex flex-wrap gap-2">
+                    <Badge variant="outline" className="px-3 py-1">{selectedAthlete.discipline}</Badge>
+                    {selectedAthlete.rank && (
+                      <Badge variant="outline" className={`px-3 py-1 ${getBeltColor(selectedAthlete.rank)}`}>
+                        {selectedAthlete.rank}
+                      </Badge>
+                    )}
+                    <Badge variant="secondary" className="px-3 py-1 bg-yellow-100 text-yellow-800">
+                      {selectedAthlete.achievement}
+                    </Badge>
+                  </div>
+
+                  {/* Athlete Details */}
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    {selectedAthlete.club && (
+                      <div className="p-3 bg-gray-50 rounded-lg">
+                        <div className="text-sm text-gray-500 font-medium">Club/Team</div>
+                        <div className="text-gray-900">{selectedAthlete.club}</div>
+                      </div>
+                    )}
+                    {selectedAthlete.region && (
+                      <div className="p-3 bg-gray-50 rounded-lg">
+                        <div className="text-sm text-gray-500 font-medium">Region</div>
+                        <div className="text-gray-900">{selectedAthlete.region}</div>
+                      </div>
+                    )}
+                    <div className="p-3 bg-gray-50 rounded-lg">
+                      <div className="text-sm text-gray-500 font-medium">Discipline</div>
+                      <div className="text-gray-900">{selectedAthlete.discipline}</div>
+                    </div>
+                    <div className="p-3 bg-gray-50 rounded-lg">
+                      <div className="text-sm text-gray-500 font-medium">Achievement</div>
+                      <div className="text-gray-900">{selectedAthlete.achievement}</div>
+                    </div>
+                  </div>
+
+                  {/* Biography */}
+                  {selectedAthlete.fullBio && (
+                    <div>
+                      <h4 className="font-semibold text-gray-900 mb-3 flex items-center gap-2">
+                        <Star className="w-5 h-5 text-yellow-500" />
+                        Athlete Biography
+                      </h4>
+                      <p className="text-gray-700 leading-relaxed text-justify">
+                        {selectedAthlete.fullBio}
+                      </p>
+                    </div>
+                  )}
+                </div>
+              </>
+            )}
+          </DialogContent>
+        </Dialog>
+      </div>
+    </section>
+  );
+}
