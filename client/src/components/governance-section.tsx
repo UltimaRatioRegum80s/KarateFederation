@@ -372,7 +372,7 @@ export default function GovernanceSection() {
         </div>
 
         {/* Executive Committee - Horizontal Layout */}
-        <Card className="mb-12 bg-gradient-to-br from-green-50/90 to-emerald-50/90 backdrop-blur-sm border-green-200/30">
+        <Card className="mb-12 bg-gradient-to-br from-green-50/90 to-emerald-50/90 backdrop-blur-sm border-green-200/30 transition-all duration-300 transform hover:scale-105 hover:shadow-2xl">
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-2xl">
               <Users className="w-6 h-6 text-blue-600" />
@@ -425,7 +425,7 @@ export default function GovernanceSection() {
         </Card>
 
         {/* Official Affiliations */}
-        <Card className="bg-gradient-to-br from-amber-50/90 to-orange-50/90 backdrop-blur-sm border-amber-200/30">
+        <Card className="bg-gradient-to-br from-amber-50/90 to-orange-50/90 backdrop-blur-sm border-amber-200/30 transition-all duration-300 transform hover:scale-105 hover:shadow-2xl">
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-2xl">
               <Globe className="w-6 h-6 text-green-600" />
@@ -489,7 +489,7 @@ export default function GovernanceSection() {
         </Card>
 
         {/* Regional Structure */}
-        <Card className="mt-12 bg-gradient-to-br from-green-50/90 to-teal-50/90 backdrop-blur-sm border-green-200/30">
+        <Card className="mt-12 bg-gradient-to-br from-green-50/90 to-teal-50/90 backdrop-blur-sm border-green-200/30 transition-all duration-300 transform hover:scale-105 hover:shadow-2xl">
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-2xl">
               <MapPin className="w-6 h-6 text-orange-600" />
@@ -536,7 +536,7 @@ export default function GovernanceSection() {
         </Card>
 
         {/* Federation Office */}
-        <Card className="mt-12 bg-gradient-to-br from-amber-50/90 to-yellow-50/90 backdrop-blur-sm border-amber-200/30">
+        <Card className="mt-12 bg-gradient-to-br from-amber-50/90 to-yellow-50/90 backdrop-blur-sm border-amber-200/30 transition-all duration-300 transform hover:scale-105 hover:shadow-2xl">
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-2xl">
               <Building className="w-6 h-6 text-purple-600" />

@@ -16,7 +16,7 @@ export default function StatsSection() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div 
           ref={statsRef}
-          className="bg-white/90 backdrop-blur-sm rounded-2xl shadow-xl p-8 transition-transform duration-300 border border-amber-200/30"
+          className="bg-white/90 backdrop-blur-sm rounded-2xl shadow-xl p-8 transition-all duration-300 border border-amber-200/30 transform hover:scale-105 hover:shadow-2xl cursor-pointer"
           style={{
             transform: isVisible ? `translateY(${offset}px)` : 'translateY(0px)',
             willChange: 'transform'
