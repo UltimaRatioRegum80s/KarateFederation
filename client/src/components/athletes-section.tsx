@@ -5,8 +5,11 @@ import { Button } from '@/components/ui/button';
 import { Users, Award, BookOpen, Settings, Key } from 'lucide-react';
 import FeaturedAthletes from '@/components/featured-athletes-simple';
 
-export default function AthletesSection() {
-  const [adminMode, setAdminMode] = useState(false);
+interface AthletesSectionProps {
+  isAdminMode?: boolean;
+}
+
+export default function AthletesSection({ isAdminMode = false }: AthletesSectionProps) {
 
   const programs = [
     {
@@ -62,27 +65,10 @@ export default function AthletesSection() {
     }
   };
 
-  const toggleAdminMode = () => {
-    setAdminMode(!adminMode);
-  };
-
   return (
     <div className="relative">
-      {/* Admin Mode Toggle for Athletes */}
-      <div className="fixed top-20 right-4 z-50">
-        <Button
-          onClick={toggleAdminMode}
-          variant={adminMode ? "default" : "outline"}
-          size="sm"
-          className={adminMode ? "bg-orange-600 hover:bg-orange-700" : ""}
-        >
-          {adminMode ? <Settings className="w-4 h-4 mr-2" /> : <Key className="w-4 h-4 mr-2" />}
-          {adminMode ? 'Exit Athletes Admin' : 'Athletes Admin'}
-        </Button>
-      </div>
-
       {/* Featured Athletes Section */}
-      <FeaturedAthletes isAdminMode={adminMode} />
+      <FeaturedAthletes isAdminMode={isAdminMode} />
 
       {/* Development Programs Section */}
       <section className="py-16 bg-white">

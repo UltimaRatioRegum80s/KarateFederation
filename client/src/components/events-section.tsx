@@ -1,33 +1,14 @@
-import { useState } from 'react';
-import { Settings, Key } from 'lucide-react';
-import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
 import AdminEvents from '@/components/admin-events';
 
-export default function EventsSection() {
-  const [adminMode, setAdminMode] = useState(false);
+interface EventsSectionProps {
+  isAdminMode?: boolean;
+}
 
-  const toggleAdminMode = () => {
-    setAdminMode(!adminMode);
-  };
-
+export default function EventsSection({ isAdminMode = false }: EventsSectionProps) {
   return (
     <div className="relative">
-      {/* Admin Mode Toggle */}
-      <div className="fixed top-4 right-4 z-50">
-        <Button
-          onClick={toggleAdminMode}
-          variant={adminMode ? "default" : "outline"}
-          size="sm"
-          className={adminMode ? "bg-orange-600 hover:bg-orange-700" : ""}
-        >
-          {adminMode ? <Settings className="w-4 h-4 mr-2" /> : <Key className="w-4 h-4 mr-2" />}
-          {adminMode ? 'Exit Admin' : 'Admin Mode'}
-        </Button>
-      </div>
-
       {/* Events Content - AdminEvents handles both regular and admin calendar views */}
-      <AdminEvents isAdminMode={adminMode} />
+      <AdminEvents isAdminMode={isAdminMode} />
     </div>
   );
 }

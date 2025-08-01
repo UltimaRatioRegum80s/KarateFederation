@@ -5,7 +5,10 @@ import { Badge } from '@/components/ui/badge';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { useToast } from '@/hooks/use-toast';
-import { ChevronLeft, ChevronRight, Star, Trophy, Medal, Edit3, Plus, Settings, User } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Star, Trophy, Medal, Edit3, Plus, Settings, User, Trash2 } from 'lucide-react';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Textarea } from '@/components/ui/textarea';
 
 interface FeaturedAthlete {
   id: string;
@@ -28,6 +31,9 @@ export default function FeaturedAthletes({ isAdminMode = false }: FeaturedAthlet
   const [currentIndex, setCurrentIndex] = useState(0);
   const [selectedAthlete, setSelectedAthlete] = useState<FeaturedAthlete | null>(null);
   const [isDetailViewOpen, setIsDetailViewOpen] = useState(false);
+  const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
+  const [isCreateDialogOpen, setIsCreateDialogOpen] = useState(false);
+  const [editForm, setEditForm] = useState<Partial<FeaturedAthlete>>({});
   const [featuredAthletes, setFeaturedAthletes] = useState<FeaturedAthlete[]>([
     {
       id: '1',
@@ -80,6 +86,57 @@ export default function FeaturedAthletes({ isAdminMode = false }: FeaturedAthlet
   // Carousel navigation
   const nextAthlete = () => {
     setCurrentIndex((prev) => (prev + 1) % featuredAthletes.length);
+  };
+
+  const handleEditAthlete = (athlete: FeaturedAthlete) => {
+    setEditForm(athlete);
+    setSelectedAthlete(athlete);
+    setIsEditDialogOpen(true);
+  };
+
+  const handleSaveEdit = () => {
+    if (selectedAthlete && editForm.name) {
+      setFeaturedAthletes(prev => 
+        prev.map(athlete => 
+          athlete.id === selectedAthlete.id 
+            ? { ...athlete, ...editForm }
+            : athlete
+        )
+      );
+      setIsEditDialogOpen(false);
+      setEditForm({});
+      toast({ title: "Success", description: "Athlete updated successfully" });
+    }
+  };
+
+  const handleCreateAthlete = () => {
+    if (editForm.name && editForm.achievement && editForm.discipline) {
+      const newAthlete: FeaturedAthlete = {
+        id: Math.random().toString(36).substr(2, 9),
+        name: editForm.name,
+        achievement: editForm.achievement || '',
+        discipline: editForm.discipline || '',
+        initials: editForm.name.split(' ').map(n => n[0]).join('').toUpperCase(),
+        fullBio: editForm.fullBio || '',
+        region: editForm.region || '',
+        club: editForm.club || '',
+        rank: editForm.rank || ''
+      };
+      setFeaturedAthletes(prev => [...prev, newAthlete]);
+      setIsCreateDialogOpen(false);
+      setEditForm({});
+      toast({ title: "Success", description: "Athlete added successfully" });
+    }
+  };
+
+  const handleDeleteAthlete = (athleteId: string, athleteName: string) => {
+    if (confirm(`Are you sure you want to delete ${athleteName}?`)) {
+      setFeaturedAthletes(prev => prev.filter(athlete => athlete.id !== athleteId));
+      if (currentIndex >= featuredAthletes.length - 1) {
+        setCurrentIndex(0);
+      }
+      toast({ title: "Success", description: "Athlete deleted successfully" });
+    }
   };
 
   const prevAthlete = () => {
@@ -162,6 +219,17 @@ export default function FeaturedAthletes({ isAdminMode = false }: FeaturedAthlet
                 <Settings className="w-4 h-4 mr-2" />
                 Admin Mode - Featured Athletes Management
               </Badge>
+              <Button
+                onClick={() => {
+                  setEditForm({});
+                  setIsCreateDialogOpen(true);
+                }}
+                size="sm"
+                className="bg-green-600 hover:bg-green-700"
+              >
+                <Plus className="w-4 h-4 mr-2" />
+                Add Athlete
+              </Button>
             </div>
           )}
         </div>
@@ -176,17 +244,30 @@ export default function FeaturedAthletes({ isAdminMode = false }: FeaturedAthlet
                     {currentAthlete.initials}
                   </div>
                   {isAdminMode && (
-                    <Button
-                      size="sm"
-                      variant="secondary"
-                      className="absolute -top-2 -right-2 rounded-full p-2 shadow-lg"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        toast({ title: 'Edit Mode', description: 'Athlete editing functionality available' });
-                      }}
-                    >
-                      <Edit3 className="w-4 h-4" />
-                    </Button>
+                    <div className="absolute -top-2 -right-2 flex gap-2">
+                      <Button
+                        size="sm"
+                        variant="secondary"
+                        className="rounded-full p-2 shadow-lg"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          handleEditAthlete(currentAthlete);
+                        }}
+                      >
+                        <Edit3 className="w-4 h-4" />
+                      </Button>
+                      <Button
+                        size="sm"
+                        variant="destructive"
+                        className="rounded-full p-2 shadow-lg"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          handleDeleteAthlete(currentAthlete.id, currentAthlete.name);
+                        }}
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </Button>
+                    </div>
                   )}
                 </div>
                 <CardTitle className="text-3xl font-bold text-gray-900 mb-2">{currentAthlete.name}</CardTitle>
@@ -342,6 +423,186 @@ export default function FeaturedAthletes({ isAdminMode = false }: FeaturedAthlet
                 </div>
               </>
             )}
+          </DialogContent>
+        </Dialog>
+
+        {/* Edit Athlete Dialog */}
+        <Dialog open={isEditDialogOpen} onOpenChange={setIsEditDialogOpen}>
+          <DialogContent className="max-w-2xl">
+            <DialogHeader>
+              <DialogTitle>Edit Athlete: {selectedAthlete?.name}</DialogTitle>
+              <DialogDescription>
+                Update athlete information and achievements.
+              </DialogDescription>
+            </DialogHeader>
+            <div className="space-y-4 py-4">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                  <Label htmlFor="name">Name *</Label>
+                  <Input
+                    id="name"
+                    value={editForm.name || ''}
+                    onChange={(e) => setEditForm(prev => ({ ...prev, name: e.target.value }))}
+                    placeholder="Full name"
+                  />
+                </div>
+                <div>
+                  <Label htmlFor="discipline">Discipline *</Label>
+                  <Input
+                    id="discipline"
+                    value={editForm.discipline || ''}
+                    onChange={(e) => setEditForm(prev => ({ ...prev, discipline: e.target.value }))}
+                    placeholder="e.g., Kumite +84kg"
+                  />
+                </div>
+              </div>
+              <div>
+                <Label htmlFor="achievement">Achievement *</Label>
+                <Input
+                  id="achievement"
+                  value={editForm.achievement || ''}
+                  onChange={(e) => setEditForm(prev => ({ ...prev, achievement: e.target.value }))}
+                  placeholder="e.g., National Champion 2024"
+                />
+              </div>
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div>
+                  <Label htmlFor="region">Region</Label>
+                  <Input
+                    id="region"
+                    value={editForm.region || ''}
+                    onChange={(e) => setEditForm(prev => ({ ...prev, region: e.target.value }))}
+                    placeholder="e.g., Khomas"
+                  />
+                </div>
+                <div>
+                  <Label htmlFor="club">Club</Label>
+                  <Input
+                    id="club"
+                    value={editForm.club || ''}
+                    onChange={(e) => setEditForm(prev => ({ ...prev, club: e.target.value }))}
+                    placeholder="e.g., Windhoek Karate Club"
+                  />
+                </div>
+                <div>
+                  <Label htmlFor="rank">Rank</Label>
+                  <Input
+                    id="rank"
+                    value={editForm.rank || ''}
+                    onChange={(e) => setEditForm(prev => ({ ...prev, rank: e.target.value }))}
+                    placeholder="e.g., Shodan (1st Dan)"
+                  />
+                </div>
+              </div>
+              <div>
+                <Label htmlFor="fullBio">Biography</Label>
+                <Textarea
+                  id="fullBio"
+                  value={editForm.fullBio || ''}
+                  onChange={(e) => setEditForm(prev => ({ ...prev, fullBio: e.target.value }))}
+                  placeholder="Full biography and background"
+                  rows={3}
+                />
+              </div>
+              <div className="flex justify-end gap-2 pt-4">
+                <Button variant="outline" onClick={() => setIsEditDialogOpen(false)}>
+                  Cancel
+                </Button>
+                <Button onClick={handleSaveEdit}>
+                  Save Changes
+                </Button>
+              </div>
+            </div>
+          </DialogContent>
+        </Dialog>
+
+        {/* Create Athlete Dialog */}
+        <Dialog open={isCreateDialogOpen} onOpenChange={setIsCreateDialogOpen}>
+          <DialogContent className="max-w-2xl">
+            <DialogHeader>
+              <DialogTitle>Add New Featured Athlete</DialogTitle>
+              <DialogDescription>
+                Add a new athlete to the featured athletes carousel.
+              </DialogDescription>
+            </DialogHeader>
+            <div className="space-y-4 py-4">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                  <Label htmlFor="new-name">Name *</Label>
+                  <Input
+                    id="new-name"
+                    value={editForm.name || ''}
+                    onChange={(e) => setEditForm(prev => ({ ...prev, name: e.target.value }))}
+                    placeholder="Full name"
+                  />
+                </div>
+                <div>
+                  <Label htmlFor="new-discipline">Discipline *</Label>
+                  <Input
+                    id="new-discipline"
+                    value={editForm.discipline || ''}
+                    onChange={(e) => setEditForm(prev => ({ ...prev, discipline: e.target.value }))}
+                    placeholder="e.g., Kumite +84kg"
+                  />
+                </div>
+              </div>
+              <div>
+                <Label htmlFor="new-achievement">Achievement *</Label>
+                <Input
+                  id="new-achievement"
+                  value={editForm.achievement || ''}
+                  onChange={(e) => setEditForm(prev => ({ ...prev, achievement: e.target.value }))}
+                  placeholder="e.g., National Champion 2024"
+                />
+              </div>
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div>
+                  <Label htmlFor="new-region">Region</Label>
+                  <Input
+                    id="new-region"
+                    value={editForm.region || ''}
+                    onChange={(e) => setEditForm(prev => ({ ...prev, region: e.target.value }))}
+                    placeholder="e.g., Khomas"
+                  />
+                </div>
+                <div>
+                  <Label htmlFor="new-club">Club</Label>
+                  <Input
+                    id="new-club"
+                    value={editForm.club || ''}
+                    onChange={(e) => setEditForm(prev => ({ ...prev, club: e.target.value }))}
+                    placeholder="e.g., Windhoek Karate Club"
+                  />
+                </div>
+                <div>
+                  <Label htmlFor="new-rank">Rank</Label>
+                  <Input
+                    id="new-rank"
+                    value={editForm.rank || ''}
+                    onChange={(e) => setEditForm(prev => ({ ...prev, rank: e.target.value }))}
+                    placeholder="e.g., Shodan (1st Dan)"
+                  />
+                </div>
+              </div>
+              <div>
+                <Label htmlFor="new-fullBio">Biography</Label>
+                <Textarea
+                  id="new-fullBio"
+                  value={editForm.fullBio || ''}
+                  onChange={(e) => setEditForm(prev => ({ ...prev, fullBio: e.target.value }))}
+                  placeholder="Full biography and background"
+                  rows={3}
+                />
+              </div>
+              <div className="flex justify-end gap-2 pt-4">
+                <Button variant="outline" onClick={() => setIsCreateDialogOpen(false)}>
+                  Cancel
+                </Button>
+                <Button onClick={handleCreateAthlete}>
+                  Add Athlete
+                </Button>
+              </div>
+            </div>
           </DialogContent>
         </Dialog>
       </div>
