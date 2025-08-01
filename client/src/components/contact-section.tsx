@@ -117,12 +117,18 @@ export default function ContactSection() {
   ];
 
   return (
-    <section id="contact" className="py-20 bg-white relative overflow-hidden">
-      {/* Floating background elements for contact */}
-      <div className="absolute inset-0 opacity-3">
-        <div className="absolute top-16 right-16 w-64 h-64 bg-blue-100 rounded-full blur-3xl animate-pulse"></div>
-        <div className="absolute bottom-16 left-16 w-80 h-80 bg-green-100 rounded-full blur-3xl animate-pulse delay-700"></div>
-      </div>
+    <section id="contact" className="py-20 bg-slate-800 relative overflow-hidden">
+      {/* Parallax background with regional structure theme */}
+      <div 
+        className="absolute inset-0 bg-cover bg-center bg-fixed opacity-20"
+        style={{
+          backgroundImage: `url('/attached_assets/image_1753996820275.png')`,
+          transform: `translateY(${contactOffset * 0.3}px)`,
+          willChange: 'transform'
+        }}
+      />
+      {/* Warm contact gradient overlay */}
+      <div className="absolute inset-0 bg-gradient-to-br from-slate-700/90 via-blue-800/70 to-slate-800/95"></div>
       
       <div 
         ref={contactRef}
@@ -133,8 +139,8 @@ export default function ContactSection() {
         }}
       >
         <div className="text-center mb-16">
-          <h2 className="text-3xl md:text-4xl font-bold text-gray-900 mb-4">Contact Us</h2>
-          <p className="text-xl text-gray-600 max-w-3xl mx-auto">
+          <h2 className="text-3xl md:text-4xl font-bold text-white mb-4">Contact Us</h2>
+          <p className="text-xl text-gray-200 max-w-3xl mx-auto">
             Get in touch with the Namibia Karate Federation for inquiries, registration, or more information
           </p>
         </div>

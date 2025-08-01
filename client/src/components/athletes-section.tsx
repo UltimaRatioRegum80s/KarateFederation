@@ -73,12 +73,18 @@ export default function AthletesSection({ isAdminMode = false }: AthletesSection
       <FeaturedAthletes isAdminMode={isAdminMode} />
 
       {/* Development Programs Section */}
-      <section className="py-16 bg-white relative overflow-hidden">
-        {/* Floating background elements */}
-        <div className="absolute inset-0 opacity-5">
-          <div className="absolute top-20 left-20 w-64 h-64 bg-blue-200 rounded-full blur-3xl animate-pulse"></div>
-          <div className="absolute bottom-20 right-20 w-96 h-96 bg-red-200 rounded-full blur-3xl animate-pulse delay-1000"></div>
-        </div>
+      <section className="py-16 bg-gray-900 relative overflow-hidden">
+        {/* Parallax background with karate training image */}
+        <div 
+          className="absolute inset-0 bg-cover bg-center bg-fixed opacity-20"
+          style={{
+            backgroundImage: `url('/attached_assets/image_1753996755480.png')`,
+            transform: `translateY(${programsOffset * 0.5}px)`,
+            willChange: 'transform'
+          }}
+        />
+        {/* Gradient overlay */}
+        <div className="absolute inset-0 bg-gradient-to-br from-blue-900/80 via-purple-900/60 to-black/90"></div>
         
         <div 
           ref={programsRef}
@@ -89,8 +95,8 @@ export default function AthletesSection({ isAdminMode = false }: AthletesSection
           }}
         >
           <div className="text-center mb-12">
-            <h2 className="text-3xl font-bold text-gray-900 mb-4">Development Programs</h2>
-            <p className="text-lg text-gray-600 max-w-3xl mx-auto">
+            <h2 className="text-3xl font-bold text-white mb-4">Development Programs</h2>
+            <p className="text-lg text-gray-200 max-w-3xl mx-auto">
               Comprehensive training programs designed to nurture talent and build excellence at every level of karate practice
             </p>
           </div>

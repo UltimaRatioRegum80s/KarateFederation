@@ -322,13 +322,18 @@ export default function GovernanceSection() {
   };
 
   return (
-    <section className="py-16 bg-gray-50 relative overflow-hidden">
-      {/* Floating background elements for governance */}
-      <div className="absolute inset-0 opacity-5">
-        <div className="absolute top-32 left-10 w-72 h-72 bg-blue-200 rounded-full blur-3xl animate-pulse"></div>
-        <div className="absolute bottom-32 right-10 w-80 h-80 bg-yellow-200 rounded-full blur-3xl animate-pulse delay-500"></div>
-        <div className="absolute top-1/2 left-1/3 w-48 h-48 bg-red-200 rounded-full blur-3xl animate-pulse delay-1000"></div>
-      </div>
+    <section className="py-16 bg-slate-900 relative overflow-hidden">
+      {/* Parallax background with governance/leadership theme */}
+      <div 
+        className="absolute inset-0 bg-cover bg-center bg-fixed opacity-15"
+        style={{
+          backgroundImage: `url('/attached_assets/image_1753996781588.png')`,
+          transform: `translateY(${governanceOffset * 0.4}px)`,
+          willChange: 'transform'
+        }}
+      />
+      {/* Professional gradient overlay */}
+      <div className="absolute inset-0 bg-gradient-to-br from-slate-800/90 via-blue-900/70 to-slate-900/95"></div>
       
       <div 
         ref={governanceRef}
@@ -352,8 +357,8 @@ export default function GovernanceSection() {
         </div>
 
         <div className="text-center mb-12">
-          <h2 className="text-3xl font-bold text-gray-900 mb-4">Federation Governance</h2>
-          <p className="text-lg text-gray-600 max-w-3xl mx-auto">
+          <h2 className="text-3xl font-bold text-white mb-4">Federation Governance</h2>
+          <p className="text-lg text-gray-200 max-w-3xl mx-auto">
             Transparent leadership and democratic governance ensuring integrity and accountability in Namibian karate
           </p>
           {adminMode && (
