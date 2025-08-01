@@ -99,7 +99,7 @@ export class MemStorage implements IStorage {
         title: 'NKF Referee/Judges/Table Officials (Central)',
         date: 'August 9, 2025',
         type: 'Training',
-        description: 'IOGKF National Championship referee and officials training - Central region',
+        description: 'NKF referee and officials training - Central region',
         imageUrl: 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDAwIiBoZWlnaHQ9IjI1MCIgdmlld0JveD0iMCAwIDQwMCAyNTAiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxyZWN0IHdpZHRoPSI0MDAiIGhlaWdodD0iMjUwIiBmaWxsPSJ1cmwoI2dyYWQpIi8+CjxkZWZzPgo8bGluZWFyR3JhZGllbnQgaWQ9ImdyYWQiIHgxPSIwJSIgeTE9IjAlIiB4Mj0iMTAwJSIgeTI9IjEwMCUiPgo8c3RvcCBvZmZzZXQ9IjAlIiBzdHlsZT0ic3RvcC1jb2xvcjojZWYyNDQ0O3N0b3Atb3BhY2l0eToxIiAvPgo8c3RvcCBvZmZzZXQ9IjEwMCUiIHN0eWxlPSJzdG9wLWNvbG9yOiNlYTU4MGM7c3RvcC1vcGFjaXR5OjEiIC8+CjwvbGluZWFyR3JhZGllbnQ+CjwvZGVmcz4KPGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMjAwLDEyNSkiPgo8cGF0aCBkPSJNLTI1LC0zMCBMLTUsLTQ1IEwxNSwtMzAgTDM1LC0xNSBMMzAsMCBMNDUsMjUgTDI1LDQ1IEw1LDMwIEwtMTUsNDUgTC0zNSwyNSBMLTIwLDAgTC0zNSwtMTUgWiIgZmlsbD0id2hpdGUiIG9wYWNpdHk9IjAuOSIvPgo8ZWxsaXBzZSBjeD0iMCIgY3k9Ii0zNSIgcng9IjgiIHJ5PSIxMCIgZmlsbD0id2hpdGUiIG9wYWNpdHk9IjAuOSIvPgo8Y2lyY2xlIGN4PSIzMDAiIGN5PSI1MCIgcj0iMjAiIGZpbGw9ImdvbGQiIG9wYWNpdHk9IjAuOCIvPgo8L2c+Cjx0ZXh0IHg9IjIwMCIgeT0iMjIwIiBmb250LWZhbWlseT0iQXJpYWwsIHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMjAiIGZvbnQtd2VpZ2h0PSJib2xkIiBmaWxsPSJ3aGl0ZSIgdGV4dC1hbmNob3I9Im1pZGRsZSI+SW50ZXJuYXRpb25hbDwvdGV4dD4KPC9zdmc+',
         customImageUrl: 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDAwIiBoZWlnaHQ9IjI1MCIgdmlld0JveD0iMCAwIDQwMCAyNTAiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxyZWN0IHdpZHRoPSI0MDAiIGhlaWdodD0iMjUwIiBmaWxsPSJ1cmwoI2dyYWQpIi8+CjxkZWZzPgo8bGluZWFyR3JhZGllbnQgaWQ9ImdyYWQiIHgxPSIwJSIgeTE9IjAlIiB4Mj0iMTAwJSIgeTI9IjEwMCUiPgo8c3RvcCBvZmZzZXQ9IjAlIiBzdHlsZT0ic3RvcC1jb2xvcjojZWYyNDQ0O3N0b3Atb3BhY2l0eToxIiAvPgo8c3RvcCBvZmZzZXQ9IjEwMCUiIHN0eWxlPSJzdG9wLWNvbG9yOiNlYTU4MGM7c3RvcC1vcGFjaXR5OjEiIC8+CjwvbGluZWFyR3JhZGllbnQ+CjwvZGVmcz4KPGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMjAwLDEyNSkiPgo8cGF0aCBkPSJNLTI1LC0zMCBMLTUsLTQ1IEwxNSwtMzAgTDM1LC0xNSBMMzAsMCBMNDUsMjUgTDI1LDQ1IEw1LDMwIEwtMTUsNDUgTC0zNSwyNSBMLTIwLDAgTC0zNSwtMTUgWiIgZmlsbD0id2hpdGUiIG9wYWNpdHk9IjAuOSIvPgo8ZWxsaXBzZSBjeD0iMCIgY3k9Ii0zNSIgcng9IjgiIHJ5PSIxMCIgZmlsbD0id2hpdGUiIG9wYWNpdHk9IjAuOSIvPgo8Y2lyY2xlIGN4PSIzMDAiIGN5PSI1MCIgcj0iMjAiIGZpbGw9ImdvbGQiIG9wYWNpdHk9IjAuOCIvPgo8L2c+Cjx0ZXh0IHg9IjIwMCIgeT0iMjIwIiBmb250LWZhbWlseT0iQXJpYWwsIHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMjAiIGZvbnQtd2VpZ2h0PSJib2xkIiBmaWxsPSJ3aGl0ZSIgdGV4dC1hbmNob3I9Im1pZGRsZSI+SW50ZXJuYXRpb25hbDwvdGV4dD4KPC9zdmc+',
         aiGenerated: false,
@@ -111,7 +111,7 @@ export class MemStorage implements IStorage {
         currentParticipants: 0,
         registrationOpen: true,
         registrationDeadline: new Date('2025-08-05'),
-        requirements: 'Officials training for IOGKF National Championship',
+        requirements: 'Officials training for Central region',
         contactEmail: 'officials@nkf.na'
       },
       {
@@ -153,6 +153,26 @@ export class MemStorage implements IStorage {
         registrationDeadline: new Date('2025-08-18'),
         requirements: 'Officials training for coast region',
         contactEmail: 'coast@nkf.na'
+      },
+      {
+        id: '6',
+        title: 'NKF National Training Team',
+        date: 'August 30, 2025',
+        type: 'Training',
+        description: 'NKF National Training Team session - elite athlete development',
+        imageUrl: 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDAwIiBoZWlnaHQ9IjI1MCIgdmlld0JveD0iMCAwIDQwMCAyNTAiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSJncmFkIiB4MT0iMCUiIHkxPSIwJSIgeDI9IjEwMCUiIHkyPSIxMDAlIj48c3RvcCBvZmZzZXQ9IjAlIiBzdHlsZT0ic3RvcC1jb2xvcjojOGIzNWYzO3N0b3Atb3BhY2l0eToxIiAvPjxzdG9wIG9mZnNldD0iMTAwJSIgc3R5bGU9InN0b3AtY29sb3I6IzZlMjFjNTtz',
+        customImageUrl: 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDAwIiBoZWlnaHQ9IjI1MCIgdmlld0JveD0iMCAwIDQwMCAyNTAiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSJncmFkIiB4MT0iMCUiIHkxPSIwJSIgeDI9IjEwMCUiIHkyPSIxMDAlIj48c3RvcCBvZmZzZXQ9IjAlIiBzdHlsZT0ic3RvcC1jb2xvcjojOGIzNWYzO3N0b3Atb3BhY2l0eToxIiAvPjxzdG9wIG9mZnNldD0iMTAwJSIgc3R5bGU9InN0b3AtY29sb3I6IzZlMjFjNTtz',
+        aiGenerated: false,
+        gradientFrom: 'from-purple-500',
+        gradientTo: 'to-purple-700',
+        buttonColor: 'bg-purple-600 hover:bg-purple-700',
+        venue: 'Central Region',
+        maxParticipants: 20,
+        currentParticipants: 0,
+        registrationOpen: true,
+        registrationDeadline: new Date('2025-08-25'),
+        requirements: 'Selected national team athletes only',
+        contactEmail: 'nationalteam@nkf.na'
       },
       {
         id: '6',
@@ -254,6 +274,48 @@ export class MemStorage implements IStorage {
         registrationDeadline: new Date('2025-09-17'),
         requirements: 'Open to all IOGKF members',
         contactEmail: 'gashuku@nkf.na'
+      },
+      // OCTOBER 2025
+      {
+        id: '11',
+        title: 'NKF Nationals 2025',
+        date: 'October 3-4, 2025',
+        type: 'Competition',
+        description: 'NKF Nationals 2025 - Premier national karate championship in Oshakati',
+        imageUrl: 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDAwIiBoZWlnaHQ9IjI1MCIgdmlld0JveD0iMCAwIDQwMCAyNTAiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSJncmFkIiB4MT0iMCUiIHkxPSIwJSIgeDI9IjEwMCUiIHkyPSIxMDAlIj48c3RvcCBvZmZzZXQ9IjAlIiBzdHlsZT0ic3RvcC1jb2xvcjojZGM5ZDE3O3N0b3Atb3BhY2l0eToxIiAvPjxzdG9wIG9mZnNldD0iMTAwJSIgc3R5bGU9InN0b3AtY29sb3I6I2Y0ZDQ0Mztz',
+        customImageUrl: 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDAwIiBoZWlnaHQ9IjI1MCIgdmlld0JveD0iMCAwIDQwMCAyNTAiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSJncmFkIiB4MT0iMCUiIHkxPSIwJSIgeDI9IjEwMCUiIHkyPSIxMDAlIj48c3RvcCBvZmZzZXQ9IjAlIiBzdHlsZT0ic3RvcC1jb2xvcjojZGM5ZDE3O3N0b3Atb3BhY2l0eToxIiAvPjxzdG9wIG9mZnNldD0iMTAwJSIgc3R5bGU9InN0b3AtY29sb3I6I2Y0ZDQ0Mztz',
+        aiGenerated: false,
+        gradientFrom: 'from-yellow-500',
+        gradientTo: 'to-orange-500',
+        buttonColor: 'bg-yellow-600 hover:bg-yellow-700',
+        venue: 'Oshakati',
+        maxParticipants: 300,
+        currentParticipants: 0,
+        registrationOpen: true,
+        registrationDeadline: new Date('2025-09-25'),
+        requirements: 'Open to all NKF registered athletes',
+        contactEmail: 'nationals@nkf.na'
+      },
+      // NOVEMBER 2025
+      {
+        id: '12',
+        title: 'NKF Coaches Workshop',
+        date: 'November 15, 2025',
+        type: 'Training',
+        description: 'NKF Coaches Workshop - Professional development for karate coaches',
+        imageUrl: 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDAwIiBoZWlnaHQ9IjI1MCIgdmlld0JveD0iMCAwIDQwMCAyNTAiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSJncmFkIiB4MT0iMCUiIHkxPSIwJSIgeDI9IjEwMCUiIHkyPSIxMDAlIj48c3RvcCBvZmZzZXQ9IjAlIiBzdHlsZT0ic3RvcC1jb2xvcjojMTBlZDQzO3N0b3Atb3BhY2l0eToxIiAvPjxzdG9wIG9mZnNldD0iMTAwJSIgc3R5bGU9InN0b3AtY29sb3I6IzIzYzU1Mjtz',
+        customImageUrl: 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDAwIiBoZWlnaHQ9IjI1MCIgdmlld0JveD0iMCAwIDQwMCAyNTAiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSJncmFkIiB4MT0iMCUiIHkxPSIwJSIgeDI9IjEwMCUiIHkyPSIxMDAlIj48c3RvcCBvZmZzZXQ9IjAlIiBzdHlsZT0ic3RvcC1jb2xvcjojMTBlZDQzO3N0b3Atb3BhY2l0eToxIiAvPjxzdG9wIG9mZnNldD0iMTAwJSIgc3R5bGU9InN0b3AtY29sb3I6IzIzYzU1Mjtz',
+        aiGenerated: false,
+        gradientFrom: 'from-green-500',
+        gradientTo: 'to-green-600',
+        buttonColor: 'bg-green-600 hover:bg-green-700',
+        venue: 'TBD',
+        maxParticipants: 50,
+        currentParticipants: 0,
+        registrationOpen: true,
+        registrationDeadline: new Date('2025-11-10'),
+        requirements: 'Current NKF coaches and aspiring coaches',
+        contactEmail: 'coaches@nkf.na'
       }
     ];
     
