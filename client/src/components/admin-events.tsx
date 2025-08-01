@@ -169,7 +169,7 @@ export default function AdminEvents({ isAdminMode }: AdminEventsProps) {
   }
 
   return (
-    <section id="events" className="py-16 bg-slate-900 relative overflow-hidden">
+    <section id="events" className="py-16 bg-gradient-to-br from-yellow-200 to-amber-300 relative overflow-hidden">
       {/* Parallax background with events calendar theme */}
       <div 
         className="absolute inset-0 bg-cover bg-center bg-fixed opacity-25"
@@ -180,7 +180,7 @@ export default function AdminEvents({ isAdminMode }: AdminEventsProps) {
         }}
       />
       {/* Dynamic gradient overlay */}
-      <div className="absolute inset-0 bg-gradient-to-br from-slate-800/90 via-blue-900/70 to-slate-900/95"></div>
+      <div className="absolute inset-0 bg-gradient-to-br from-yellow-400/20 via-amber-500/30 to-orange-400/25"></div>
       
       <div 
         ref={eventsRef}
@@ -191,9 +191,9 @@ export default function AdminEvents({ isAdminMode }: AdminEventsProps) {
         }}
       >
         <div className="text-center mb-12">
-          <h2 className="text-3xl font-bold text-white mb-4">Upcoming Events</h2>
-          <p className="text-lg text-gray-200 max-w-3xl mx-auto">
-            Stay updated with our latest competitions, training camps, and federation activities across Namibia
+          <h2 className="text-3xl font-bold text-gray-900 mb-4">Event Calendar</h2>
+          <p className="text-lg text-gray-700 max-w-3xl mx-auto">
+            Our interactive event calendar centralizes information on upcoming matches, tournaments, and events. Users can filter events by category and add them to personal calendars.
           </p>
           {isAdminMode && (
             <div className="flex justify-center mt-6">
