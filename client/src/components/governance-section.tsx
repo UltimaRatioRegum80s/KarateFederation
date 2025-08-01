@@ -371,8 +371,8 @@ export default function GovernanceSection() {
           )}
         </div>
 
-        {/* Executive Committee - Horizontal Layout */}
-        <Card className="mb-12 bg-gradient-to-br from-green-50/90 to-emerald-50/90 backdrop-blur-sm border-green-200/30 transition-all duration-300 transform hover:scale-105 hover:shadow-2xl">
+        {/* Executive Committee - Hover Expandable */}
+        <Card className="group mb-12 bg-gradient-to-br from-green-50/90 to-emerald-50/90 backdrop-blur-sm border-green-200/30 transition-all duration-500 transform hover:scale-105 hover:shadow-2xl overflow-hidden">
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-2xl">
               <Users className="w-6 h-6 text-blue-600" />
@@ -382,18 +382,53 @@ export default function GovernanceSection() {
               Current elected leadership serving the 2022-2026 term
             </CardDescription>
           </CardHeader>
-          <CardContent>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-              {executiveCommittee.map((member) => (
+          <CardContent className="transition-all duration-500">
+            {/* Condensed View - Show only first 4 members */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 group-hover:hidden">
+              {executiveCommittee.slice(0, 4).map((member) => (
                 <div 
                   key={member.id} 
-                  className="relative group bg-white rounded-lg border border-gray-200 p-4 hover:shadow-lg transition-all duration-200"
+                  className="relative bg-white rounded-lg border border-gray-200 p-4 hover:shadow-lg transition-all duration-200"
                 >
                   {adminMode && (
                     <Button
                       size="sm"
                       variant="secondary"
                       className="absolute -top-2 -right-2 rounded-full p-2 opacity-0 group-hover:opacity-100 transition-opacity"
+                      onClick={() => handleEditMember(member)}
+                    >
+                      <Edit3 className="w-3 h-3" />
+                    </Button>
+                  )}
+                  
+                  {/* Member Avatar */}
+                  <div className="flex justify-center mb-4">
+                    <div className="w-12 h-12 rounded-full bg-gradient-to-br from-blue-500 to-blue-600 flex items-center justify-center text-white text-sm font-bold border-2 border-blue-300">
+                      {member.initials}
+                    </div>
+                  </div>
+
+                  {/* Member Details */}
+                  <div className="text-center">
+                    <h3 className="font-bold text-sm text-gray-900 mb-1">{member.name}</h3>
+                    <p className="text-xs font-medium text-blue-600">{member.position}</p>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            {/* Expanded View - Show all members on hover */}
+            <div className="hidden group-hover:grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 animate-in fade-in duration-500">
+              {executiveCommittee.map((member) => (
+                <div 
+                  key={member.id} 
+                  className="relative group/member bg-white rounded-lg border border-gray-200 p-4 hover:shadow-lg transition-all duration-200"
+                >
+                  {adminMode && (
+                    <Button
+                      size="sm"
+                      variant="secondary"
+                      className="absolute -top-2 -right-2 rounded-full p-2 opacity-0 group-hover/member:opacity-100 transition-opacity"
                       onClick={() => handleEditMember(member)}
                     >
                       <Edit3 className="w-3 h-3" />
@@ -421,11 +456,16 @@ export default function GovernanceSection() {
                 </div>
               ))}
             </div>
+            
+            {/* Hover Indicator */}
+            <div className="group-hover:hidden mt-4 text-center">
+              <p className="text-sm text-gray-500 italic">Hover to view all {executiveCommittee.length} committee members</p>
+            </div>
           </CardContent>
         </Card>
 
-        {/* Official Affiliations */}
-        <Card className="bg-gradient-to-br from-amber-50/90 to-orange-50/90 backdrop-blur-sm border-amber-200/30 transition-all duration-300 transform hover:scale-105 hover:shadow-2xl">
+        {/* Official Affiliations - Hover Expandable */}
+        <Card className="group bg-gradient-to-br from-amber-50/90 to-orange-50/90 backdrop-blur-sm border-amber-200/30 transition-all duration-500 transform hover:scale-105 hover:shadow-2xl overflow-hidden">
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-2xl">
               <Globe className="w-6 h-6 text-green-600" />
@@ -435,18 +475,70 @@ export default function GovernanceSection() {
               NKF maintains official membership and recognition with national, regional, and international karate organizations
             </CardDescription>
           </CardHeader>
-          <CardContent>
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {affiliations.map((affiliation) => (
+          <CardContent className="transition-all duration-500">
+            {/* Condensed View - Show only first 6 affiliations */}
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 group-hover:hidden">
+              {affiliations.slice(0, 6).map((affiliation) => (
                 <div 
                   key={affiliation.id}
-                  className="relative group bg-white rounded-lg border border-gray-200 p-6 hover:shadow-lg transition-all duration-200"
+                  className="relative bg-white rounded-lg border border-gray-200 p-4 hover:shadow-lg transition-all duration-200"
                 >
                   {adminMode && (
                     <Button
                       size="sm"
                       variant="secondary"
                       className="absolute -top-2 -right-2 rounded-full p-2 opacity-0 group-hover:opacity-100 transition-opacity"
+                      onClick={() => handleEditAffiliation(affiliation)}
+                    >
+                      <Edit3 className="w-3 h-3" />
+                    </Button>
+                  )}
+
+                  {/* Organization Logo */}
+                  <div className="flex justify-center mb-3">
+                    {affiliation.logoUrl ? (
+                      <img 
+                        src={affiliation.logoUrl} 
+                        alt={`${affiliation.name} logo`}
+                        className="w-12 h-12 object-contain rounded-lg bg-gray-50 p-1"
+                        onError={(e) => {
+                          e.currentTarget.style.display = 'none';
+                          e.currentTarget.nextElementSibling?.setAttribute('style', 'display: flex;');
+                        }}
+                      />
+                    ) : null}
+                    <div 
+                      className={`w-12 h-12 rounded-lg bg-gradient-to-br from-gray-300 to-gray-400 flex items-center justify-center text-white text-sm font-bold ${affiliation.logoUrl ? 'hidden' : 'flex'}`}
+                    >
+                      {affiliation.name.split(' ').map(word => word[0]).join('').substring(0, 3)}
+                    </div>
+                  </div>
+
+                  {/* Affiliation Details */}
+                  <div className="text-center">
+                    <Badge variant="secondary" className={`text-xs mb-1 ${getBadgeColor(affiliation.type)}`}>
+                      {affiliation.type}
+                    </Badge>
+                    <h4 className="font-semibold text-gray-900 text-xs leading-tight">
+                      {affiliation.name}
+                    </h4>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            {/* Expanded View - Show all affiliations on hover */}
+            <div className="hidden group-hover:grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 animate-in fade-in duration-500">
+              {affiliations.map((affiliation) => (
+                <div 
+                  key={affiliation.id}
+                  className="relative group/affiliation bg-white rounded-lg border border-gray-200 p-6 hover:shadow-lg transition-all duration-200"
+                >
+                  {adminMode && (
+                    <Button
+                      size="sm"
+                      variant="secondary"
+                      className="absolute -top-2 -right-2 rounded-full p-2 opacity-0 group-hover/affiliation:opacity-100 transition-opacity"
                       onClick={() => handleEditAffiliation(affiliation)}
                     >
                       <Edit3 className="w-3 h-3" />
@@ -485,11 +577,16 @@ export default function GovernanceSection() {
                 </div>
               ))}
             </div>
+            
+            {/* Hover Indicator */}
+            <div className="group-hover:hidden mt-4 text-center">
+              <p className="text-sm text-gray-500 italic">Hover to view all {affiliations.length} official affiliations</p>
+            </div>
           </CardContent>
         </Card>
 
-        {/* Regional Structure */}
-        <Card className="mt-12 bg-gradient-to-br from-green-50/90 to-teal-50/90 backdrop-blur-sm border-green-200/30 transition-all duration-300 transform hover:scale-105 hover:shadow-2xl">
+        {/* Regional Structure - Hover Expandable */}
+        <Card className="group mt-12 bg-gradient-to-br from-green-50/90 to-teal-50/90 backdrop-blur-sm border-green-200/30 transition-all duration-500 transform hover:scale-105 hover:shadow-2xl overflow-hidden">
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-2xl">
               <MapPin className="w-6 h-6 text-orange-600" />
@@ -499,18 +596,53 @@ export default function GovernanceSection() {
               The NKF operates through regional associations across Namibia's 14 regions, ensuring grassroots development and national representation
             </CardDescription>
           </CardHeader>
-          <CardContent>
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {regions.map((region) => (
+          <CardContent className="transition-all duration-500">
+            {/* Condensed View - Show only first 6 regions */}
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 group-hover:hidden">
+              {regions.slice(0, 6).map((region) => (
                 <div 
                   key={region.id}
-                  className="relative group bg-white rounded-lg border border-gray-200 p-6 hover:shadow-lg transition-all duration-200"
+                  className="relative bg-white rounded-lg border border-gray-200 p-4 hover:shadow-lg transition-all duration-200"
                 >
                   {adminMode && (
                     <Button
                       size="sm"
                       variant="secondary"
                       className="absolute -top-2 -right-2 rounded-full p-2 opacity-0 group-hover:opacity-100 transition-opacity"
+                      onClick={() => handleEditRegion(region)}
+                    >
+                      <Edit3 className="w-3 h-3" />
+                    </Button>
+                  )}
+
+                  {/* Region Details */}
+                  <div>
+                    <h4 className="font-bold text-sm text-gray-900 mb-2">{region.name}</h4>
+                    <div className="space-y-1">
+                      <div className="flex items-center justify-between">
+                        <span className="text-xs text-blue-600">{region.affiliatedClubs} Clubs</span>
+                      </div>
+                      <div className="flex items-center justify-between">
+                        <span className="text-xs text-green-600">{region.registeredAthletes} Athletes</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            {/* Expanded View - Show all regions on hover */}
+            <div className="hidden group-hover:grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 animate-in fade-in duration-500">
+              {regions.map((region) => (
+                <div 
+                  key={region.id}
+                  className="relative group/region bg-white rounded-lg border border-gray-200 p-6 hover:shadow-lg transition-all duration-200"
+                >
+                  {adminMode && (
+                    <Button
+                      size="sm"
+                      variant="secondary"
+                      className="absolute -top-2 -right-2 rounded-full p-2 opacity-0 group-hover/region:opacity-100 transition-opacity"
                       onClick={() => handleEditRegion(region)}
                     >
                       <Edit3 className="w-3 h-3" />
@@ -531,6 +663,11 @@ export default function GovernanceSection() {
                   </div>
                 </div>
               ))}
+            </div>
+            
+            {/* Hover Indicator */}
+            <div className="group-hover:hidden mt-4 text-center">
+              <p className="text-sm text-gray-500 italic">Hover to view all {regions.length} regional structures</p>
             </div>
           </CardContent>
         </Card>
