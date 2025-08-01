@@ -13,6 +13,7 @@ import { Event, InsertEvent, insertEventSchema } from '@shared/schema';
 import { Calendar, MapPin, Users, Plus, Edit3, Image, Settings, Clock, FileText, Globe, Trash2 } from 'lucide-react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
+import { CountdownTimer } from '@/components/countdown-timer';
 
 interface AdminEventsProps {
   isAdminMode: boolean;
@@ -333,6 +334,7 @@ export default function AdminEvents({ isAdminMode }: AdminEventsProps) {
               
               <CardContent>
                 <div className="space-y-2 text-sm text-gray-600 mb-4">
+                  <CountdownTimer targetDate={event.date} className="mb-3" />
                   {event.venue && (
                     <div className="flex items-center gap-2">
                       <MapPin className="w-4 h-4" />

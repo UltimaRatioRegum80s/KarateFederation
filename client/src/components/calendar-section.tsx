@@ -13,6 +13,7 @@ import { Calendar, ChevronLeft, ChevronRight, Plus, Upload, FileText, Clock, Map
 import { Event, InsertEvent, insertEventSchema } from '@shared/schema';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
+import { CountdownTimer } from '@/components/countdown-timer';
 
 interface CalendarSectionProps {
   isAdminMode?: boolean;
@@ -385,6 +386,7 @@ export default function CalendarSection({ isAdminMode = false }: CalendarSection
                         </div>
                         
                         <div className="space-y-1 text-xs text-gray-600">
+                          <CountdownTimer targetDate={event.date} className="text-xs mb-2" />
                           <div className="flex items-center gap-2">
                             <Clock className="w-3 h-3" />
                             <span>{event.date}</span>
