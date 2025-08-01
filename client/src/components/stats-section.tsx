@@ -12,11 +12,11 @@ export default function StatsSection() {
   const { ref: statsRef, offset, isVisible } = useIntersectionParallax(0.1, 0.3);
 
   return (
-    <section className="bg-white py-16 -mt-10 relative z-10">
+    <section className="bg-gradient-to-br from-amber-50 to-orange-50 py-16 -mt-10 relative z-10">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div 
           ref={statsRef}
-          className="bg-white rounded-2xl shadow-xl p-8 transition-transform duration-300"
+          className="bg-white/90 backdrop-blur-sm rounded-2xl shadow-xl p-8 transition-transform duration-300 border border-amber-200/30"
           style={{
             transform: isVisible ? `translateY(${offset}px)` : 'translateY(0px)',
             willChange: 'transform'
