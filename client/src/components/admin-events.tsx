@@ -191,7 +191,7 @@ export default function AdminEvents({ isAdminMode }: AdminEventsProps) {
         }}
       >
         <div className="text-center mb-12">
-          <h2 className="text-3xl font-bold text-gray-900 mb-4">Event Calendar</h2>
+          <h2 className="text-3xl font-bold text-gray-900 mb-4">Upcoming Events</h2>
           <p className="text-lg text-gray-700 max-w-3xl mx-auto">
             Our interactive event calendar centralizes information on upcoming matches, tournaments, and events. Users can filter events by category and add them to personal calendars.
           </p>
