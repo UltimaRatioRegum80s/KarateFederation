@@ -5,6 +5,7 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useToast } from '@/hooks/use-toast';
+import { useIntersectionParallax } from '@/hooks/use-parallax';
 import { ContactForm } from '@shared/types';
 
 export default function ContactSection() {
@@ -17,6 +18,7 @@ export default function ContactSection() {
   });
   const [isSubmitting, setIsSubmitting] = useState(false);
   const { toast } = useToast();
+  const { ref: contactRef, offset: contactOffset, isVisible: contactVisible } = useIntersectionParallax(0.1, 0.2);
 
   const handleInputChange = (field: keyof ContactForm, value: string) => {
     setFormData(prev => ({ ...prev, [field]: value }));
@@ -115,8 +117,21 @@ export default function ContactSection() {
   ];
 
   return (
-    <section id="contact" className="py-20 bg-white">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <section id="contact" className="py-20 bg-white relative overflow-hidden">
+      {/* Floating background elements for contact */}
+      <div className="absolute inset-0 opacity-3">
+        <div className="absolute top-16 right-16 w-64 h-64 bg-blue-100 rounded-full blur-3xl animate-pulse"></div>
+        <div className="absolute bottom-16 left-16 w-80 h-80 bg-green-100 rounded-full blur-3xl animate-pulse delay-700"></div>
+      </div>
+      
+      <div 
+        ref={contactRef}
+        className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10"
+        style={{
+          transform: contactVisible ? `translateY(${contactOffset}px)` : 'translateY(0px)',
+          willChange: 'transform'
+        }}
+      >
         <div className="text-center mb-16">
           <h2 className="text-3xl md:text-4xl font-bold text-gray-900 mb-4">Contact Us</h2>
           <p className="text-xl text-gray-600 max-w-3xl mx-auto">

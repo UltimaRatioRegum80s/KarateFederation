@@ -1,17 +1,21 @@
 import { useScrollTo } from '@/hooks/use-scroll';
+import { useParallax } from '@/hooks/use-parallax';
 import karateBanner from '@assets/image_1753968186967.png';
 
 export default function HeroSection() {
   const { scrollToSection } = useScrollTo();
+  const parallaxOffset = useParallax(0.3);
 
   return (
     <section id="home" className="relative pt-16 pb-20 overflow-hidden">
-      {/* Background Image */}
+      {/* Parallax Background Image */}
       <div 
-        className="absolute inset-0 bg-cover bg-center bg-no-repeat"
+        className="absolute inset-0 bg-cover bg-center bg-no-repeat transition-transform duration-75 ease-out"
         style={{
           backgroundImage: `url(${karateBanner})`,
-          backgroundPosition: 'center center'
+          backgroundPosition: 'center center',
+          transform: `translateY(${parallaxOffset}px)`,
+          willChange: 'transform'
         }}
       >
         {/* Overlay for better text readability */}

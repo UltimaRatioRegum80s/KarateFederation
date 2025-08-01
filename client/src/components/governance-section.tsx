@@ -6,6 +6,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { useToast } from '@/hooks/use-toast';
+import { useIntersectionParallax } from '@/hooks/use-parallax';
 import { Users, Award, MapPin, Edit3, Settings, Key, User, Globe, Building, Phone, Mail, Clock, Facebook, Twitter, Instagram } from 'lucide-react';
 
 interface ExecutiveMember {
@@ -54,6 +55,7 @@ interface OfficeInfo {
 
 export default function GovernanceSection() {
   const [adminMode, setAdminMode] = useState(false);
+  const { ref: governanceRef, offset: governanceOffset, isVisible: governanceVisible } = useIntersectionParallax(0.15, 0.3);
   const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
   const [memberToEdit, setMemberToEdit] = useState<ExecutiveMember | null>(null);
   const [isAffiliationEditOpen, setIsAffiliationEditOpen] = useState(false);
@@ -320,8 +322,22 @@ export default function GovernanceSection() {
   };
 
   return (
-    <section className="py-16 bg-gray-50">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <section className="py-16 bg-gray-50 relative overflow-hidden">
+      {/* Floating background elements for governance */}
+      <div className="absolute inset-0 opacity-5">
+        <div className="absolute top-32 left-10 w-72 h-72 bg-blue-200 rounded-full blur-3xl animate-pulse"></div>
+        <div className="absolute bottom-32 right-10 w-80 h-80 bg-yellow-200 rounded-full blur-3xl animate-pulse delay-500"></div>
+        <div className="absolute top-1/2 left-1/3 w-48 h-48 bg-red-200 rounded-full blur-3xl animate-pulse delay-1000"></div>
+      </div>
+      
+      <div 
+        ref={governanceRef}
+        className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10"
+        style={{
+          transform: governanceVisible ? `translateY(${governanceOffset}px)` : 'translateY(0px)',
+          willChange: 'transform'
+        }}
+      >
         {/* Admin Mode Toggle */}
         <div className="flex justify-end mb-8">
           <Button

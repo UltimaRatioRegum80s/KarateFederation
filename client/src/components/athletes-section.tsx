@@ -3,6 +3,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Users, Award, BookOpen, Settings, Key } from 'lucide-react';
+import { useIntersectionParallax } from '@/hooks/use-parallax';
 import FeaturedAthletes from '@/components/featured-athletes-simple';
 
 interface AthletesSectionProps {
@@ -10,6 +11,7 @@ interface AthletesSectionProps {
 }
 
 export default function AthletesSection({ isAdminMode = false }: AthletesSectionProps) {
+  const { ref: programsRef, offset: programsOffset, isVisible: programsVisible } = useIntersectionParallax(0.2, 0.2);
 
   const programs = [
     {
@@ -71,8 +73,21 @@ export default function AthletesSection({ isAdminMode = false }: AthletesSection
       <FeaturedAthletes isAdminMode={isAdminMode} />
 
       {/* Development Programs Section */}
-      <section className="py-16 bg-white">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <section className="py-16 bg-white relative overflow-hidden">
+        {/* Floating background elements */}
+        <div className="absolute inset-0 opacity-5">
+          <div className="absolute top-20 left-20 w-64 h-64 bg-blue-200 rounded-full blur-3xl animate-pulse"></div>
+          <div className="absolute bottom-20 right-20 w-96 h-96 bg-red-200 rounded-full blur-3xl animate-pulse delay-1000"></div>
+        </div>
+        
+        <div 
+          ref={programsRef}
+          className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10"
+          style={{
+            transform: programsVisible ? `translateY(${programsOffset}px)` : 'translateY(0px)',
+            willChange: 'transform'
+          }}
+        >
           <div className="text-center mb-12">
             <h2 className="text-3xl font-bold text-gray-900 mb-4">Development Programs</h2>
             <p className="text-lg text-gray-600 max-w-3xl mx-auto">
