@@ -7,7 +7,7 @@ import {
 } from "@shared/schema";
 import { randomUUID } from "crypto";
 import { db } from "./db";
-import { eq, asc } from "drizzle-orm";
+import { eq, asc, ne } from "drizzle-orm";
 import { events, featuredAthletes, athletes, eventRegistrations, users } from "@shared/schema";
 
 export interface IStorage {
@@ -685,7 +685,8 @@ export class DatabaseStorage implements IStorage {
 
   // Events
   async getAllEvents(): Promise<Event[]> {
-    return await db.select().from(events);
+    // Filter out system seeding marker
+    return await db.select().from(events).where(ne(events.id, 'SEEDING_MARKER')).orderBy(asc(events.date));
   }
 
   async getEvent(id: string): Promise<Event | undefined> {
@@ -809,16 +810,33 @@ export class DatabaseStorage implements IStorage {
   }
 }
 
-// Initialize database with default data
+// Initialize database with default data - but only on first run
 async function seedDatabase() {
   try {
-    // Check if we have any events already
-    const existingEvents = await db.select().from(events).limit(1);
-    const existingFeaturedAthletes = await db.select().from(featuredAthletes).limit(1);
+    // Create a table to track if we've seeded before
+    const hasSeedingRecord = await db.select().from(events).where(eq(events.id, 'SEEDING_MARKER')).limit(1);
     
-    if (existingEvents.length === 0) {
-      console.log('Seeding database with initial events...');
-      // Insert all the initial events from MemStorage
+    // Check if we have seeded before
+    if (hasSeedingRecord.length === 0) {
+      console.log('First time seeding database with initial events...');
+      
+      // Add a seeding marker so we don't re-seed later
+      await db.insert(events).values({
+        id: 'SEEDING_MARKER',
+        title: '__SEEDING_COMPLETE__',
+        date: 'N/A',
+        type: 'System',
+        description: 'Database seeding completion marker - do not delete',
+        gradientFrom: 'from-gray-500',
+        gradientTo: 'to-gray-600',
+        buttonColor: 'bg-gray-600',
+        venue: 'System',
+        registrationOpen: false,
+        requirements: 'System marker',
+        contactEmail: 'system@nkf.na'
+      });
+      
+      // Insert all the initial events
       const initialEvents = [
         {
           title: 'OGKN GASHUKU',
@@ -857,10 +875,8 @@ async function seedDatabase() {
       ];
       
       await db.insert(events).values(initialEvents);
-    }
-    
-    if (existingFeaturedAthletes.length === 0) {
-      console.log('Seeding database with initial featured athletes...');
+      
+      // Insert initial featured athletes
       const initialFeaturedAthletes = [
         {
           name: 'Johan Smith',
@@ -898,9 +914,11 @@ async function seedDatabase() {
       ];
       
       await db.insert(featuredAthletes).values(initialFeaturedAthletes);
+      
+      console.log('Database seeding completed successfully');
+    } else {
+      console.log('Database already seeded, skipping initial data insertion...');
     }
-    
-    console.log('Database seeding completed successfully');
   } catch (error) {
     console.error('Database seeding failed:', error);
     // Fall back to MemStorage if database fails
