@@ -22,7 +22,7 @@ export default function Home() {
   return (
     <div className="min-h-screen bg-gray-50">
       {/* Global Admin Mode Toggle */}
-      <div className="fixed top-4 right-4 z-50">
+      <div className="fixed top-20 right-4 z-[60]">
         <Button
           onClick={toggleGlobalAdminMode}
           variant={globalAdminMode ? "default" : "outline"}
