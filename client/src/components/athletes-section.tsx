@@ -105,7 +105,7 @@ export default function AthletesSection({ isAdminMode = false }: AthletesSection
             {programs.map((program) => {
               const IconComponent = program.icon;
               return (
-                <Card key={program.id} className="hover:shadow-lg transition-shadow duration-300">
+                <Card key={program.id} className="hover:shadow-lg transition-shadow duration-300 bg-gradient-to-br from-white to-amber-50/30 border-amber-200/50">
                   <CardHeader>
                     <div className={`w-12 h-12 rounded-lg ${program.iconBg} flex items-center justify-center mb-4`}>
                       <IconComponent className={`w-6 h-6 ${program.iconColor}`} />

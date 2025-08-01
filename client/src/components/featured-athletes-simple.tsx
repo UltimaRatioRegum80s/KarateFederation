@@ -176,7 +176,7 @@ export default function FeaturedAthletes({ isAdminMode = false }: FeaturedAthlet
 
   if (isLoading) {
     return (
-      <section className="py-16 bg-gray-50">
+      <section className="py-16 bg-gradient-to-br from-green-50 to-emerald-50">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center">
             <h2 className="text-3xl font-bold text-gray-900 mb-4">Featured Athletes</h2>
@@ -189,7 +189,7 @@ export default function FeaturedAthletes({ isAdminMode = false }: FeaturedAthlet
 
   if (displayAthletes.length === 0) {
     return (
-      <section className="py-16 bg-gray-50">
+      <section className="py-16 bg-gradient-to-br from-green-50 to-emerald-50">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-12">
             <h2 className="text-3xl font-bold text-gray-900 mb-4">Featured Athletes</h2>
@@ -215,7 +215,7 @@ export default function FeaturedAthletes({ isAdminMode = false }: FeaturedAthlet
   const currentAthlete = displayAthletes[currentIndex];
 
   return (
-    <section className="py-16 bg-gray-50">
+    <section className="py-16 bg-gradient-to-br from-green-50 to-emerald-50">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="text-center mb-12">
           <h2 className="text-3xl font-bold text-gray-900 mb-4">Featured Athletes</h2>
@@ -396,23 +396,23 @@ export default function FeaturedAthletes({ isAdminMode = false }: FeaturedAthlet
                   {/* Athlete Details */}
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     {selectedAthlete.club && (
-                      <div className="p-3 bg-gray-50 rounded-lg">
-                        <div className="text-sm text-gray-500 font-medium">Club/Team</div>
+                      <div className="p-3 bg-green-50 rounded-lg border border-green-100">
+                        <div className="text-sm text-green-700 font-medium">Club/Team</div>
                         <div className="text-gray-900">{selectedAthlete.club}</div>
                       </div>
                     )}
                     {selectedAthlete.region && (
-                      <div className="p-3 bg-gray-50 rounded-lg">
-                        <div className="text-sm text-gray-500 font-medium">Region</div>
+                      <div className="p-3 bg-amber-50 rounded-lg border border-amber-100">
+                        <div className="text-sm text-amber-700 font-medium">Region</div>
                         <div className="text-gray-900">{selectedAthlete.region}</div>
                       </div>
                     )}
-                    <div className="p-3 bg-gray-50 rounded-lg">
-                      <div className="text-sm text-gray-500 font-medium">Discipline</div>
+                    <div className="p-3 bg-green-50 rounded-lg border border-green-100">
+                      <div className="text-sm text-green-700 font-medium">Discipline</div>
                       <div className="text-gray-900">{selectedAthlete.discipline}</div>
                     </div>
-                    <div className="p-3 bg-gray-50 rounded-lg">
-                      <div className="text-sm text-gray-500 font-medium">Achievement</div>
+                    <div className="p-3 bg-amber-50 rounded-lg border border-amber-100">
+                      <div className="text-sm text-amber-700 font-medium">Achievement</div>
                       <div className="text-gray-900">{selectedAthlete.achievement}</div>
                     </div>
                   </div>
