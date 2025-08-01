@@ -176,11 +176,11 @@ export default function FeaturedAthletes({ isAdminMode = false }: FeaturedAthlet
 
   if (isLoading) {
     return (
-      <section className="py-16 bg-gradient-to-br from-green-50 to-emerald-50">
+      <section className="py-16 bg-slate-900">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center">
-            <h2 className="text-3xl font-bold text-gray-900 mb-4">Featured Athletes</h2>
-            <p className="text-gray-600">Loading athletes...</p>
+            <h2 className="text-3xl font-bold text-white mb-4">Featured Athletes</h2>
+            <p className="text-gray-300">Loading athletes...</p>
           </div>
         </div>
       </section>
@@ -189,11 +189,11 @@ export default function FeaturedAthletes({ isAdminMode = false }: FeaturedAthlet
 
   if (displayAthletes.length === 0) {
     return (
-      <section className="py-16 bg-gradient-to-br from-green-50 to-emerald-50">
+      <section className="py-16 bg-slate-900">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-12">
-            <h2 className="text-3xl font-bold text-gray-900 mb-4">Featured Athletes</h2>
-            <p className="text-lg text-gray-600">Celebrating our outstanding karate champions</p>
+            <h2 className="text-3xl font-bold text-white mb-4">Featured Athletes</h2>
+            <p className="text-lg text-gray-300">Celebrating our outstanding karate champions</p>
             {isAdminMode && (
               <div className="flex justify-center mt-6">
                 <Badge variant="secondary" className="bg-orange-100 text-orange-800 px-4 py-2">
@@ -204,8 +204,8 @@ export default function FeaturedAthletes({ isAdminMode = false }: FeaturedAthlet
             )}
           </div>
           <div className="text-center py-8">
-            <User className="w-16 h-16 mx-auto mb-4 text-gray-400" />
-            <p className="text-gray-500 mb-4">No featured athletes available</p>
+            <User className="w-16 h-16 mx-auto mb-4 text-gray-500" />
+            <p className="text-gray-400 mb-4">No featured athletes available</p>
           </div>
         </div>
       </section>
@@ -215,11 +215,11 @@ export default function FeaturedAthletes({ isAdminMode = false }: FeaturedAthlet
   const currentAthlete = displayAthletes[currentIndex];
 
   return (
-    <section className="py-16 bg-gradient-to-br from-green-50 to-emerald-50">
+    <section className="py-16 bg-slate-900">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="text-center mb-12">
-          <h2 className="text-3xl font-bold text-gray-900 mb-4">Featured Athletes</h2>
-          <p className="text-lg text-gray-600 max-w-3xl mx-auto">
+          <h2 className="text-3xl font-bold text-white mb-4">Featured Athletes</h2>
+          <p className="text-lg text-gray-300 max-w-3xl mx-auto">
             Celebrating our outstanding karate champions who represent the spirit and excellence of Namibian martial arts
           </p>
           {isAdminMode && (
@@ -245,7 +245,7 @@ export default function FeaturedAthletes({ isAdminMode = false }: FeaturedAthlet
 
         {/* Featured Athlete Carousel */}
         <div className="relative max-w-4xl mx-auto">
-          <Card className="overflow-hidden hover:shadow-xl transition-all duration-500 transform hover:scale-105 cursor-pointer">
+          <Card className="bg-slate-800/90 border-slate-600 overflow-hidden hover:shadow-xl transition-all duration-500 transform hover:scale-105 cursor-pointer">
             <div onClick={() => handleAthleteClick(currentAthlete)}>
               <CardHeader className="text-center pb-6">
                 <div className="relative mx-auto mb-6">
@@ -279,7 +279,7 @@ export default function FeaturedAthletes({ isAdminMode = false }: FeaturedAthlet
                     </div>
                   )}
                 </div>
-                <CardTitle className="text-3xl font-bold text-gray-900 mb-2">{currentAthlete.name}</CardTitle>
+                <CardTitle className="text-3xl font-bold text-white mb-2">{currentAthlete.name}</CardTitle>
                 <CardDescription className="text-lg">
                   <div className="flex flex-wrap justify-center gap-3 mt-3">
                     <Badge variant="outline" className="text-sm px-3 py-1">
@@ -298,21 +298,21 @@ export default function FeaturedAthletes({ isAdminMode = false }: FeaturedAthlet
               </CardHeader>
               <CardContent className="text-center">
                 <div className="flex items-center justify-center gap-2 mb-4">
-                  <Trophy className="w-6 h-6 text-yellow-500" />
-                  <span className="font-semibold text-gray-900 text-lg">Featured Champion</span>
+                  <Trophy className="w-6 h-6 text-yellow-400" />
+                  <span className="font-semibold text-white text-lg">Featured Champion</span>
                 </div>
                 {currentAthlete.club && (
-                  <p className="text-gray-600 mb-2">
+                  <p className="text-gray-300 mb-2">
                     <strong>Club:</strong> {currentAthlete.club}
                   </p>
                 )}
                 {currentAthlete.region && (
-                  <p className="text-gray-600 mb-4">
+                  <p className="text-gray-300 mb-4">
                     <strong>Region:</strong> {currentAthlete.region}
                   </p>
                 )}
-                <div className="mt-6 px-4 py-2 bg-blue-50 rounded-lg">
-                  <p className="text-sm text-blue-700 font-medium">
+                <div className="mt-6 px-4 py-2 bg-slate-700/50 rounded-lg">
+                  <p className="text-sm text-blue-300 font-medium">
                     Click to view full athlete profile
                   </p>
                 </div>

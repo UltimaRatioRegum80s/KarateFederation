@@ -169,7 +169,7 @@ export default function AdminEvents({ isAdminMode }: AdminEventsProps) {
   }
 
   return (
-    <section id="events" className="py-16 bg-gradient-to-br from-yellow-200 to-amber-300 relative overflow-hidden">
+    <section id="events" className="py-16 bg-gradient-to-br from-blue-50 to-indigo-100 relative overflow-hidden">
       {/* Parallax background with events calendar theme */}
       <div 
         className="absolute inset-0 bg-cover bg-center bg-fixed opacity-25"
@@ -180,7 +180,7 @@ export default function AdminEvents({ isAdminMode }: AdminEventsProps) {
         }}
       />
       {/* Dynamic gradient overlay */}
-      <div className="absolute inset-0 bg-gradient-to-br from-yellow-400/20 via-amber-500/30 to-orange-400/25"></div>
+      <div className="absolute inset-0 bg-gradient-to-br from-blue-400/20 via-indigo-500/30 to-blue-600/25"></div>
       
       <div 
         ref={eventsRef}

@@ -117,7 +117,7 @@ export default function ContactSection() {
   ];
 
   return (
-    <section id="contact" className="py-20 bg-slate-800 relative overflow-hidden">
+    <section id="contact" className="py-20 bg-gradient-to-br from-blue-50 to-indigo-100 relative overflow-hidden">
       {/* Parallax background with regional structure theme */}
       <div 
         className="absolute inset-0 bg-cover bg-center bg-fixed opacity-20"
@@ -127,8 +127,8 @@ export default function ContactSection() {
           willChange: 'transform'
         }}
       />
-      {/* Warm contact gradient overlay */}
-      <div className="absolute inset-0 bg-gradient-to-br from-slate-700/90 via-blue-800/70 to-slate-800/95"></div>
+      {/* Light contact gradient overlay */}
+      <div className="absolute inset-0 bg-gradient-to-br from-blue-400/20 via-indigo-500/30 to-blue-600/25"></div>
       
       <div 
         ref={contactRef}
@@ -139,8 +139,8 @@ export default function ContactSection() {
         }}
       >
         <div className="text-center mb-16">
-          <h2 className="text-3xl md:text-4xl font-bold text-white mb-4">Contact Us</h2>
-          <p className="text-xl text-gray-200 max-w-3xl mx-auto">
+          <h2 className="text-3xl md:text-4xl font-bold text-gray-900 mb-4">Contact Us</h2>
+          <p className="text-xl text-gray-700 max-w-3xl mx-auto">
             Get in touch with the Namibia Karate Federation for inquiries, registration, or more information
           </p>
         </div>
