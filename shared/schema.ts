@@ -67,6 +67,23 @@ export const eventRegistrations = pgTable("event_registrations", {
   uniqueRegistration: unique().on(table.eventId, table.athleteId),
 }));
 
+export const featuredAthletes = pgTable("featured_athletes", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  name: text("name").notNull(),
+  achievement: text("achievement").notNull(),
+  discipline: text("discipline").notNull(),
+  initials: text("initials").notNull(),
+  profileImageUrl: text("profile_image_url"),
+  fullBio: text("full_bio"),
+  region: text("region"),
+  club: text("club"),
+  rank: text("rank"),
+  displayOrder: integer("display_order").default(0),
+  isActive: boolean("is_active").default(true),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
 export const insertUserSchema = createInsertSchema(users).pick({
   username: true,
   password: true,
@@ -88,6 +105,13 @@ export const insertEventRegistrationSchema = createInsertSchema(eventRegistratio
   registrationDate: true,
   status: true,
   paymentStatus: true,
+});
+
+export const insertFeaturedAthleteSchema = createInsertSchema(featuredAthletes).omit({
+  id: true,
+  isActive: true,
+  createdAt: true,
+  updatedAt: true,
 });
 
 // Simplified athlete registration schema
@@ -124,6 +148,8 @@ export type InsertAthlete = z.infer<typeof insertAthleteSchema>;
 export type Athlete = typeof athletes.$inferSelect;
 export type InsertEventRegistration = z.infer<typeof insertEventRegistrationSchema>;
 export type EventRegistration = typeof eventRegistrations.$inferSelect;
+export type InsertFeaturedAthlete = z.infer<typeof insertFeaturedAthleteSchema>;
+export type FeaturedAthlete = typeof featuredAthletes.$inferSelect;
 export type AthleteRegistrationForm = z.infer<typeof athleteRegistrationSchema>;
 export type EventRegistrationForm = z.infer<typeof eventRegistrationFormSchema>;
 

@@ -6,7 +6,8 @@ import {
   athleteRegistrationSchema, 
   eventRegistrationFormSchema,
   insertEventRegistrationSchema,
-  contactFormSchema 
+  contactFormSchema,
+  insertFeaturedAthleteSchema
 } from "@shared/schema";
 import multer from "multer";
 import { promises as fs } from "fs";
@@ -379,6 +380,69 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.status(204).send();
     } catch (error) {
       res.status(500).json({ error: "Failed to delete registration" });
+    }
+  });
+
+  // Featured Athletes API routes
+  app.get("/api/featured-athletes", async (req, res) => {
+    try {
+      const athletes = await storage.getAllFeaturedAthletes();
+      res.json(athletes);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to fetch featured athletes" });
+    }
+  });
+
+  app.get("/api/featured-athletes/:id", async (req, res) => {
+    try {
+      const athlete = await storage.getFeaturedAthlete(req.params.id);
+      if (!athlete) {
+        return res.status(404).json({ error: "Featured athlete not found" });
+      }
+      res.json(athlete);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to fetch featured athlete" });
+    }
+  });
+
+  app.post("/api/featured-athletes", async (req, res) => {
+    try {
+      const result = insertFeaturedAthleteSchema.safeParse(req.body);
+      if (!result.success) {
+        return res.status(400).json({ error: "Invalid featured athlete data", details: result.error.errors });
+      }
+      const athlete = await storage.createFeaturedAthlete(result.data);
+      res.status(201).json(athlete);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to create featured athlete" });
+    }
+  });
+
+  app.patch("/api/featured-athletes/:id", async (req, res) => {
+    try {
+      const result = insertFeaturedAthleteSchema.partial().safeParse(req.body);
+      if (!result.success) {
+        return res.status(400).json({ error: "Invalid featured athlete data", details: result.error.errors });
+      }
+      const athlete = await storage.updateFeaturedAthlete(req.params.id, result.data);
+      if (!athlete) {
+        return res.status(404).json({ error: "Featured athlete not found" });
+      }
+      res.json(athlete);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to update featured athlete" });
+    }
+  });
+
+  app.delete("/api/featured-athletes/:id", async (req, res) => {
+    try {
+      const success = await storage.deleteFeaturedAthlete(req.params.id);
+      if (!success) {
+        return res.status(404).json({ error: "Featured athlete not found" });
+      }
+      res.status(204).send();
+    } catch (error) {
+      res.status(500).json({ error: "Failed to delete featured athlete" });
     }
   });
 

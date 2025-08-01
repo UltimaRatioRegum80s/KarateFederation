@@ -2,9 +2,13 @@ import {
   type User, type InsertUser, 
   type Event, type InsertEvent,
   type Athlete, type InsertAthlete,
-  type EventRegistration, type InsertEventRegistration
+  type EventRegistration, type InsertEventRegistration,
+  type FeaturedAthlete, type InsertFeaturedAthlete
 } from "@shared/schema";
 import { randomUUID } from "crypto";
+import { db } from "./db";
+import { eq, asc } from "drizzle-orm";
+import { events, featuredAthletes, athletes, eventRegistrations, users } from "@shared/schema";
 
 export interface IStorage {
   getUser(id: string): Promise<User | undefined>;
@@ -35,6 +39,13 @@ export interface IStorage {
   updateEventRegistration(id: string, registration: Partial<InsertEventRegistration>): Promise<EventRegistration | undefined>;
   deleteEventRegistration(id: string): Promise<boolean>;
 
+  // Featured Athletes
+  getAllFeaturedAthletes(): Promise<FeaturedAthlete[]>;
+  getFeaturedAthlete(id: string): Promise<FeaturedAthlete | undefined>;
+  createFeaturedAthlete(athlete: InsertFeaturedAthlete): Promise<FeaturedAthlete>;
+  updateFeaturedAthlete(id: string, athlete: Partial<InsertFeaturedAthlete>): Promise<FeaturedAthlete | undefined>;
+  deleteFeaturedAthlete(id: string): Promise<boolean>;
+
   // Contact form
   saveContactFormSubmission(submission: any): Promise<void>;
 }
@@ -44,12 +55,14 @@ export class MemStorage implements IStorage {
   private events: Map<string, Event>;
   private athletes: Map<string, Athlete>;
   private eventRegistrations: Map<string, EventRegistration>;
+  private featuredAthletes: Map<string, FeaturedAthlete>;
 
   constructor() {
     this.users = new Map();
     this.events = new Map();
     this.athletes = new Map();
     this.eventRegistrations = new Map();
+    this.featuredAthletes = new Map();
     
     // Initialize with NKF official calendar events
     const initialEvents: Event[] = [
@@ -321,6 +334,57 @@ export class MemStorage implements IStorage {
     
     initialEvents.forEach(event => this.events.set(event.id, event));
 
+    // Initialize with default featured athletes
+    const initialFeaturedAthletes: FeaturedAthlete[] = [
+      {
+        id: '1',
+        name: 'Johan Smith',
+        achievement: 'National Champion 2024',
+        discipline: 'Kumite +84kg',
+        initials: 'JS',
+        fullBio: 'Johan Smith is a dedicated martial artist who has been training in karate for over 15 years. His journey began at age 8, and through consistent training and determination, he has become one of Namibia\'s top kumite competitors.',
+        region: 'Khomas',
+        club: 'Windhoek Karate Club',
+        rank: 'Shodan (1st Dan)',
+        displayOrder: 0,
+        isActive: true,
+        createdAt: new Date(),
+        updatedAt: new Date()
+      },
+      {
+        id: '2',
+        name: 'Maria Santos',
+        achievement: 'Kata World Championship Qualifier',
+        discipline: 'Kata Female',
+        initials: 'MS',
+        fullBio: 'Maria Santos represents the pinnacle of kata excellence in Namibia. Her precise technique and fluid movements have earned her recognition both nationally and internationally.',
+        region: 'Erongo',
+        club: 'Swakopmund Karate Dojo',
+        rank: 'Nidan (2nd Dan)',
+        displayOrder: 1,
+        isActive: true,
+        createdAt: new Date(),
+        updatedAt: new Date()
+      },
+      {
+        id: '3',
+        name: 'David Nghipangelwa',
+        achievement: 'Junior African Champion',
+        discipline: 'Kumite -75kg',
+        initials: 'DN',
+        fullBio: 'David Nghipangelwa burst onto the scene as a promising young talent. His aggressive yet controlled kumite style has made him a formidable competitor in the junior divisions.',
+        region: 'Oshana',
+        club: 'Northern Warriors',
+        rank: 'Shodan (1st Dan)',
+        displayOrder: 2,
+        isActive: true,
+        createdAt: new Date(),
+        updatedAt: new Date()
+      }
+    ];
+
+    initialFeaturedAthletes.forEach(athlete => this.featuredAthletes.set(athlete.id, athlete));
+
     // Initialize with sample athletes for testing
     const sampleAthletes: Athlete[] = [
       {
@@ -554,6 +618,45 @@ export class MemStorage implements IStorage {
     return this.eventRegistrations.delete(id);
   }
 
+  // Featured Athletes methods
+  async getAllFeaturedAthletes(): Promise<FeaturedAthlete[]> {
+    return Array.from(this.featuredAthletes.values()).sort((a, b) => a.displayOrder - b.displayOrder);
+  }
+
+  async getFeaturedAthlete(id: string): Promise<FeaturedAthlete | undefined> {
+    return this.featuredAthletes.get(id);
+  }
+
+  async createFeaturedAthlete(athleteData: InsertFeaturedAthlete): Promise<FeaturedAthlete> {
+    const id = randomUUID();
+    const athlete: FeaturedAthlete = {
+      ...athleteData,
+      id,
+      isActive: true,
+      createdAt: new Date(),
+      updatedAt: new Date()
+    };
+    this.featuredAthletes.set(id, athlete);
+    return athlete;
+  }
+
+  async updateFeaturedAthlete(id: string, athleteUpdate: Partial<InsertFeaturedAthlete>): Promise<FeaturedAthlete | undefined> {
+    const existingAthlete = this.featuredAthletes.get(id);
+    if (!existingAthlete) return undefined;
+    
+    const updatedAthlete: FeaturedAthlete = { 
+      ...existingAthlete, 
+      ...athleteUpdate,
+      updatedAt: new Date()
+    };
+    this.featuredAthletes.set(id, updatedAthlete);
+    return updatedAthlete;
+  }
+
+  async deleteFeaturedAthlete(id: string): Promise<boolean> {
+    return this.featuredAthletes.delete(id);
+  }
+
   async saveContactFormSubmission(submission: any): Promise<void> {
     // In a real implementation, this would save to database
     // For now, we just log the submission for server admin processing
@@ -561,4 +664,258 @@ export class MemStorage implements IStorage {
   }
 }
 
-export const storage = new MemStorage();
+// Database storage implementation
+
+export class DatabaseStorage implements IStorage {
+  // User operations
+  async getUser(id: string): Promise<User | undefined> {
+    const [user] = await db.select().from(users).where(eq(users.id, id));
+    return user;
+  }
+
+  async getUserByUsername(username: string): Promise<User | undefined> {
+    const [user] = await db.select().from(users).where(eq(users.username, username));
+    return user;
+  }
+
+  async createUser(userData: InsertUser): Promise<User> {
+    const [user] = await db.insert(users).values(userData).returning();
+    return user;
+  }
+
+  // Events
+  async getAllEvents(): Promise<Event[]> {
+    return await db.select().from(events);
+  }
+
+  async getEvent(id: string): Promise<Event | undefined> {
+    const [event] = await db.select().from(events).where(eq(events.id, id));
+    return event;
+  }
+
+  async createEvent(eventData: InsertEvent): Promise<Event> {
+    const [event] = await db.insert(events).values(eventData).returning();
+    return event;
+  }
+
+  async updateEvent(id: string, eventUpdate: Partial<InsertEvent>): Promise<Event | undefined> {
+    const [event] = await db.update(events).set(eventUpdate).where(eq(events.id, id)).returning();
+    return event;
+  }
+
+  async deleteEvent(id: string): Promise<boolean> {
+    const result = await db.delete(events).where(eq(events.id, id));
+    return result.rowCount > 0;
+  }
+
+  // Athletes
+  async getAllAthletes(): Promise<Athlete[]> {
+    return await db.select().from(athletes);
+  }
+
+  async getAthlete(id: string): Promise<Athlete | undefined> {
+    const [athlete] = await db.select().from(athletes).where(eq(athletes.id, id));
+    return athlete;
+  }
+
+  async getAthleteByEmail(email: string): Promise<Athlete | undefined> {
+    const [athlete] = await db.select().from(athletes).where(eq(athletes.email, email));
+    return athlete;
+  }
+
+  async createAthlete(athleteData: InsertAthlete): Promise<Athlete> {
+    const [athlete] = await db.insert(athletes).values(athleteData).returning();
+    return athlete;
+  }
+
+  async updateAthlete(id: string, athleteUpdate: Partial<InsertAthlete>): Promise<Athlete | undefined> {
+    const [athlete] = await db.update(athletes).set(athleteUpdate).where(eq(athletes.id, id)).returning();
+    return athlete;
+  }
+
+  async deleteAthlete(id: string): Promise<boolean> {
+    const result = await db.delete(athletes).where(eq(athletes.id, id));
+    return result.rowCount > 0;
+  }
+
+  // Event Registrations
+  async getAllEventRegistrations(): Promise<EventRegistration[]> {
+    return await db.select().from(eventRegistrations);
+  }
+
+  async getEventRegistration(id: string): Promise<EventRegistration | undefined> {
+    const [registration] = await db.select().from(eventRegistrations).where(eq(eventRegistrations.id, id));
+    return registration;
+  }
+
+  async getEventRegistrationsByEvent(eventId: string): Promise<EventRegistration[]> {
+    return await db.select().from(eventRegistrations).where(eq(eventRegistrations.eventId, eventId));
+  }
+
+  async getEventRegistrationsByAthlete(athleteId: string): Promise<EventRegistration[]> {
+    return await db.select().from(eventRegistrations).where(eq(eventRegistrations.athleteId, athleteId));
+  }
+
+  async createEventRegistration(registrationData: InsertEventRegistration): Promise<EventRegistration> {
+    const [registration] = await db.insert(eventRegistrations).values(registrationData).returning();
+    
+    // Update event participant count
+    await db.update(events)
+      .set({ currentParticipants: db.select().from(eventRegistrations).where(eq(eventRegistrations.eventId, registrationData.eventId)).then(r => r.length) })
+      .where(eq(events.id, registrationData.eventId));
+    
+    return registration;
+  }
+
+  async updateEventRegistration(id: string, registrationUpdate: Partial<InsertEventRegistration>): Promise<EventRegistration | undefined> {
+    const [registration] = await db.update(eventRegistrations).set(registrationUpdate).where(eq(eventRegistrations.id, id)).returning();
+    return registration;
+  }
+
+  async deleteEventRegistration(id: string): Promise<boolean> {
+    const result = await db.delete(eventRegistrations).where(eq(eventRegistrations.id, id));
+    return result.rowCount > 0;
+  }
+
+  // Featured Athletes
+  async getAllFeaturedAthletes(): Promise<FeaturedAthlete[]> {
+    return await db.select().from(featuredAthletes).orderBy(asc(featuredAthletes.displayOrder));
+  }
+
+  async getFeaturedAthlete(id: string): Promise<FeaturedAthlete | undefined> {
+    const [athlete] = await db.select().from(featuredAthletes).where(eq(featuredAthletes.id, id));
+    return athlete;
+  }
+
+  async createFeaturedAthlete(athleteData: InsertFeaturedAthlete): Promise<FeaturedAthlete> {
+    const [athlete] = await db.insert(featuredAthletes).values(athleteData).returning();
+    return athlete;
+  }
+
+  async updateFeaturedAthlete(id: string, athleteUpdate: Partial<InsertFeaturedAthlete>): Promise<FeaturedAthlete | undefined> {
+    const [athlete] = await db.update(featuredAthletes).set(athleteUpdate).where(eq(featuredAthletes.id, id)).returning();
+    return athlete;
+  }
+
+  async deleteFeaturedAthlete(id: string): Promise<boolean> {
+    const result = await db.delete(featuredAthletes).where(eq(featuredAthletes.id, id));
+    return result.rowCount > 0;
+  }
+
+  async saveContactFormSubmission(submission: any): Promise<void> {
+    // In a real implementation, this would save to database
+    // For now, we just log the submission for server admin processing
+    console.log('Contact form submission saved:', JSON.stringify(submission, null, 2));
+  }
+}
+
+// Initialize database with default data
+async function seedDatabase() {
+  try {
+    // Check if we have any events already
+    const existingEvents = await db.select().from(events).limit(1);
+    const existingFeaturedAthletes = await db.select().from(featuredAthletes).limit(1);
+    
+    if (existingEvents.length === 0) {
+      console.log('Seeding database with initial events...');
+      // Insert all the initial events from MemStorage
+      const initialEvents = [
+        {
+          title: 'OGKN GASHUKU',
+          date: 'August 1-2, 2025',
+          type: 'Training',
+          description: 'OGKN Gashuku training camp - intensive karate training session',
+          imageUrl: 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDAwIiBoZWlnaHQ9IjI1MCIgdmlld0JveD0iMCAwIDQwMCAyNTAiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxyZWN0IHdpZHRoPSI0MDAiIGhlaWdodD0iMjUwIiBmaWxsPSJ1cmwoI2dyYWQpIi8+CjxkZWZzPgo8bGluZWFyR3JhZGllbnQgaWQ9ImdyYWQiIHgxPSIwJSIgeTE9IjAlIiB4Mj0iMTAwJSIgeTI9IjEwMCUiPgo8c3RvcCBvZmZzZXQ9IjAlIiBzdHlsZT0ic3RvcC1jb2xvcjojMzk4M2Y2O3N0b3Atb3BhY2l0eToxIiAvPgo8c3RvcCBvZmZzZXQ9IjEwMCUiIHN0eWxlPSJzdG9wLWNvbG9yOiM4YjVjZjY7c3RvcC1vcGFjaXR5OjEiIC8+CjwvbGluZWFyR3JhZGllbnQ+CjwvZGVmcz4KPGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMjAwLDEyNSkiPgo8cGF0aCBkPSJNLTI4LC0yNSBMLTgsLTQ1IEw4LC0zMCBMMjgsLTE1IEwyMywwIEwzOCwyMCBMMTgsNDAgTC0yLDI1IEwtMjIsNDAgTS00MiwxNSBMLTI3LDAgTS00MC0xNSBaIiBmaWxsPSJ3aGl0ZSIgb3BhY2l0eT0iMC45Ii8+CjxlbGxpcHNlIGN4PSIwIiBjeT0iLTM1IiByeD0iOCIgcnk9IjEwIiBmaWxsPSJ3aGl0ZSIgb3BhY2l0eT0iMC45Ii8+CjxjaXJjbGUgY3g9IjMxMCIgY3k9IjcwIiByPSIyNSIgZmlsbD0iZ29sZCIgb3BhY2l0eT0iMC44Ii8+CjwvZz4KPHRLEGEGEWEGEWEGEWEGEWEGEWEGEXR4PSIyMDAiIHk9IjIyMCIgZm9udC1mYW1pbHk9IkFyaWFsLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjIyIiBmb250LXdlaWdodD0iYm9sZCIgZmlsbD0id2hpdGUiIHRleHQtYW5jaG9yPSJtaWRkbGUiPkNvbXBldGl0aW9uPC90ZXh0Pgo8L3N2Zz4=',
+          gradientFrom: 'from-green-500',
+          gradientTo: 'to-green-600',
+          buttonColor: 'bg-green-600 hover:bg-green-700',
+          venue: 'TBD',
+          maxParticipants: 50,
+          currentParticipants: 0,
+          registrationOpen: true,
+          registrationDeadline: new Date('2025-07-25'),
+          requirements: 'Open to all OGKN members',
+          contactEmail: 'info@nkf.na'
+        },
+        {
+          title: 'NKF Nationals 2025',
+          date: 'October 3-4, 2025',
+          type: 'Competition',
+          description: 'NKF Nationals 2025 - Premier national karate championship in Oshakati',
+          imageUrl: 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDAwIiBoZWlnaHQ9IjI1MCIgdmlld0JveD0iMCAwIDQwMCAyNTAiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSJncmFkIiB4MT0iMCUiIHkxPSIwJSIgeDI9IjEwMCUiIHkyPSIxMDAlIj48c3RvcCBvZmZzZXQ9IjAlIiBzdHlsZT0ic3RvcC1jb2xvcjojZGM5ZDE3O3N0b3Atb3BhY2l0eToxIiAvPjxzdG9wIG9mZnNldD0iMTAwJSIgc3R5bGU9InN0b3AtY29sb3I6I2Y0ZDQ0Mztz',
+          gradientFrom: 'from-yellow-500',
+          gradientTo: 'to-orange-500',
+          buttonColor: 'bg-yellow-600 hover:bg-yellow-700',
+          venue: 'Oshakati',
+          maxParticipants: 300,
+          currentParticipants: 0,
+          registrationOpen: true,
+          registrationDeadline: new Date('2025-09-25'),
+          requirements: 'Open to all NKF registered athletes',
+          contactEmail: 'nationals@nkf.na'
+        }
+      ];
+      
+      await db.insert(events).values(initialEvents);
+    }
+    
+    if (existingFeaturedAthletes.length === 0) {
+      console.log('Seeding database with initial featured athletes...');
+      const initialFeaturedAthletes = [
+        {
+          name: 'Johan Smith',
+          achievement: 'National Champion 2024',
+          discipline: 'Kumite +84kg',
+          initials: 'JS',
+          full_bio: 'Johan Smith is a dedicated martial artist who has been training in karate for over 15 years. His journey began at age 8, and through consistent training and determination, he has become one of Namibia\'s top kumite competitors.',
+          region: 'Khomas',
+          club: 'Windhoek Karate Club',
+          rank: 'Shodan (1st Dan)',
+          display_order: 0
+        },
+        {
+          name: 'Maria Santos',
+          achievement: 'Kata World Championship Qualifier',
+          discipline: 'Kata Female',
+          initials: 'MS',
+          full_bio: 'Maria Santos represents the pinnacle of kata excellence in Namibia. Her precise technique and fluid movements have earned her recognition both nationally and internationally.',
+          region: 'Erongo',
+          club: 'Swakopmund Karate Dojo',
+          rank: 'Nidan (2nd Dan)',
+          display_order: 1
+        },
+        {
+          name: 'David Nghipangelwa',
+          achievement: 'Junior African Champion',
+          discipline: 'Kumite -75kg',
+          initials: 'DN',
+          full_bio: 'David Nghipangelwa burst onto the scene as a promising young talent. His aggressive yet controlled kumite style has made him a formidable competitor in the junior divisions.',
+          region: 'Oshana',
+          club: 'Northern Warriors',
+          rank: 'Shodan (1st Dan)',
+          display_order: 2
+        }
+      ];
+      
+      await db.insert(featuredAthletes).values(initialFeaturedAthletes);
+    }
+    
+    console.log('Database seeding completed successfully');
+  } catch (error) {
+    console.error('Database seeding failed:', error);
+    // Fall back to MemStorage if database fails
+    return new MemStorage();
+  }
+  return new DatabaseStorage();
+}
+
+// Initialize storage with fallback
+export let storage: IStorage = new MemStorage();
+
+// Initialize database storage asynchronously
+seedDatabase().then(dbStorage => {
+  storage = dbStorage;
+  console.log('Successfully switched to database storage');
+}).catch(error => {
+  console.error('Database initialization failed, using memory storage:', error);
+});

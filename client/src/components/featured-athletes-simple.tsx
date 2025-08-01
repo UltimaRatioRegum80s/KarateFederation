@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -9,18 +10,23 @@ import { ChevronLeft, ChevronRight, Star, Trophy, Medal, Edit3, Plus, Settings, 
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
+import { apiRequest } from '@/lib/queryClient';
 
 interface FeaturedAthlete {
   id: string;
   name: string;
   achievement: string;
   discipline: string;
-  initials: string;
+  initials?: string;
   profileImage?: string;
   fullBio?: string;
   region?: string;
   club?: string;
   rank?: string;
+  displayOrder: number;
+  isActive: boolean;
+  createdAt?: Date;
+  updatedAt?: Date;
 }
 
 interface FeaturedAthletesProps {
@@ -34,58 +40,61 @@ export default function FeaturedAthletes({ isAdminMode = false }: FeaturedAthlet
   const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
   const [isCreateDialogOpen, setIsCreateDialogOpen] = useState(false);
   const [editForm, setEditForm] = useState<Partial<FeaturedAthlete>>({});
-  const [featuredAthletes, setFeaturedAthletes] = useState<FeaturedAthlete[]>([
-    {
-      id: '1',
-      name: 'Johan Smith',
-      achievement: 'National Champion 2024',
-      discipline: 'Kumite +84kg',
-      initials: 'JS',
-      fullBio: 'Johan Smith is a dedicated martial artist who has been training in karate for over 15 years. His journey began at age 8, and through consistent training and determination, he has become one of Namibia\'s top kumite competitors.',
-      region: 'Khomas',
-      club: 'Windhoek Karate Club',
-      rank: 'Shodan (1st Dan)'
-    },
-    {
-      id: '2',
-      name: 'Maria Uukule',
-      achievement: 'Regional Champion 2024',
-      discipline: 'Kata Senior',
-      initials: 'MU',
-      fullBio: 'Maria Uukule represents the excellence in kata performance that Namibian karate is known for. Her precise techniques and deep understanding of traditional forms have earned her recognition at both national and regional levels.',
-      region: 'Oshana',
-      club: 'Oshakati Karate Dojo',
-      rank: 'Nidan (2nd Dan)'
-    },
-    {
-      id: '3',
-      name: 'Peter Nehale',
-      achievement: 'Youth Champion 2024',
-      discipline: 'Kumite U18',
-      initials: 'PN',
-      fullBio: 'Peter Nehale is a rising star in Namibian karate. At just 17 years old, he has already achieved remarkable success in youth competitions and shows great promise for senior competition.',
-      region: 'Erongo',
-      club: 'Swakopmund Martial Arts',
-      rank: 'Ikkyu (Brown Belt)'
-    },
-    {
-      id: '4',
-      name: 'Sarah Amukwata',
-      achievement: 'Rising Star 2024',
-      discipline: 'Kata U16',
-      initials: 'SA',
-      fullBio: 'Sarah Amukwata demonstrates exceptional talent in kata performance. Her commitment to the traditional aspects of karate, combined with her competitive spirit, makes her a standout athlete in the junior ranks.',
-      region: 'Hardap',
-      club: 'Mariental Karate Academy',
-      rank: 'Sankyu (Brown Belt)'
-    }
-  ]);
-
   const { toast } = useToast();
+  const queryClient = useQueryClient();
+
+  // Fetch featured athletes from API
+  const { data: featuredAthletes = [], isLoading, error } = useQuery({
+    queryKey: ['/api/featured-athletes'],
+    select: (data: FeaturedAthlete[]) => data.filter(athlete => athlete.isActive).sort((a, b) => a.displayOrder - b.displayOrder)
+  });
+
+  // Create mutation
+  const createMutation = useMutation({
+    mutationFn: (data: Partial<FeaturedAthlete>) => apiRequest('/api/featured-athletes', 'POST', data),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/featured-athletes'] });
+      setIsCreateDialogOpen(false);
+      setEditForm({});
+      toast({ title: "Success", description: "Featured athlete created successfully" });
+    },
+    onError: (error: any) => {
+      toast({ title: "Error", description: "Failed to create featured athlete", variant: "destructive" });
+    }
+  });
+
+  // Update mutation
+  const updateMutation = useMutation({
+    mutationFn: ({ id, ...data }: { id: string } & Partial<FeaturedAthlete>) => apiRequest(`/api/featured-athletes/${id}`, 'PATCH', data),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/featured-athletes'] });
+      setIsEditDialogOpen(false);
+      setEditForm({});
+      toast({ title: "Success", description: "Featured athlete updated successfully" });
+    },
+    onError: (error: any) => {
+      toast({ title: "Error", description: "Failed to update featured athlete", variant: "destructive" });
+    }
+  });
+
+  // Delete mutation
+  const deleteMutation = useMutation({
+    mutationFn: (id: string) => apiRequest(`/api/featured-athletes/${id}`, 'DELETE'),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/featured-athletes'] });
+      toast({ title: "Success", description: "Featured athlete deleted successfully" });
+    },
+    onError: (error: any) => {
+      toast({ title: "Error", description: "Failed to delete featured athlete", variant: "destructive" });
+    }
+  });
+
+  // Use data from API, fallback to loading state or empty array
+  const displayAthletes = featuredAthletes.length > 0 ? featuredAthletes : [];
 
   // Carousel navigation
   const nextAthlete = () => {
-    setCurrentIndex((prev) => (prev + 1) % featuredAthletes.length);
+    setCurrentIndex((prev) => (prev + 1) % displayAthletes.length);
   };
 
   const handleEditAthlete = (athlete: FeaturedAthlete) => {
@@ -96,60 +105,47 @@ export default function FeaturedAthletes({ isAdminMode = false }: FeaturedAthlet
 
   const handleSaveEdit = () => {
     if (selectedAthlete && editForm.name) {
-      setFeaturedAthletes(prev => 
-        prev.map(athlete => 
-          athlete.id === selectedAthlete.id 
-            ? { ...athlete, ...editForm }
-            : athlete
-        )
-      );
-      setIsEditDialogOpen(false);
-      setEditForm({});
-      toast({ title: "Success", description: "Athlete updated successfully" });
+      updateMutation.mutate({ id: selectedAthlete.id, ...editForm });
     }
   };
 
   const handleCreateAthlete = () => {
     if (editForm.name && editForm.achievement && editForm.discipline) {
-      const newAthlete: FeaturedAthlete = {
-        id: Math.random().toString(36).substr(2, 9),
+      const newAthleteData = {
         name: editForm.name,
-        achievement: editForm.achievement || '',
-        discipline: editForm.discipline || '',
+        achievement: editForm.achievement,
+        discipline: editForm.discipline,
         initials: editForm.name.split(' ').map(n => n[0]).join('').toUpperCase(),
         fullBio: editForm.fullBio || '',
         region: editForm.region || '',
         club: editForm.club || '',
-        rank: editForm.rank || ''
+        rank: editForm.rank || '',
+        displayOrder: displayAthletes.length
       };
-      setFeaturedAthletes(prev => [...prev, newAthlete]);
-      setIsCreateDialogOpen(false);
-      setEditForm({});
-      toast({ title: "Success", description: "Athlete added successfully" });
+      createMutation.mutate(newAthleteData);
     }
   };
 
   const handleDeleteAthlete = (athleteId: string, athleteName: string) => {
     if (confirm(`Are you sure you want to delete ${athleteName}?`)) {
-      setFeaturedAthletes(prev => prev.filter(athlete => athlete.id !== athleteId));
-      if (currentIndex >= featuredAthletes.length - 1) {
+      deleteMutation.mutate(athleteId);
+      if (currentIndex >= displayAthletes.length - 1) {
         setCurrentIndex(0);
       }
-      toast({ title: "Success", description: "Athlete deleted successfully" });
     }
   };
 
   const prevAthlete = () => {
-    setCurrentIndex((prev) => (prev - 1 + featuredAthletes.length) % featuredAthletes.length);
+    setCurrentIndex((prev) => (prev - 1 + displayAthletes.length) % displayAthletes.length);
   };
 
   // Auto-advance carousel every 6 seconds
   useEffect(() => {
-    if (featuredAthletes.length > 1) {
+    if (displayAthletes.length > 1) {
       const interval = setInterval(nextAthlete, 6000);
       return () => clearInterval(interval);
     }
-  }, [featuredAthletes.length]);
+  }, [displayAthletes.length]);
 
   const handleAthleteClick = (athlete: FeaturedAthlete) => {
     setSelectedAthlete(athlete);
@@ -178,7 +174,20 @@ export default function FeaturedAthletes({ isAdminMode = false }: FeaturedAthlet
     return 'bg-gray-100 text-gray-800';
   };
 
-  if (featuredAthletes.length === 0) {
+  if (isLoading) {
+    return (
+      <section className="py-16 bg-gray-50">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="text-center">
+            <h2 className="text-3xl font-bold text-gray-900 mb-4">Featured Athletes</h2>
+            <p className="text-gray-600">Loading athletes...</p>
+          </div>
+        </div>
+      </section>
+    );
+  }
+
+  if (displayAthletes.length === 0) {
     return (
       <section className="py-16 bg-gray-50">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -203,7 +212,7 @@ export default function FeaturedAthletes({ isAdminMode = false }: FeaturedAthlet
     );
   }
 
-  const currentAthlete = featuredAthletes[currentIndex];
+  const currentAthlete = displayAthletes[currentIndex];
 
   return (
     <section className="py-16 bg-gray-50">
