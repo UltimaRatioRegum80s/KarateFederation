@@ -349,7 +349,8 @@ export class MemStorage implements IStorage {
         displayOrder: 0,
         isActive: true,
         createdAt: new Date(),
-        updatedAt: new Date()
+        updatedAt: new Date(),
+        profileImageUrl: null
       },
       {
         id: '2',
@@ -364,7 +365,8 @@ export class MemStorage implements IStorage {
         displayOrder: 1,
         isActive: true,
         createdAt: new Date(),
-        updatedAt: new Date()
+        updatedAt: new Date(),
+        profileImageUrl: null
       },
       {
         id: '3',
@@ -379,7 +381,8 @@ export class MemStorage implements IStorage {
         displayOrder: 2,
         isActive: true,
         createdAt: new Date(),
-        updatedAt: new Date()
+        updatedAt: new Date(),
+        profileImageUrl: null
       }
     ];
 
@@ -620,7 +623,7 @@ export class MemStorage implements IStorage {
 
   // Featured Athletes methods
   async getAllFeaturedAthletes(): Promise<FeaturedAthlete[]> {
-    return Array.from(this.featuredAthletes.values()).sort((a, b) => a.displayOrder - b.displayOrder);
+    return Array.from(this.featuredAthletes.values()).sort((a, b) => (a.displayOrder || 0) - (b.displayOrder || 0));
   }
 
   async getFeaturedAthlete(id: string): Promise<FeaturedAthlete | undefined> {
