@@ -633,7 +633,16 @@ export class MemStorage implements IStorage {
   async createFeaturedAthlete(athleteData: InsertFeaturedAthlete): Promise<FeaturedAthlete> {
     const id = randomUUID();
     const athlete: FeaturedAthlete = {
-      ...athleteData,
+      name: athleteData.name,
+      region: athleteData.region || null,
+      profileImageUrl: athleteData.profileImageUrl || null,
+      achievement: athleteData.achievement,
+      discipline: athleteData.discipline,
+      initials: athleteData.initials,
+      fullBio: athleteData.fullBio || null,
+      club: athleteData.club || null,
+      rank: athleteData.rank || null,
+      displayOrder: athleteData.displayOrder || null,
       id,
       isActive: true,
       createdAt: new Date(),
@@ -709,7 +718,7 @@ export class DatabaseStorage implements IStorage {
 
   async deleteEvent(id: string): Promise<boolean> {
     const result = await db.delete(events).where(eq(events.id, id));
-    return result.rowCount > 0;
+    return (result.rowCount || 0) > 0;
   }
 
   // Athletes
@@ -739,7 +748,7 @@ export class DatabaseStorage implements IStorage {
 
   async deleteAthlete(id: string): Promise<boolean> {
     const result = await db.delete(athletes).where(eq(athletes.id, id));
-    return result.rowCount > 0;
+    return (result.rowCount || 0) > 0;
   }
 
   // Event Registrations
@@ -764,8 +773,9 @@ export class DatabaseStorage implements IStorage {
     const [registration] = await db.insert(eventRegistrations).values(registrationData).returning();
     
     // Update event participant count
+    const eventRegistrationsCount = await db.select().from(eventRegistrations).where(eq(eventRegistrations.eventId, registrationData.eventId));
     await db.update(events)
-      .set({ currentParticipants: db.select().from(eventRegistrations).where(eq(eventRegistrations.eventId, registrationData.eventId)).then(r => r.length) })
+      .set({ currentParticipants: eventRegistrationsCount.length })
       .where(eq(events.id, registrationData.eventId));
     
     return registration;
@@ -778,7 +788,7 @@ export class DatabaseStorage implements IStorage {
 
   async deleteEventRegistration(id: string): Promise<boolean> {
     const result = await db.delete(eventRegistrations).where(eq(eventRegistrations.id, id));
-    return result.rowCount > 0;
+    return (result.rowCount || 0) > 0;
   }
 
   // Featured Athletes
@@ -803,7 +813,7 @@ export class DatabaseStorage implements IStorage {
 
   async deleteFeaturedAthlete(id: string): Promise<boolean> {
     const result = await db.delete(featuredAthletes).where(eq(featuredAthletes.id, id));
-    return result.rowCount > 0;
+    return (result.rowCount || 0) > 0;
   }
 
   async saveContactFormSubmission(submission: any): Promise<void> {
