@@ -77,7 +77,7 @@ export default function Home() {
       <CalendarSection isAdminMode={globalAdminMode} />
       <AthletesSection isAdminMode={globalAdminMode} />
       <CollapsibleRankings />
-      <GovernanceSection />
+      <GovernanceSection isAdminMode={globalAdminMode} />
       <ContactSection />
       <Footer />
 

@@ -53,8 +53,11 @@ interface OfficeInfo {
   };
 }
 
-export default function GovernanceSection() {
-  const [adminMode, setAdminMode] = useState(false);
+interface GovernanceSectionProps {
+  isAdminMode: boolean;
+}
+
+export default function GovernanceSection({ isAdminMode }: GovernanceSectionProps) {
   const { ref: governanceRef, offset: governanceOffset, isVisible: governanceVisible } = useIntersectionParallax(0.15, 0.3);
   const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
   const [memberToEdit, setMemberToEdit] = useState<ExecutiveMember | null>(null);
@@ -169,9 +172,7 @@ export default function GovernanceSection() {
 
   const { toast } = useToast();
 
-  const toggleAdminMode = () => {
-    setAdminMode(!adminMode);
-  };
+
 
   const handleEditMember = (member: ExecutiveMember) => {
     setMemberToEdit(member);
@@ -343,29 +344,18 @@ export default function GovernanceSection() {
           willChange: 'transform'
         }}
       >
-        {/* Admin Mode Toggle */}
-        <div className="flex justify-end mb-8">
-          <Button
-            onClick={toggleAdminMode}
-            variant={adminMode ? "default" : "outline"}
-            size="sm"
-            className={adminMode ? "bg-orange-600 hover:bg-orange-700" : ""}
-          >
-            {adminMode ? <Settings className="w-4 h-4 mr-2" /> : <Key className="w-4 h-4 mr-2" />}
-            {adminMode ? 'Exit Governance Admin' : 'Governance Admin'}
-          </Button>
-        </div>
+
 
         <div className="text-center mb-12">
           <h2 className="text-3xl font-bold text-white mb-4">Federation Governance</h2>
           <p className="text-lg text-gray-200 max-w-3xl mx-auto">
             Transparent leadership and democratic governance ensuring integrity and accountability in Namibian karate
           </p>
-          {adminMode && (
+          {isAdminMode && (
             <div className="flex justify-center mt-6">
               <Badge variant="secondary" className="bg-orange-100 text-orange-800 px-4 py-2">
                 <Settings className="w-4 h-4 mr-2" />
-                Admin Mode - Executive Committee Management
+                Admin Mode - Governance Management
               </Badge>
             </div>
           )}
@@ -390,7 +380,7 @@ export default function GovernanceSection() {
                   key={member.id} 
                   className="relative bg-white rounded-lg border border-gray-200 p-4 hover:shadow-lg transition-all duration-200"
                 >
-                  {adminMode && (
+                  {isAdminMode && (
                     <Button
                       size="sm"
                       variant="secondary"
@@ -424,7 +414,7 @@ export default function GovernanceSection() {
                   key={member.id} 
                   className="relative group/member bg-white rounded-lg border border-gray-200 p-4 hover:shadow-lg transition-all duration-200"
                 >
-                  {adminMode && (
+                  {isAdminMode && (
                     <Button
                       size="sm"
                       variant="secondary"
@@ -483,7 +473,7 @@ export default function GovernanceSection() {
                   key={affiliation.id}
                   className="relative bg-white rounded-lg border border-gray-200 p-4 hover:shadow-lg transition-all duration-200"
                 >
-                  {adminMode && (
+                  {isAdminMode && (
                     <Button
                       size="sm"
                       variant="secondary"
@@ -534,7 +524,7 @@ export default function GovernanceSection() {
                   key={affiliation.id}
                   className="relative group/affiliation bg-white rounded-lg border border-gray-200 p-6 hover:shadow-lg transition-all duration-200"
                 >
-                  {adminMode && (
+                  {isAdminMode && (
                     <Button
                       size="sm"
                       variant="secondary"
@@ -604,7 +594,7 @@ export default function GovernanceSection() {
                   key={region.id}
                   className="relative bg-white rounded-lg border border-gray-200 p-4 hover:shadow-lg transition-all duration-200"
                 >
-                  {adminMode && (
+                  {isAdminMode && (
                     <Button
                       size="sm"
                       variant="secondary"
@@ -638,7 +628,7 @@ export default function GovernanceSection() {
                   key={region.id}
                   className="relative group/region bg-white rounded-lg border border-gray-200 p-6 hover:shadow-lg transition-all duration-200"
                 >
-                  {adminMode && (
+                  {isAdminMode && (
                     <Button
                       size="sm"
                       variant="secondary"

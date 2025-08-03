@@ -4,7 +4,7 @@
 
 This project is a modern, full-stack web application for the Namibia Karate Federation (NKF). It's built as a single-page application (SPA) using React with TypeScript on the frontend and Express.js on the backend. The application serves as the official website for NKF, providing information about events, athletes, governance, and contact details. 
 
-**Recent Updates (January 31, 2025):**
+**Recent Updates (February 3, 2025):**
 - Added comprehensive athlete and event registration portals
 - Integrated PostgreSQL database with Drizzle ORM for data persistence
 - Enhanced hero section with custom Namibian karate banner image
@@ -12,6 +12,9 @@ This project is a modern, full-stack web application for the Namibia Karate Fede
 - Implemented full registration workflow with form validation and error handling
 - Added national athlete rankings section with official WKF competition categories
 - Updated governance section with real executive committee and official affiliations
+- Implemented alternating color scheme: dark slate (bg-slate-900) sections alternate with light blue/gray gradients
+- Unified admin management system - removed separate "Governance Admin" button, integrated all admin functionality under main admin mode with password protection
+- Renamed "Event Calendar" section to "Upcoming Events"
 
 ## User Preferences
 
