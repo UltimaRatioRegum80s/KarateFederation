@@ -1003,6 +1003,72 @@ async function seedDatabase() {
           club: 'Northern Warriors',
           rank: 'Shodan (1st Dan)',
           display_order: 2
+        },
+        {
+          name: 'Lineekela Nangula',
+          achievement: 'Commonwealth Games Bronze',
+          discipline: 'Kumite -55kg',
+          initials: 'LN',
+          full_bio: 'Lineekela Nangula made history as the first Namibian to medal at Commonwealth Games in karate. Her lightning-fast techniques and strategic fighting style inspire the next generation.',
+          region: 'Erongo',
+          club: 'Swakopmund Karate Club',
+          rank: 'Nidan (2nd Dan)',
+          display_order: 3
+        },
+        {
+          name: 'Johannes Shaanika',
+          achievement: 'Continental Kata Champion',
+          discipline: 'Kata Senior Male',
+          initials: 'JS',
+          full_bio: 'Johannes Shaanika is known for his powerful and precise kata performances. His deep understanding of traditional forms and modern competition standards makes him a feared competitor.',
+          region: 'Oshikoto',
+          club: 'Tsumeb Martial Arts',
+          rank: 'Sandan (3rd Dan)',
+          display_order: 4
+        },
+        {
+          name: 'Maria Hamunyela',
+          achievement: 'Youth World Championships Silver',
+          discipline: 'Kumite -50kg',
+          initials: 'MH',
+          full_bio: 'Maria Hamunyela is a rising star in youth karate. Her technical excellence and fighting spirit earned her a silver medal at the Youth World Championships.',
+          region: 'Ohangwena',
+          club: 'Eenhana Karate Dojo',
+          rank: 'Ikkyu (1st Kyu)',
+          display_order: 5
+        },
+        {
+          name: 'Andreas Nakanyala',
+          achievement: 'African Championships Bronze',
+          discipline: 'Kumite -84kg',
+          initials: 'AN',
+          full_bio: 'Andreas Nakanyala combines traditional karate values with modern competition techniques. His bronze medal at African Championships showcases his dedication and skill.',
+          region: 'Kavango East',
+          club: 'Rundu Fighting Academy',
+          rank: 'Shodan (1st Dan)',
+          display_order: 6
+        },
+        {
+          name: 'Selma Mungunda',
+          achievement: 'National Team Captain',
+          discipline: 'Kata & Kumite',
+          initials: 'SM',
+          full_bio: 'Selma Mungunda leads by example as national team captain. Her versatility in both kata and kumite makes her one of Namibia\'s most complete karateka.',
+          region: 'Hardap',
+          club: 'Mariental Karate Club',
+          rank: 'Nidan (2nd Dan)',
+          display_order: 7
+        },
+        {
+          name: 'Petrus Iileka',
+          achievement: 'Junior National Champion',
+          discipline: 'Kumite -76kg',
+          initials: 'PI',
+          full_bio: 'Petrus Iileka is the future of Namibian karate. His explosive techniques and competitive mindset have already earned him junior national championship titles.',
+          region: 'Omusati',
+          club: 'Outapi Sports Club',
+          rank: 'Ikkyu (1st Kyu)',
+          display_order: 8
         }
       ];
       
