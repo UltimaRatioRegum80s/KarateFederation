@@ -465,31 +465,31 @@ export default function GovernanceSection({ isAdminMode }: GovernanceSectionProp
             </CardDescription>
           </CardHeader>
           <CardContent className="transition-all duration-500">
-            {/* Condensed View - Show only first 6 affiliations */}
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 group-hover:hidden">
-              {affiliations.slice(0, 6).map((affiliation) => (
+            {/* Condensed View - Show all affiliations as logo-only cards */}
+            <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-8 gap-3 group-hover:hidden">
+              {affiliations.map((affiliation) => (
                 <div 
                   key={affiliation.id}
-                  className="relative bg-white rounded-lg border border-gray-200 p-4 hover:shadow-lg transition-all duration-200"
+                  className="relative bg-white rounded-lg border border-gray-200 p-3 hover:shadow-lg transition-all duration-200 min-h-[80px] flex flex-col justify-center"
                 >
                   {isAdminMode && (
                     <Button
                       size="sm"
                       variant="secondary"
-                      className="absolute -top-2 -right-2 rounded-full p-2 opacity-0 group-hover:opacity-100 transition-opacity"
+                      className="absolute -top-1 -right-1 rounded-full p-1 opacity-0 group-hover:opacity-100 transition-opacity"
                       onClick={() => handleEditAffiliation(affiliation)}
                     >
-                      <Edit3 className="w-3 h-3" />
+                      <Edit3 className="w-2 h-2" />
                     </Button>
                   )}
 
-                  {/* Organization Logo */}
-                  <div className="flex justify-center mb-3">
+                  {/* Organization Logo Only */}
+                  <div className="flex justify-center">
                     {affiliation.logoUrl ? (
                       <img 
                         src={affiliation.logoUrl} 
                         alt={`${affiliation.name} logo`}
-                        className="w-12 h-12 object-contain rounded-lg bg-gray-50 p-1"
+                        className="w-10 h-10 object-contain rounded-lg bg-gray-50 p-1"
                         onError={(e) => {
                           e.currentTarget.style.display = 'none';
                           e.currentTarget.nextElementSibling?.setAttribute('style', 'display: flex;');
@@ -497,20 +497,10 @@ export default function GovernanceSection({ isAdminMode }: GovernanceSectionProp
                       />
                     ) : null}
                     <div 
-                      className={`w-12 h-12 rounded-lg bg-gradient-to-br from-gray-300 to-gray-400 flex items-center justify-center text-white text-sm font-bold ${affiliation.logoUrl ? 'hidden' : 'flex'}`}
+                      className={`w-10 h-10 rounded-lg bg-gradient-to-br from-gray-300 to-gray-400 flex items-center justify-center text-white text-xs font-bold ${affiliation.logoUrl ? 'hidden' : 'flex'}`}
                     >
                       {affiliation.name.split(' ').map(word => word[0]).join('').substring(0, 3)}
                     </div>
-                  </div>
-
-                  {/* Affiliation Details */}
-                  <div className="text-center">
-                    <Badge variant="secondary" className={`text-xs mb-1 ${getBadgeColor(affiliation.type)}`}>
-                      {affiliation.type}
-                    </Badge>
-                    <h4 className="font-semibold text-gray-900 text-xs leading-tight">
-                      {affiliation.name}
-                    </h4>
                   </div>
                 </div>
               ))}
@@ -569,7 +559,7 @@ export default function GovernanceSection({ isAdminMode }: GovernanceSectionProp
             
             {/* Hover Indicator */}
             <div className="group-hover:hidden mt-4 text-center">
-              <p className="text-sm text-gray-500 italic">Hover to view all {affiliations.length} official affiliations</p>
+              <p className="text-sm text-gray-500 italic">Hover to view detailed information for all {affiliations.length} official affiliations</p>
             </div>
           </CardContent>
         </Card>
