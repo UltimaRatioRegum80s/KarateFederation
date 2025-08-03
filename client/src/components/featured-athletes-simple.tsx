@@ -97,6 +97,18 @@ export default function FeaturedAthletes({ isAdminMode = false }: FeaturedAthlet
     setCurrentIndex((prev) => (prev + 1) % displayAthletes.length);
   };
 
+  const prevAthlete = () => {
+    setCurrentIndex((prev) => (prev - 1 + displayAthletes.length) % displayAthletes.length);
+  };
+
+  // Auto-play functionality
+  useEffect(() => {
+    if (displayAthletes.length > 1) {
+      const interval = setInterval(nextAthlete, 5000); // Change every 5 seconds
+      return () => clearInterval(interval);
+    }
+  }, [displayAthletes.length]);
+
   const handleEditAthlete = (athlete: FeaturedAthlete) => {
     setEditForm(athlete);
     setSelectedAthlete(athlete);
@@ -134,18 +146,6 @@ export default function FeaturedAthletes({ isAdminMode = false }: FeaturedAthlet
       }
     }
   };
-
-  const prevAthlete = () => {
-    setCurrentIndex((prev) => (prev - 1 + displayAthletes.length) % displayAthletes.length);
-  };
-
-  // Auto-advance carousel every 6 seconds
-  useEffect(() => {
-    if (displayAthletes.length > 1) {
-      const interval = setInterval(nextAthlete, 6000);
-      return () => clearInterval(interval);
-    }
-  }, [displayAthletes.length]);
 
   const handleAthleteClick = (athlete: FeaturedAthlete) => {
     setSelectedAthlete(athlete);
@@ -243,134 +243,134 @@ export default function FeaturedAthletes({ isAdminMode = false }: FeaturedAthlet
           )}
         </div>
 
-        {/* Featured Athletes - Hover Expandable Card */}
-        <Card className="group bg-gradient-to-br from-slate-800/90 to-slate-700/90 backdrop-blur-sm border-slate-600/30 transition-all duration-500 transform hover:scale-105 hover:shadow-2xl overflow-hidden">
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2 text-2xl text-white">
-              <Trophy className="w-6 h-6 text-yellow-400" />
-              Featured Athletes
-            </CardTitle>
-            <CardDescription className="text-gray-300">
-              Celebrating our outstanding karate champions who represent the spirit and excellence of Namibian martial arts
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="transition-all duration-500">
-            {/* Condensed View - Show all athletes as avatar/name-only cards */}
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 group-hover:hidden">
-              {displayAthletes.map((athlete) => (
-                <div 
-                  key={athlete.id}
-                  className="relative bg-slate-700/70 rounded-lg border border-slate-600/50 p-4 hover:shadow-lg transition-all duration-200 min-h-[120px] flex flex-col justify-center cursor-pointer"
-                  data-testid={`athlete-${athlete.id}`}
-                  onClick={() => handleAthleteClick(athlete)}
-                >
-                  {/* Athlete Avatar */}
-                  <div className="flex justify-center mb-3">
-                    <div className="w-16 h-16 mx-auto rounded-full bg-gradient-to-br from-blue-500 to-blue-600 flex items-center justify-center text-white text-lg font-bold border-2 border-blue-300">
-                      {athlete.initials}
-                    </div>
+        {/* Featured Athletes Carousel */}
+        <div className="relative max-w-4xl mx-auto">
+          <Card className="bg-slate-800/90 border-slate-600 overflow-hidden hover:shadow-xl transition-all duration-500 transform hover:scale-105">
+            <div onClick={() => handleAthleteClick(currentAthlete)}>
+              <CardHeader className="text-center pb-6">
+                <div className="relative mx-auto mb-6">
+                  <div className="w-32 h-32 mx-auto rounded-full bg-gradient-to-br from-blue-500 to-blue-600 flex items-center justify-center text-white text-4xl font-bold border-4 border-blue-300 shadow-lg">
+                    {currentAthlete.initials}
                   </div>
-
-                  {/* Athlete Name Only */}
-                  <div className="text-center">
-                    <h3 className="font-bold text-sm text-white leading-tight">{athlete.name}</h3>
-                    <p className="text-xs text-gray-300 mt-1">{athlete.achievement}</p>
-                  </div>
-                </div>
-              ))}
-            </div>
-
-            {/* Expanded View - Show all athletes on hover */}
-            <div className="hidden group-hover:grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 animate-in fade-in duration-500">
-              {displayAthletes.map((athlete) => (
-                <div 
-                  key={athlete.id}
-                  className="relative group/athlete bg-slate-700/70 rounded-lg border border-slate-600/50 p-6 hover:shadow-lg transition-all duration-200 cursor-pointer"
-                  data-testid={`athlete-expanded-${athlete.id}`}
-                  onClick={() => handleAthleteClick(athlete)}
-                >
                   {isAdminMode && (
                     <div className="absolute -top-2 -right-2 flex gap-2">
                       <Button
                         size="sm"
                         variant="secondary"
-                        className="rounded-full p-2 opacity-0 group-hover/athlete:opacity-100 transition-opacity shadow-lg"
+                        className="rounded-full p-2 shadow-lg"
                         onClick={(e) => {
                           e.stopPropagation();
-                          handleEditAthlete(athlete);
+                          handleEditAthlete(currentAthlete);
                         }}
-                        data-testid={`edit-athlete-${athlete.id}`}
+                        data-testid={`edit-athlete-${currentAthlete.id}`}
                       >
-                        <Edit3 className="w-3 h-3" />
+                        <Edit3 className="w-4 h-4" />
                       </Button>
                       <Button
                         size="sm"
                         variant="destructive"
-                        className="rounded-full p-2 opacity-0 group-hover/athlete:opacity-100 transition-opacity shadow-lg"
+                        className="rounded-full p-2 shadow-lg"
                         onClick={(e) => {
                           e.stopPropagation();
-                          handleDeleteAthlete(athlete.id, athlete.name);
+                          handleDeleteAthlete(currentAthlete.id, currentAthlete.name);
                         }}
-                        data-testid={`delete-athlete-${athlete.id}`}
+                        data-testid={`delete-athlete-${currentAthlete.id}`}
                       >
-                        <Trash2 className="w-3 h-3" />
+                        <Trash2 className="w-4 h-4" />
                       </Button>
                     </div>
                   )}
-
-                  {/* Athlete Avatar */}
-                  <div className="flex justify-center mb-4">
-                    <div className="w-20 h-20 rounded-full bg-gradient-to-br from-blue-500 to-blue-600 flex items-center justify-center text-white text-xl font-bold border-2 border-blue-300 shadow-lg">
-                      {athlete.initials}
-                    </div>
-                  </div>
-
-                  {/* Athlete Details */}
-                  <div className="text-center">
-                    <h3 className="font-bold text-lg text-white mb-3">{athlete.name}</h3>
-                    
-                    {/* Badges */}
-                    <div className="flex flex-wrap justify-center gap-2 mb-4">
-                      <Badge variant="outline" className="text-xs px-2 py-1">
-                        {athlete.discipline}
-                      </Badge>
-                      {athlete.rank && (
-                        <Badge variant="outline" className={`text-xs px-2 py-1 ${getBeltColor(athlete.rank)}`}>
-                          {athlete.rank}
-                        </Badge>
-                      )}
-                      <Badge variant="secondary" className="text-xs px-2 py-1 bg-yellow-100 text-yellow-800">
-                        {athlete.achievement}
-                      </Badge>
-                    </div>
-
-                    {/* Club and Region */}
-                    {athlete.club && (
-                      <p className="text-xs text-gray-300 mb-2">
-                        <strong>Club:</strong> {athlete.club}
-                      </p>
-                    )}
-                    {athlete.region && (
-                      <p className="text-xs text-gray-300 mb-4">
-                        <strong>Region:</strong> {athlete.region}
-                      </p>
-                    )}
-
-                    {/* Click Indicator */}
-                    <div className="mt-4 px-3 py-1 bg-slate-600/50 rounded text-xs text-blue-300">
-                      Click for full profile
-                    </div>
-                  </div>
                 </div>
+                <CardTitle className="text-3xl font-bold text-white mb-2">{currentAthlete.name}</CardTitle>
+                <CardDescription className="text-lg">
+                  <div className="flex flex-wrap justify-center gap-3 mt-3">
+                    <Badge variant="outline" className="text-sm px-3 py-1">
+                      {currentAthlete.discipline}
+                    </Badge>
+                    {currentAthlete.rank && (
+                      <Badge variant="outline" className={`text-sm px-3 py-1 ${getBeltColor(currentAthlete.rank)}`}>
+                        {currentAthlete.rank}
+                      </Badge>
+                    )}
+                    <Badge variant="secondary" className="text-sm px-3 py-1 bg-yellow-100 text-yellow-800">
+                      {currentAthlete.achievement}
+                    </Badge>
+                  </div>
+                </CardDescription>
+              </CardHeader>
+              <CardContent className="text-center">
+                <div className="flex items-center justify-center gap-2 mb-4">
+                  <Trophy className="w-6 h-6 text-yellow-400" />
+                  <span className="font-semibold text-white text-lg">Featured Champion</span>
+                </div>
+                {currentAthlete.club && (
+                  <p className="text-gray-300 mb-2">
+                    <strong>Club:</strong> {currentAthlete.club}
+                  </p>
+                )}
+                {currentAthlete.region && (
+                  <p className="text-gray-300 mb-4">
+                    <strong>Region:</strong> {currentAthlete.region}
+                  </p>
+                )}
+                <div className="mt-6 px-4 py-2 bg-slate-700/50 rounded-lg">
+                  <p className="text-sm text-blue-300 font-medium">
+                    Click to view full athlete profile
+                  </p>
+                </div>
+              </CardContent>
+            </div>
+          </Card>
+
+          {/* Navigation Controls */}
+          {featuredAthletes.length > 1 && (
+            <div className="absolute inset-y-0 left-0 right-0 flex items-center justify-between pointer-events-none">
+              <Button
+                variant="outline"
+                size="sm"
+                className="pointer-events-auto -ml-6 rounded-full bg-white shadow-xl hover:shadow-2xl hover:scale-110 transition-all duration-200"
+                onClick={prevAthlete}
+                data-testid="prev-athlete-btn"
+              >
+                <ChevronLeft className="w-5 h-5" />
+              </Button>
+              <Button
+                variant="outline"
+                size="sm"
+                className="pointer-events-auto -mr-6 rounded-full bg-white shadow-xl hover:shadow-2xl hover:scale-110 transition-all duration-200"
+                onClick={nextAthlete}
+                data-testid="next-athlete-btn"
+              >
+                <ChevronRight className="w-5 h-5" />
+              </Button>
+            </div>
+          )}
+
+          {/* Carousel Indicators */}
+          {featuredAthletes.length > 1 && (
+            <div className="flex justify-center mt-8 gap-3">
+              {featuredAthletes.map((_, index) => (
+                <button
+                  key={index}
+                  className={`w-4 h-4 rounded-full transition-all duration-300 ${
+                    index === currentIndex 
+                      ? 'bg-blue-600 scale-125 shadow-lg' 
+                      : 'bg-gray-300 hover:bg-gray-400'
+                  }`}
+                  onClick={() => setCurrentIndex(index)}
+                  data-testid={`carousel-indicator-${index}`}
+                />
               ))}
             </div>
-            
-            {/* Hover Indicator */}
-            <div className="group-hover:hidden mt-4 text-center">
-              <p className="text-sm text-gray-300 italic">Hover to view all {displayAthletes.length} featured athletes with detailed information</p>
-            </div>
-          </CardContent>
-        </Card>
+          )}
+
+          {/* Auto-play indicator */}
+          <div className="text-center mt-4">
+            <p className="text-sm text-gray-300 italic">
+              {featuredAthletes.length} featured athletes • Use arrows to navigate
+            </p>
+          </div>
+        </div>
 
         {/* Athlete Detail Modal */}
         <Dialog open={isDetailViewOpen} onOpenChange={setIsDetailViewOpen}>
