@@ -373,35 +373,35 @@ export default function GovernanceSection({ isAdminMode }: GovernanceSectionProp
             </CardDescription>
           </CardHeader>
           <CardContent className="transition-all duration-500">
-            {/* Condensed View - Show only first 4 members */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 group-hover:hidden">
-              {executiveCommittee.slice(0, 4).map((member) => (
+            {/* Condensed View - Show all 8 members in smaller cards */}
+            <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-3 group-hover:hidden">
+              {executiveCommittee.map((member) => (
                 <div 
                   key={member.id} 
-                  className="relative bg-white rounded-lg border border-gray-200 p-4 hover:shadow-lg transition-all duration-200"
+                  className="relative bg-white rounded-lg border border-gray-200 p-2 hover:shadow-lg transition-all duration-200"
                 >
                   {isAdminMode && (
                     <Button
                       size="sm"
                       variant="secondary"
-                      className="absolute -top-2 -right-2 rounded-full p-2 opacity-0 group-hover:opacity-100 transition-opacity"
+                      className="absolute -top-1 -right-1 rounded-full p-1 opacity-0 group-hover:opacity-100 transition-opacity"
                       onClick={() => handleEditMember(member)}
                     >
-                      <Edit3 className="w-3 h-3" />
+                      <Edit3 className="w-2 h-2" />
                     </Button>
                   )}
                   
-                  {/* Member Avatar */}
-                  <div className="flex justify-center mb-4">
-                    <div className="w-12 h-12 rounded-full bg-gradient-to-br from-blue-500 to-blue-600 flex items-center justify-center text-white text-sm font-bold border-2 border-blue-300">
+                  {/* Member Avatar - Smaller */}
+                  <div className="flex justify-center mb-2">
+                    <div className="w-8 h-8 rounded-full bg-gradient-to-br from-blue-500 to-blue-600 flex items-center justify-center text-white text-xs font-bold border border-blue-300">
                       {member.initials}
                     </div>
                   </div>
 
-                  {/* Member Details */}
+                  {/* Member Details - Compact */}
                   <div className="text-center">
-                    <h3 className="font-bold text-sm text-gray-900 mb-1">{member.name}</h3>
-                    <p className="text-xs font-medium text-blue-600">{member.position}</p>
+                    <h3 className="font-bold text-xs text-gray-900 mb-1 leading-tight">{member.name}</h3>
+                    <p className="text-xs font-medium text-blue-600 leading-tight">{member.position}</p>
                   </div>
                 </div>
               ))}
@@ -449,7 +449,7 @@ export default function GovernanceSection({ isAdminMode }: GovernanceSectionProp
             
             {/* Hover Indicator */}
             <div className="group-hover:hidden mt-4 text-center">
-              <p className="text-sm text-gray-500 italic">Hover to view all {executiveCommittee.length} committee members</p>
+              <p className="text-sm text-gray-500 italic">Hover to view detailed information for all {executiveCommittee.length} committee members</p>
             </div>
           </CardContent>
         </Card>
