@@ -9,6 +9,14 @@ import { useToast } from '@/hooks/use-toast';
 import { useIntersectionParallax } from '@/hooks/use-parallax';
 import { Users, Award, MapPin, Edit3, Settings, Key, User, Globe, Building, Phone, Mail, Clock, Facebook, Twitter, Instagram } from 'lucide-react';
 
+// Import organization logos
+import nscLogo from '@/assets/nsc-logo.jpg';
+import nnocLogo from '@/assets/nnoc-logo.jpg';
+import region5Logo from '@/assets/region5-logo.png';
+import ufakLogo from '@/assets/ufak-logo.jpg';
+import commonwealthLogo from '@/assets/commonwealth-karate-logo.png';
+import wkfLogo from '@/assets/wkf-logo.jpg';
+
 interface ExecutiveMember {
   id: string;
   name: string;
@@ -132,12 +140,42 @@ export default function GovernanceSection({ isAdminMode }: GovernanceSectionProp
   ]);
 
   const [affiliations, setAffiliations] = useState<Affiliation[]>([
-    { id: '1', name: 'Namibia Sports Commission (NSC)', type: 'National' },
-    { id: '2', name: 'Namibia National Olympic Committee', type: 'National' },
-    { id: '3', name: 'Region 5 Karate Federation', type: 'Regional' },
-    { id: '4', name: 'Union for African Karate Federations (UFAK)', type: 'International' },
-    { id: '5', name: 'Commonwealth Karate Federation (CKF)', type: 'International' },
-    { id: '6', name: 'World Karate Federation (WKF)', type: 'International' }
+    { 
+      id: '1', 
+      name: 'Namibia Sports Commission (NSC)', 
+      type: 'National',
+      logoUrl: nscLogo
+    },
+    { 
+      id: '2', 
+      name: 'Namibia National Olympic Committee', 
+      type: 'National',
+      logoUrl: nnocLogo
+    },
+    { 
+      id: '3', 
+      name: 'Region 5 Karate Federation', 
+      type: 'Regional',
+      logoUrl: region5Logo
+    },
+    { 
+      id: '4', 
+      name: 'Union for African Karate Federations (UFAK)', 
+      type: 'International',
+      logoUrl: ufakLogo
+    },
+    { 
+      id: '5', 
+      name: 'Commonwealth Karate Federation (CKF)', 
+      type: 'International',
+      logoUrl: commonwealthLogo
+    },
+    { 
+      id: '6', 
+      name: 'World Karate Federation (WKF)', 
+      type: 'International',
+      logoUrl: wkfLogo
+    }
   ]);
 
   const [regions, setRegions] = useState<Region[]>([
