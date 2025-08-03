@@ -1074,6 +1074,128 @@ async function seedDatabase() {
       
       await db.insert(featuredAthletes).values(initialFeaturedAthletes);
       
+      // Insert initial athletes for testing - using exact database column names
+      const initialAthletes = [
+        {
+          first_name: 'Sakura',
+          last_name: 'Nakamura', 
+          email: 'sakura.nakamura@email.com',
+          phone: '+264 81 123 4567',
+          date_of_birth: '2005-03-15',
+          gender: 'female',
+          nationality: 'Namibian',
+          region: 'Khomas',
+          club: 'Windhoek Karate Club',
+          belt: 'Black Belt (1st Dan)', 
+          category: 'Junior Female (-59kg)',
+          emergency_contact: 'Hiroshi Nakamura',
+          emergency_phone: '+264 81 987 6543',
+          medical_conditions: null,
+          profile_image_url: null,
+          is_active: true,
+          registration_date: new Date('2025-01-01')
+        },
+        {
+          first_name: 'Johannes',
+          last_name: 'Mukonda',
+          email: 'johannes.mukonda@email.com',
+          phone: '+264 85 234 5678',
+          date_of_birth: '2003-08-22',
+          gender: 'male',
+          nationality: 'Namibian',
+          region: 'Oshana',
+          club: 'Oshakati Martial Arts',
+          belt: 'Brown Belt (1st Kyu)',
+          category: 'Senior Kata Male',
+          emergency_contact: 'Maria Mukonda',
+          emergency_phone: '+264 85 876 5432',
+          medical_conditions: null,
+          profile_image_url: null,
+          is_active: true,
+          registration_date: new Date('2025-01-15')
+        },
+        {
+          first_name: 'Amara',
+          last_name: 'Shipanga',
+          email: 'amara.shipanga@email.com',
+          phone: '+264 86 345 6789',
+          date_of_birth: '2007-11-08',
+          gender: 'female',
+          nationality: 'Namibian',
+          region: 'Hardap',
+          club: 'Rehoboth Karate Academy',
+          belt: 'Green Belt (6th Kyu)',
+          category: 'Cadet Female (-47kg)',
+          emergency_contact: 'Thomas Shipanga',
+          emergency_phone: '+264 86 987 6543',
+          medical_conditions: 'Mild asthma',
+          profile_image_url: null,
+          is_active: true,
+          registration_date: new Date('2025-02-01')
+        },
+        {
+          first_name: 'Petrus',
+          last_name: 'Shikongo',
+          email: 'petrus.shikongo@email.com',
+          phone: '+264 87 456 7890',
+          date_of_birth: '2001-06-30',
+          gender: 'male',
+          nationality: 'Namibian',
+          region: 'Oshikoto',
+          club: 'Omuthiya Dojo',
+          belt: 'Black Belt (2nd Dan)',
+          category: 'Senior Kumite Male (-75kg)',
+          emergency_contact: 'Anna Shikongo',
+          emergency_phone: '+264 87 654 3210',
+          medical_conditions: null,
+          profile_image_url: null,
+          is_active: true,
+          registration_date: new Date('2025-01-20')
+        },
+        {
+          first_name: 'Helena',  
+          last_name: 'Hamunyela',
+          email: 'helena.hamunyela@email.com',
+          phone: '+264 88 567 8901',
+          date_of_birth: '2004-12-12',
+          gender: 'female',
+          nationality: 'Namibian',
+          region: 'Ohangwena',
+          club: 'Eenhana Karate Club',
+          belt: 'Brown Belt (2nd Kyu)',
+          category: 'Junior Female (-55kg)',
+          emergency_contact: 'Simon Hamunyela',
+          emergency_phone: '+264 88 890 1234',
+          medical_conditions: null,
+          profile_image_url: null,
+          is_active: true,
+          registration_date: new Date('2025-01-28')
+        }
+      ];
+      
+      // Use only the columns that exist in the actual database
+      const athletesSimplified = initialAthletes.map(athlete => ({
+        first_name: athlete.first_name,
+        last_name: athlete.last_name,
+        email: athlete.email,
+        phone: athlete.phone,
+        date_of_birth: athlete.date_of_birth,
+        gender: athlete.gender,
+        nationality: athlete.nationality,
+        region: athlete.region,
+        club: athlete.club,
+        belt: athlete.belt,
+        category: athlete.category,
+        emergency_contact: athlete.emergency_contact,
+        emergency_phone: athlete.emergency_phone,
+        medical_conditions: athlete.medical_conditions,
+        profile_image_url: athlete.profile_image_url,
+        is_active: athlete.is_active,
+        registration_date: athlete.registration_date
+      }));
+      
+      await db.insert(athletes).values(athletesSimplified);
+      
       console.log('Database seeding completed successfully');
     } else {
       console.log('Database already seeded, skipping initial data insertion...');
