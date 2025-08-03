@@ -174,7 +174,7 @@ export default function AdminEvents({ isAdminMode }: AdminEventsProps) {
       <div 
         className="absolute inset-0 bg-cover bg-center bg-fixed opacity-25"
         style={{
-          backgroundImage: `url('/attached_assets/image_1753999728671.png')`,
+          backgroundImage: `url('/attached_assets/kata+team56_1754258413187.jpg')`,
           transform: `translateY(${eventsOffset * 0.3}px)`,
           willChange: 'transform'
         }}

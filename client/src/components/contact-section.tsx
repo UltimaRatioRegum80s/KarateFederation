@@ -122,7 +122,7 @@ export default function ContactSection() {
       <div 
         className="absolute inset-0 bg-cover bg-center bg-fixed opacity-20"
         style={{
-          backgroundImage: `url('/attached_assets/image_1753996820275.png')`,
+          backgroundImage: `url('/attached_assets/487421676_1277198147575558_4540496172407824571_n_1754258417396.jpg')`,
           transform: `translateY(${contactOffset * 0.3}px)`,
           willChange: 'transform'
         }}
