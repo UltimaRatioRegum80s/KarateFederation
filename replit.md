@@ -15,6 +15,12 @@ This project is a modern, full-stack web application for the Namibia Karate Fede
 - Implemented alternating color scheme: dark slate (bg-slate-900) sections alternate with light blue/gray gradients
 - Unified admin management system - removed separate "Governance Admin" button, integrated all admin functionality under main admin mode with password protection
 - Renamed "Event Calendar" section to "Upcoming Events"
+- **MAJOR ARCHITECTURE CHANGE**: Split unified governance section into three separate sections:
+  - Executive Committee Section (individual section with 8 EXCO members)
+  - Official Affiliations Section (individual section with 6 organization logos)
+  - Regional Structure Section (individual section with 6 regional structures)
+- Integrated authentic organization logos (NSC, NNOC, Region 5, UFAK, Commonwealth Karate, WKF)
+- All sections maintain hover expand/contract functionality with detailed information on hover
 
 ## User Preferences
 
