@@ -12,9 +12,7 @@ import EventsSection from '@/components/events-section';
 import CalendarSection from '@/components/calendar-section';
 import AthletesSection from '@/components/athletes-section';
 import CollapsibleRankings from '@/components/collapsible-rankings';
-import ExecutiveCommitteeSection from '@/components/executive-committee-section';
-import OfficialAffiliationsSection from '@/components/official-affiliations-section';
-import RegionalStructureSection from '@/components/regional-structure-section';
+import GovernanceSection from '@/components/governance-section';
 import ContactSection from '@/components/contact-section';
 import Footer from '@/components/footer';
 
@@ -79,9 +77,7 @@ export default function Home() {
       <CalendarSection isAdminMode={globalAdminMode} />
       <AthletesSection isAdminMode={globalAdminMode} />
       <CollapsibleRankings />
-      <ExecutiveCommitteeSection isAdminMode={globalAdminMode} />
-      <OfficialAffiliationsSection isAdminMode={globalAdminMode} />
-      <RegionalStructureSection isAdminMode={globalAdminMode} />
+      <GovernanceSection isAdminMode={globalAdminMode} />
       <ContactSection />
       <Footer />
 
