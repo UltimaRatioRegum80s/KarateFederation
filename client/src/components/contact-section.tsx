@@ -5,7 +5,7 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useToast } from '@/hooks/use-toast';
-import { useIntersectionParallax } from '@/hooks/use-parallax';
+
 import { ContactForm } from '@shared/types';
 
 export default function ContactSection() {
@@ -18,7 +18,6 @@ export default function ContactSection() {
   });
   const [isSubmitting, setIsSubmitting] = useState(false);
   const { toast } = useToast();
-  const { ref: contactRef, offset: contactOffset, isVisible: contactVisible } = useIntersectionParallax(0.1, 0.2);
 
   const handleInputChange = (field: keyof ContactForm, value: string) => {
     setFormData(prev => ({ ...prev, [field]: value }));
@@ -117,27 +116,9 @@ export default function ContactSection() {
   ];
 
   return (
-    <section id="contact" className="py-20 bg-gradient-to-br from-blue-50 to-indigo-100 relative overflow-hidden">
-      {/* Parallax background with regional structure theme */}
-      <div 
-        className="absolute inset-0 bg-cover bg-center bg-fixed opacity-20"
-        style={{
-          backgroundImage: `url('/attached_assets/487421676_1277198147575558_4540496172407824571_n_1754258417396.jpg')`,
-          transform: `translateY(${contactOffset * 0.3}px)`,
-          willChange: 'transform'
-        }}
-      />
-      {/* Light contact gradient overlay */}
-      <div className="absolute inset-0 bg-gradient-to-br from-blue-400/20 via-indigo-500/30 to-blue-600/25"></div>
+    <section id="contact" className="py-20 bg-gradient-to-br from-blue-50 to-indigo-100">
       
-      <div 
-        ref={contactRef}
-        className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10"
-        style={{
-          transform: contactVisible ? `translateY(${contactOffset}px)` : 'translateY(0px)',
-          willChange: 'transform'
-        }}
-      >
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="text-center mb-16">
           <h2 className="text-3xl md:text-4xl font-bold text-gray-900 mb-4">Contact Us</h2>
           <p className="text-xl text-gray-700 max-w-3xl mx-auto">
