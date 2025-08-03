@@ -100,67 +100,101 @@ export default function RegionalStructureSection({ isAdminMode }: RegionalStruct
           </p>
         </div>
 
-        {/* Regional Structure Grid */}
-        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-6 mb-8">
-          {regions.map((region) => (
-            <div
-              key={region.id}
-              className="group relative"
-              data-testid={`region-${region.id}`}
-            >
-              {/* Contracted State - Region Name Only */}
-              <div className="transition-all duration-300 group-hover:opacity-0 group-hover:scale-95">
-                <Card className="bg-white/95 backdrop-blur-sm border-0 shadow-lg h-20 flex items-center justify-center text-center">
-                  <CardContent className="p-3">
-                    <h3 className="text-sm font-semibold text-slate-800 leading-tight">
-                      {region.name}
-                    </h3>
-                  </CardContent>
-                </Card>
-              </div>
+        {/* Regional Structure - Hover Expandable Card */}
+        <Card className="group bg-gradient-to-br from-green-50/90 to-teal-50/90 backdrop-blur-sm border-green-200/30 transition-all duration-500 transform hover:scale-105 hover:shadow-2xl overflow-hidden mb-8">
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2 text-2xl text-slate-800">
+              <MapPin className="w-6 h-6 text-orange-600" />
+              Regional Structure
+            </CardTitle>
+            <CardDescription>
+              The NKF operates through regional associations across Namibia's 14 regions, ensuring grassroots development and national representation
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="transition-all duration-500">
+            {/* Condensed View - Show all regions as name-only cards */}
+            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-7 gap-3 group-hover:hidden">
+              {regions.map((region) => (
+                <div 
+                  key={region.id}
+                  className="relative bg-white rounded-lg border border-gray-200 p-3 hover:shadow-lg transition-all duration-200 min-h-[60px] flex flex-col justify-center"
+                  data-testid={`region-${region.id}`}
+                >
+                  {isAdminMode && (
+                    <Button
+                      size="sm"
+                      variant="secondary"
+                      className="absolute -top-1 -right-1 rounded-full p-1 opacity-0 group-hover:opacity-100 transition-opacity"
+                      onClick={() => handleEditRegion(region)}
+                      data-testid={`edit-region-${region.id}`}
+                    >
+                      <Edit3 className="w-2 h-2" />
+                    </Button>
+                  )}
 
-              {/* Expanded State - Full Regional Details */}
-              <div className="absolute inset-0 opacity-0 scale-95 transition-all duration-300 group-hover:opacity-100 group-hover:scale-100 z-10">
-                <Card className="bg-white/95 backdrop-blur-sm border-0 shadow-xl h-auto min-h-40">
-                  <CardContent className="p-4 text-center">
-                    <div className="w-12 h-12 bg-blue-500 text-white rounded-full flex items-center justify-center font-bold text-lg mx-auto mb-3">
-                      <MapPin className="h-6 w-6" />
+                  {/* Region Name Only */}
+                  <div className="text-center">
+                    <h3 className="font-bold text-xs text-gray-900 leading-tight">{region.name}</h3>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            {/* Expanded View - Show all regions on hover */}
+            <div className="hidden group-hover:grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 animate-in fade-in duration-500">
+              {regions.map((region) => (
+                <div 
+                  key={region.id}
+                  className="relative group/region bg-white rounded-lg border border-gray-200 p-6 hover:shadow-lg transition-all duration-200"
+                  data-testid={`region-expanded-${region.id}`}
+                >
+                  {isAdminMode && (
+                    <Button
+                      size="sm"
+                      variant="secondary"
+                      className="absolute -top-2 -right-2 rounded-full p-2 opacity-0 group-hover/region:opacity-100 transition-opacity"
+                      onClick={() => handleEditRegion(region)}
+                      data-testid={`edit-region-expanded-${region.id}`}
+                    >
+                      <Edit3 className="w-3 h-3" />
+                    </Button>
+                  )}
+
+                  {/* Region Icon */}
+                  <div className="flex justify-center mb-4">
+                    <div className="w-16 h-16 rounded-full bg-gradient-to-br from-orange-500 to-orange-600 flex items-center justify-center text-white text-xl font-bold border-4 border-orange-300">
+                      <MapPin className="w-8 h-8" />
                     </div>
-                    <h3 className="font-bold text-slate-800 text-sm mb-3 leading-tight">
-                      {region.name}
-                    </h3>
-                    <div className="space-y-2 mb-3">
+                  </div>
+
+                  {/* Region Details */}
+                  <div className="text-center">
+                    <h3 className="font-bold text-lg text-gray-900 mb-3">{region.name}</h3>
+                    <div className="space-y-2">
                       <div className="flex items-center justify-center gap-2">
                         <Users className="h-4 w-4 text-blue-500" />
-                        <span className="text-xs text-slate-600">
+                        <span className="text-sm text-gray-600">
                           {region.affiliatedClubs} Clubs
                         </span>
                       </div>
                       <div className="flex items-center justify-center gap-2">
                         <Award className="h-4 w-4 text-yellow-500" />
-                        <span className="text-xs text-slate-600">
+                        <span className="text-sm text-gray-600">
                           {region.registeredAthletes} Athletes
                         </span>
                       </div>
                     </div>
-                    {isAdminMode && (
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        onClick={() => handleEditRegion(region)}
-                        className="mt-2 text-xs"
-                        data-testid={`edit-region-${region.id}`}
-                      >
-                        <Edit3 className="h-3 w-3 mr-1" />
-                        Edit
-                      </Button>
-                    )}
-                  </CardContent>
-                </Card>
-              </div>
+                  </div>
+                </div>
+              ))}
             </div>
-          ))}
-        </div>
+            
+            {/* Hover Indicator */}
+            <div className="group-hover:hidden mt-4 text-center">
+              <p className="text-sm text-gray-500 italic">Hover to view detailed information for all {regions.length} regional structures</p>
+            </div>
+          </CardContent>
+        </Card>
 
         <div className="text-center">
           <p className="text-gray-400 text-sm">

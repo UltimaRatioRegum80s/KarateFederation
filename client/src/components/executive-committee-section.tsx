@@ -160,64 +160,101 @@ export default function ExecutiveCommitteeSection({ isAdminMode }: ExecutiveComm
           </p>
         </div>
 
-        {/* Executive Committee Grid */}
-        <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-8 gap-4 mb-8">
-          {executiveCommittee.map((member) => (
-            <div
-              key={member.id}
-              className="group relative"
-              data-testid={`exec-member-${member.id}`}
-            >
-              {/* Contracted State - Thin Name-Only Card */}
-              <div className="transition-all duration-300 group-hover:opacity-0 group-hover:scale-95">
-                <Card className="bg-white/95 backdrop-blur-sm border-0 shadow-lg h-16 flex items-center justify-center text-center">
-                  <CardContent className="p-2">
-                    <p className="text-sm font-semibold text-slate-800 leading-tight">
-                      {member.name}
-                    </p>
-                  </CardContent>
-                </Card>
-              </div>
-
-              {/* Expanded State - Full Details */}
-              <div className="absolute inset-0 opacity-0 scale-95 transition-all duration-300 group-hover:opacity-100 group-hover:scale-100 z-10">
-                <Card className="bg-white/95 backdrop-blur-sm border-0 shadow-xl h-auto min-h-32">
-                  <CardContent className="p-4 text-center">
-                    <div className="w-12 h-12 bg-blue-500 text-white rounded-full flex items-center justify-center font-bold text-lg mx-auto mb-3">
+        {/* Executive Committee - Hover Expandable Card */}
+        <Card className="group bg-gradient-to-br from-green-50/90 to-emerald-50/90 backdrop-blur-sm border-green-200/30 transition-all duration-500 transform hover:scale-105 hover:shadow-2xl overflow-hidden mb-8">
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2 text-2xl text-slate-800">
+              <Users className="w-6 h-6 text-blue-600" />
+              Executive Committee
+            </CardTitle>
+            <CardDescription>
+              Current elected leadership serving the 2022-2026 term
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="transition-all duration-500">
+            {/* Condensed View - Show all 8 members as thin name-only cards */}
+            <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-2 group-hover:hidden">
+              {executiveCommittee.map((member) => (
+                <div 
+                  key={member.id} 
+                  className="relative bg-white rounded-lg border border-gray-200 p-3 hover:shadow-lg transition-all duration-200 min-h-[80px] flex flex-col justify-center"
+                  data-testid={`exec-member-${member.id}`}
+                >
+                  {isAdminMode && (
+                    <Button
+                      size="sm"
+                      variant="secondary"
+                      className="absolute -top-1 -right-1 rounded-full p-1 opacity-0 group-hover:opacity-100 transition-opacity"
+                      onClick={() => handleEditMember(member)}
+                      data-testid={`edit-member-${member.id}`}
+                    >
+                      <Edit3 className="w-2 h-2" />
+                    </Button>
+                  )}
+                  
+                  {/* Member Avatar - Smaller */}
+                  <div className="flex justify-center mb-2">
+                    <div className="w-8 h-8 rounded-full bg-gradient-to-br from-blue-500 to-blue-600 flex items-center justify-center text-white text-xs font-bold border border-blue-300">
                       {member.initials}
                     </div>
-                    <h3 className="font-bold text-slate-800 text-sm mb-1 leading-tight">
-                      {member.name}
-                    </h3>
-                    <p className="text-xs text-slate-600 mb-2 leading-tight">
-                      {member.position}
-                    </p>
-                    {member.organization && (
-                      <Badge variant="secondary" className="text-xs mb-2">
-                        {member.organization}
-                      </Badge>
-                    )}
-                    <p className="text-xs text-slate-500">
-                      {member.term}
-                    </p>
-                    {isAdminMode && (
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        onClick={() => handleEditMember(member)}
-                        className="mt-2 text-xs"
-                        data-testid={`edit-member-${member.id}`}
-                      >
-                        <Edit3 className="h-3 w-3 mr-1" />
-                        Edit
-                      </Button>
-                    )}
-                  </CardContent>
-                </Card>
-              </div>
+                  </div>
+
+                  {/* Member Name Only */}
+                  <div className="text-center">
+                    <h3 className="font-bold text-xs text-gray-900 leading-tight">{member.name}</h3>
+                  </div>
+                </div>
+              ))}
             </div>
-          ))}
-        </div>
+
+            {/* Expanded View - Show all members on hover */}
+            <div className="hidden group-hover:grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 animate-in fade-in duration-500">
+              {executiveCommittee.map((member) => (
+                <div 
+                  key={member.id} 
+                  className="relative group/member bg-white rounded-lg border border-gray-200 p-4 hover:shadow-lg transition-all duration-200"
+                  data-testid={`exec-member-expanded-${member.id}`}
+                >
+                  {isAdminMode && (
+                    <Button
+                      size="sm"
+                      variant="secondary"
+                      className="absolute -top-2 -right-2 rounded-full p-2 opacity-0 group-hover/member:opacity-100 transition-opacity"
+                      onClick={() => handleEditMember(member)}
+                      data-testid={`edit-member-expanded-${member.id}`}
+                    >
+                      <Edit3 className="w-3 h-3" />
+                    </Button>
+                  )}
+                  
+                  {/* Member Avatar */}
+                  <div className="flex justify-center mb-4">
+                    <div className="w-16 h-16 rounded-full bg-gradient-to-br from-blue-500 to-blue-600 flex items-center justify-center text-white text-xl font-bold border-4 border-blue-300">
+                      {member.initials}
+                    </div>
+                  </div>
+
+                  {/* Member Details */}
+                  <div className="text-center">
+                    <h3 className="font-bold text-lg text-gray-900 mb-1">{member.name}</h3>
+                    <p className="text-sm font-medium text-blue-600 mb-2">{member.position}</p>
+                    {member.organization && (
+                      <p className="text-xs text-gray-600 mb-2">{member.organization}</p>
+                    )}
+                    <Badge variant="outline" className="text-xs">
+                      Term: {member.term}
+                    </Badge>
+                  </div>
+                </div>
+              ))}
+            </div>
+            
+            {/* Hover Indicator */}
+            <div className="group-hover:hidden mt-4 text-center">
+              <p className="text-sm text-gray-500 italic">Hover to view detailed information for all {executiveCommittee.length} committee members</p>
+            </div>
+          </CardContent>
+        </Card>
 
         <div className="text-center">
           <p className="text-gray-400 text-sm">

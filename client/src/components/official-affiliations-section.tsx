@@ -138,76 +138,124 @@ export default function OfficialAffiliationsSection({ isAdminMode }: OfficialAff
           </p>
         </div>
 
-        {/* Affiliations Grid */}
-        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-6 mb-8">
-          {affiliations.map((affiliation) => (
-            <div
-              key={affiliation.id}
-              className="group relative"
-              data-testid={`affiliation-${affiliation.id}`}
-            >
-              {/* Contracted State - Logo Only */}
-              <div className="transition-all duration-300 group-hover:opacity-0 group-hover:scale-95">
-                <Card className="bg-white/90 backdrop-blur-sm border-0 shadow-lg hover:shadow-xl transition-shadow aspect-square flex items-center justify-center p-4">
-                  <CardContent className="p-0 flex items-center justify-center w-full h-full">
-                    {affiliation.logoUrl ? (
-                      <img 
-                        src={affiliation.logoUrl} 
-                        alt={affiliation.name}
-                        className="w-16 h-16 object-contain"
-                      />
-                    ) : (
-                      <div className="w-16 h-16 bg-blue-500 text-white rounded-lg flex items-center justify-center font-bold text-xl">
-                        {affiliation.name.charAt(0)}
-                      </div>
-                    )}
-                  </CardContent>
-                </Card>
-              </div>
+        {/* Official Affiliations - Hover Expandable Card */}
+        <Card className="group bg-gradient-to-br from-amber-50/90 to-orange-50/90 backdrop-blur-sm border-amber-200/30 transition-all duration-500 transform hover:scale-105 hover:shadow-2xl overflow-hidden mb-8">
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2 text-2xl text-slate-800">
+              <Globe className="w-6 h-6 text-green-600" />
+              Official Affiliations
+            </CardTitle>
+            <CardDescription>
+              NKF maintains official membership and recognition with national, regional, and international karate organizations
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="transition-all duration-500">
+            {/* Condensed View - Show all affiliations as logo-only cards */}
+            <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-8 gap-3 group-hover:hidden">
+              {affiliations.map((affiliation) => (
+                <div 
+                  key={affiliation.id}
+                  className="relative bg-white rounded-lg border border-gray-200 p-3 hover:shadow-lg transition-all duration-200 min-h-[80px] flex flex-col justify-center"
+                  data-testid={`affiliation-${affiliation.id}`}
+                >
+                  {isAdminMode && (
+                    <Button
+                      size="sm"
+                      variant="secondary"
+                      className="absolute -top-1 -right-1 rounded-full p-1 opacity-0 group-hover:opacity-100 transition-opacity"
+                      onClick={() => handleEditAffiliation(affiliation)}
+                      data-testid={`edit-affiliation-${affiliation.id}`}
+                    >
+                      <Edit3 className="w-2 h-2" />
+                    </Button>
+                  )}
 
-              {/* Expanded State - Logo with Details */}
-              <div className="absolute inset-0 opacity-0 scale-95 transition-all duration-300 group-hover:opacity-100 group-hover:scale-100 z-10">
-                <Card className="bg-white/95 backdrop-blur-sm border-0 shadow-xl h-auto min-h-40">
-                  <CardContent className="p-4 text-center">
+                  {/* Organization Logo Only */}
+                  <div className="flex justify-center">
                     {affiliation.logoUrl ? (
                       <img 
                         src={affiliation.logoUrl} 
-                        alt={affiliation.name}
-                        className="w-16 h-16 object-contain mx-auto mb-3"
+                        alt={`${affiliation.name} logo`}
+                        className="w-10 h-10 object-contain rounded-lg bg-gray-50 p-1"
+                        onError={(e) => {
+                          e.currentTarget.style.display = 'none';
+                          e.currentTarget.nextElementSibling?.setAttribute('style', 'display: flex;');
+                        }}
                       />
-                    ) : (
-                      <div className="w-16 h-16 bg-blue-500 text-white rounded-lg flex items-center justify-center font-bold text-xl mx-auto mb-3">
-                        {affiliation.name.charAt(0)}
-                      </div>
-                    )}
-                    <h3 className="font-bold text-slate-800 text-sm mb-2 leading-tight">
-                      {affiliation.name}
-                    </h3>
+                    ) : null}
+                    <div 
+                      className={`w-10 h-10 rounded-lg bg-gradient-to-br from-gray-300 to-gray-400 flex items-center justify-center text-white text-xs font-bold ${affiliation.logoUrl ? 'hidden' : 'flex'}`}
+                    >
+                      {affiliation.name.split(' ').map(word => word[0]).join('').substring(0, 3)}
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            {/* Expanded View - Show all affiliations on hover */}
+            <div className="hidden group-hover:grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 animate-in fade-in duration-500">
+              {affiliations.map((affiliation) => (
+                <div 
+                  key={affiliation.id}
+                  className="relative group/affiliation bg-white rounded-lg border border-gray-200 p-6 hover:shadow-lg transition-all duration-200"
+                  data-testid={`affiliation-expanded-${affiliation.id}`}
+                >
+                  {isAdminMode && (
+                    <Button
+                      size="sm"
+                      variant="secondary"
+                      className="absolute -top-2 -right-2 rounded-full p-2 opacity-0 group-hover/affiliation:opacity-100 transition-opacity"
+                      onClick={() => handleEditAffiliation(affiliation)}
+                      data-testid={`edit-affiliation-expanded-${affiliation.id}`}
+                    >
+                      <Edit3 className="w-3 h-3" />
+                    </Button>
+                  )}
+
+                  {/* Organization Logo */}
+                  <div className="flex justify-center mb-4">
+                    {affiliation.logoUrl ? (
+                      <img 
+                        src={affiliation.logoUrl} 
+                        alt={`${affiliation.name} logo`}
+                        className="w-16 h-16 object-contain rounded-lg bg-gray-50 p-2"
+                        onError={(e) => {
+                          e.currentTarget.style.display = 'none';
+                          e.currentTarget.nextElementSibling?.setAttribute('style', 'display: flex;');
+                        }}
+                      />
+                    ) : null}
+                    <div 
+                      className={`w-16 h-16 rounded-lg bg-gradient-to-br from-gray-300 to-gray-400 flex items-center justify-center text-white text-lg font-bold ${affiliation.logoUrl ? 'hidden' : 'flex'}`}
+                    >
+                      {affiliation.name.split(' ').map(word => word[0]).join('').substring(0, 3)}
+                    </div>
+                  </div>
+
+                  {/* Affiliation Details */}
+                  <div className="text-center">
                     <Badge 
                       variant={affiliation.type === 'International' ? 'default' : 
                                affiliation.type === 'Regional' ? 'secondary' : 'outline'}
-                      className="text-xs mb-3"
+                      className="text-xs mb-2"
                     >
                       {affiliation.type}
                     </Badge>
-                    {isAdminMode && (
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        onClick={() => handleEditAffiliation(affiliation)}
-                        className="mt-2 text-xs"
-                        data-testid={`edit-affiliation-${affiliation.id}`}
-                      >
-                        <Edit3 className="h-3 w-3 mr-1" />
-                        Edit
-                      </Button>
-                    )}
-                  </CardContent>
-                </Card>
-              </div>
+                    <h4 className="font-semibold text-gray-900 text-sm leading-tight">
+                      {affiliation.name}
+                    </h4>
+                  </div>
+                </div>
+              ))}
             </div>
-          ))}
-        </div>
+            
+            {/* Hover Indicator */}
+            <div className="group-hover:hidden mt-4 text-center">
+              <p className="text-sm text-gray-500 italic">Hover to view detailed information for all {affiliations.length} official affiliations</p>
+            </div>
+          </CardContent>
+        </Card>
 
         <div className="text-center">
           <p className="text-slate-500 text-sm">
