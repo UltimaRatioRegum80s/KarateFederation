@@ -3,7 +3,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Users, Award, BookOpen, Settings, Key, Edit3 } from 'lucide-react';
-import { useIntersectionParallax } from '@/hooks/use-parallax';
+
 import FeaturedAthletes from '@/components/featured-athletes-simple';
 
 interface AthletesSectionProps {
@@ -11,7 +11,6 @@ interface AthletesSectionProps {
 }
 
 export default function AthletesSection({ isAdminMode = false }: AthletesSectionProps) {
-  const { ref: programsRef, offset: programsOffset, isVisible: programsVisible } = useIntersectionParallax(0.2, 0.2);
 
   const programs = [
     {
@@ -73,27 +72,9 @@ export default function AthletesSection({ isAdminMode = false }: AthletesSection
       <FeaturedAthletes isAdminMode={isAdminMode} />
 
       {/* Development Programs Section */}
-      <section className="py-16 bg-gray-900 relative overflow-hidden">
-        {/* Parallax background with karate training image */}
-        <div 
-          className="absolute inset-0 bg-cover bg-center bg-fixed opacity-20"
-          style={{
-            backgroundImage: `url('/attached_assets/image_1753996755480.png')`,
-            transform: `translateY(${programsOffset * 0.5}px)`,
-            willChange: 'transform'
-          }}
-        />
-        {/* Gradient overlay */}
-        <div className="absolute inset-0 bg-gradient-to-br from-blue-900/80 via-purple-900/60 to-black/90"></div>
+      <section className="py-16 bg-gray-900">
         
-        <div 
-          ref={programsRef}
-          className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10"
-          style={{
-            transform: programsVisible ? `translateY(${programsOffset}px)` : 'translateY(0px)',
-            willChange: 'transform'
-          }}
-        >
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-12">
             <h2 className="text-3xl font-bold text-white mb-4">Development Programs</h2>
             <p className="text-lg text-gray-200 max-w-3xl mx-auto">

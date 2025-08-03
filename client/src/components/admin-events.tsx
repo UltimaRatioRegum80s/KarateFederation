@@ -9,7 +9,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { Badge } from '@/components/ui/badge';
 import { useToast } from '@/hooks/use-toast';
-import { useIntersectionParallax } from '@/hooks/use-parallax';
+
 import { Event, InsertEvent, insertEventSchema } from '@shared/schema';
 import { Calendar, MapPin, Users, Plus, Edit3, Image, Settings, Clock, FileText, Globe, Trash2 } from 'lucide-react';
 import { useForm } from 'react-hook-form';
@@ -27,7 +27,6 @@ export default function AdminEvents({ isAdminMode }: AdminEventsProps) {
   const [isImageDialogOpen, setIsImageDialogOpen] = useState(false);
   const { toast } = useToast();
   const queryClient = useQueryClient();
-  const { ref: eventsRef, offset: eventsOffset, isVisible: eventsVisible } = useIntersectionParallax(0.2, 0.2);
 
   const { data: events, isLoading } = useQuery({
     queryKey: ['/api/events'],
@@ -169,27 +168,9 @@ export default function AdminEvents({ isAdminMode }: AdminEventsProps) {
   }
 
   return (
-    <section id="events" className="py-16 bg-gradient-to-br from-blue-50 to-indigo-100 relative overflow-hidden">
-      {/* Parallax background with events calendar theme */}
-      <div 
-        className="absolute inset-0 bg-cover bg-center bg-fixed opacity-25"
-        style={{
-          backgroundImage: `url('/attached_assets/kata+team56_1754258413187.jpg')`,
-          transform: `translateY(${eventsOffset * 0.3}px)`,
-          willChange: 'transform'
-        }}
-      />
-      {/* Dynamic gradient overlay */}
-      <div className="absolute inset-0 bg-gradient-to-br from-blue-400/20 via-indigo-500/30 to-blue-600/25"></div>
+    <section id="events" className="py-16 bg-gradient-to-br from-blue-50 to-indigo-100">
       
-      <div 
-        ref={eventsRef}
-        className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10"
-        style={{
-          transform: eventsVisible ? `translateY(${eventsOffset}px)` : 'translateY(0px)',
-          willChange: 'transform'
-        }}
-      >
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="text-center mb-12">
           <h2 className="text-3xl font-bold text-gray-900 mb-4">Upcoming Events</h2>
           <p className="text-lg text-gray-700 max-w-3xl mx-auto">
