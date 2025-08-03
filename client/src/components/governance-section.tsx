@@ -373,12 +373,12 @@ export default function GovernanceSection({ isAdminMode }: GovernanceSectionProp
             </CardDescription>
           </CardHeader>
           <CardContent className="transition-all duration-500">
-            {/* Condensed View - Show all 8 members in smaller cards */}
-            <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-3 group-hover:hidden">
+            {/* Condensed View - Show all 8 members as thin name-only cards */}
+            <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-2 group-hover:hidden">
               {executiveCommittee.map((member) => (
                 <div 
                   key={member.id} 
-                  className="relative bg-white rounded-lg border border-gray-200 p-2 hover:shadow-lg transition-all duration-200"
+                  className="relative bg-white rounded-lg border border-gray-200 p-3 hover:shadow-lg transition-all duration-200 min-h-[80px] flex flex-col justify-center"
                 >
                   {isAdminMode && (
                     <Button
@@ -398,10 +398,9 @@ export default function GovernanceSection({ isAdminMode }: GovernanceSectionProp
                     </div>
                   </div>
 
-                  {/* Member Details - Compact */}
+                  {/* Member Name Only */}
                   <div className="text-center">
-                    <h3 className="font-bold text-xs text-gray-900 mb-1 leading-tight">{member.name}</h3>
-                    <p className="text-xs font-medium text-blue-600 leading-tight">{member.position}</p>
+                    <h3 className="font-bold text-xs text-gray-900 leading-tight">{member.name}</h3>
                   </div>
                 </div>
               ))}
