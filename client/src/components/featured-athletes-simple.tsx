@@ -13,6 +13,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { apiRequest } from '@/lib/queryClient';
 import { useParallax } from '@/hooks/use-parallax';
 import karateTeamPhoto from '@/assets/karate-team-photo.png';
+import karateSparringPhoto from '@/assets/pic_1754257603911.jpg';
 
 interface FeaturedAthlete {
   id: string;
@@ -668,6 +669,46 @@ export default function FeaturedAthletes({ isAdminMode = false }: FeaturedAthlet
             </div>
           </DialogContent>
         </Dialog>
+      </div>
+
+      {/* Second Parallax Background Section - Sparring Action */}
+      <div className="relative h-96 overflow-hidden">
+        <div 
+          className="absolute inset-0 bg-cover bg-center bg-no-repeat transition-transform duration-75 ease-out"
+          style={{
+            backgroundImage: `url(${karateSparringPhoto})`,
+            backgroundPosition: 'center center',
+            transform: `translateY(${parallaxOffset * 0.5}px)`, // Slower parallax for variety
+            willChange: 'transform'
+          }}
+        >
+          {/* Gradient overlay for better text readability */}
+          <div className="absolute inset-0 bg-gradient-to-r from-black/70 via-transparent to-black/70"></div>
+          <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent"></div>
+        </div>
+        
+        {/* Content overlay */}
+        <div className="relative z-10 h-full flex items-center justify-center">
+          <div className="text-center max-w-4xl mx-auto px-4">
+            <h3 className="text-4xl font-bold text-white mb-4 drop-shadow-2xl">
+              Excellence in Competition
+            </h3>
+            <p className="text-xl text-gray-200 max-w-2xl mx-auto leading-relaxed drop-shadow-lg">
+              Our athletes showcase their skills at international competitions, representing Namibia with pride and determination on the global stage.
+            </p>
+            <div className="mt-8 flex justify-center gap-4">
+              <Badge variant="secondary" className="bg-blue-100 text-blue-800 px-4 py-2 text-sm">
+                International Competitions
+              </Badge>
+              <Badge variant="secondary" className="bg-red-100 text-red-800 px-4 py-2 text-sm">
+                Kumite Excellence
+              </Badge>
+              <Badge variant="secondary" className="bg-yellow-100 text-yellow-800 px-4 py-2 text-sm">
+                Rising Champions
+              </Badge>
+            </div>
+          </div>
+        </div>
       </div>
     </section>
   );
