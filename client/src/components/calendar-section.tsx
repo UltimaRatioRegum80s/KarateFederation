@@ -14,6 +14,7 @@ import { Event, InsertEvent, insertEventSchema } from '@shared/schema';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { CountdownTimer } from '@/components/countdown-timer';
+import { useParallax } from '@/hooks/use-parallax';
 
 interface CalendarSectionProps {
   isAdminMode?: boolean;
@@ -40,6 +41,7 @@ export default function CalendarSection({ isAdminMode = false }: CalendarSection
   
   const { toast } = useToast();
   const queryClient = useQueryClient();
+  const parallaxOffset = useParallax(0.3);
 
   const { data: events = [], isLoading } = useQuery({
     queryKey: ['/api/events'],
@@ -229,8 +231,17 @@ export default function CalendarSection({ isAdminMode = false }: CalendarSection
 
   if (isLoading) {
     return (
-      <section className="py-16 bg-white">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <section className="py-16 bg-gray-50 relative overflow-hidden">
+        {/* Parallax Background */}
+        <div 
+          className="absolute inset-0 bg-cover bg-center bg-fixed opacity-30"
+          style={{
+            backgroundImage: `url('/attached_assets/487421676_1277198147575558_4540496172407824571_n_1754258596527.jpg')`,
+            transform: `translateY(${parallaxOffset * 0.3}px)`,
+            willChange: 'transform'
+          }}
+        />
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
           <div className="flex items-center justify-center py-12">
             <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
           </div>
@@ -240,8 +251,17 @@ export default function CalendarSection({ isAdminMode = false }: CalendarSection
   }
 
   return (
-    <section className="py-16 bg-white">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <section className="py-16 bg-gray-50 relative overflow-hidden">
+      {/* Parallax Background */}
+      <div 
+        className="absolute inset-0 bg-cover bg-center bg-fixed opacity-30"
+        style={{
+          backgroundImage: `url('/attached_assets/487421676_1277198147575558_4540496172407824571_n_1754258596527.jpg')`,
+          transform: `translateY(${parallaxOffset * 0.3}px)`,
+          willChange: 'transform'
+        }}
+      />
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         <div className="text-center mb-12">
           <h2 className="text-3xl font-bold text-gray-900 mb-4">Event Calendar</h2>
           <p className="text-lg text-gray-600 max-w-3xl mx-auto">
