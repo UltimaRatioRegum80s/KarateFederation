@@ -576,35 +576,27 @@ export default function GovernanceSection({ isAdminMode }: GovernanceSectionProp
             </CardDescription>
           </CardHeader>
           <CardContent className="transition-all duration-500">
-            {/* Condensed View - Show only first 6 regions */}
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 group-hover:hidden">
-              {regions.slice(0, 6).map((region) => (
+            {/* Condensed View - Show all regions as name-only cards */}
+            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-7 gap-3 group-hover:hidden">
+              {regions.map((region) => (
                 <div 
                   key={region.id}
-                  className="relative bg-white rounded-lg border border-gray-200 p-4 hover:shadow-lg transition-all duration-200"
+                  className="relative bg-white rounded-lg border border-gray-200 p-3 hover:shadow-lg transition-all duration-200 min-h-[60px] flex flex-col justify-center"
                 >
                   {isAdminMode && (
                     <Button
                       size="sm"
                       variant="secondary"
-                      className="absolute -top-2 -right-2 rounded-full p-2 opacity-0 group-hover:opacity-100 transition-opacity"
+                      className="absolute -top-1 -right-1 rounded-full p-1 opacity-0 group-hover:opacity-100 transition-opacity"
                       onClick={() => handleEditRegion(region)}
                     >
-                      <Edit3 className="w-3 h-3" />
+                      <Edit3 className="w-2 h-2" />
                     </Button>
                   )}
 
-                  {/* Region Details */}
-                  <div>
-                    <h4 className="font-bold text-sm text-gray-900 mb-2">{region.name}</h4>
-                    <div className="space-y-1">
-                      <div className="flex items-center justify-between">
-                        <span className="text-xs text-blue-600">{region.affiliatedClubs} Clubs</span>
-                      </div>
-                      <div className="flex items-center justify-between">
-                        <span className="text-xs text-green-600">{region.registeredAthletes} Athletes</span>
-                      </div>
-                    </div>
+                  {/* Region Name Only */}
+                  <div className="text-center">
+                    <h4 className="font-bold text-xs text-gray-900 leading-tight">{region.name}</h4>
                   </div>
                 </div>
               ))}
@@ -646,7 +638,7 @@ export default function GovernanceSection({ isAdminMode }: GovernanceSectionProp
             
             {/* Hover Indicator */}
             <div className="group-hover:hidden mt-4 text-center">
-              <p className="text-sm text-gray-500 italic">Hover to view all {regions.length} regional structures</p>
+              <p className="text-sm text-gray-500 italic">Hover to view detailed information for all {regions.length} regional structures</p>
             </div>
           </CardContent>
         </Card>
