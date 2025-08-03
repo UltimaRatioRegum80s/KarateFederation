@@ -11,8 +11,8 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { apiRequest } from '@/lib/queryClient';
-import { useParallax } from '@/hooks/use-parallax';
-import karateTeamPhoto from '@/assets/karate-team-photo.png';
+
+
 
 interface FeaturedAthlete {
   id: string;
@@ -44,7 +44,7 @@ export default function FeaturedAthletes({ isAdminMode = false }: FeaturedAthlet
   const [editForm, setEditForm] = useState<Partial<FeaturedAthlete>>({});
   const { toast } = useToast();
   const queryClient = useQueryClient();
-  const parallaxOffset = useParallax(0.3);
+
 
   // Fetch featured athletes from API
   const { data: featuredAthletes = [], isLoading, error } = useQuery({
@@ -179,24 +179,11 @@ export default function FeaturedAthletes({ isAdminMode = false }: FeaturedAthlet
 
   if (isLoading) {
     return (
-      <section className="relative py-16 overflow-hidden">
-        {/* Parallax Background Image */}
-        <div 
-          className="absolute inset-0 bg-cover bg-center bg-no-repeat transition-transform duration-75 ease-out"
-          style={{
-            backgroundImage: `url(${karateTeamPhoto})`,
-            backgroundPosition: 'center center',
-            transform: `translateY(${parallaxOffset}px)`,
-            willChange: 'transform'
-          }}
-        >
-          {/* Overlay for better text readability */}
-          <div className="absolute inset-0 bg-black bg-opacity-60"></div>
-        </div>
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+      <section className="py-16 bg-slate-900">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center">
-            <h2 className="text-3xl font-bold text-white mb-4 drop-shadow-lg">Featured Athletes</h2>
-            <p className="text-gray-300 drop-shadow-md">Loading athletes...</p>
+            <h2 className="text-3xl font-bold text-white mb-4">Featured Athletes</h2>
+            <p className="text-gray-300">Loading athletes...</p>
           </div>
         </div>
       </section>
@@ -205,24 +192,11 @@ export default function FeaturedAthletes({ isAdminMode = false }: FeaturedAthlet
 
   if (displayAthletes.length === 0) {
     return (
-      <section className="relative py-16 overflow-hidden">
-        {/* Parallax Background Image */}
-        <div 
-          className="absolute inset-0 bg-cover bg-center bg-no-repeat transition-transform duration-75 ease-out"
-          style={{
-            backgroundImage: `url(${karateTeamPhoto})`,
-            backgroundPosition: 'center center',
-            transform: `translateY(${parallaxOffset}px)`,
-            willChange: 'transform'
-          }}
-        >
-          {/* Overlay for better text readability */}
-          <div className="absolute inset-0 bg-black bg-opacity-60"></div>
-        </div>
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+      <section className="py-16 bg-slate-900">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-12">
-            <h2 className="text-3xl font-bold text-white mb-4 drop-shadow-lg">Featured Athletes</h2>
-            <p className="text-lg text-gray-300 drop-shadow-md">Celebrating our outstanding karate champions</p>
+            <h2 className="text-3xl font-bold text-white mb-4">Featured Athletes</h2>
+            <p className="text-lg text-gray-300">Celebrating our outstanding karate champions</p>
             {isAdminMode && (
               <div className="flex justify-center mt-6">
                 <Badge variant="secondary" className="bg-orange-100 text-orange-800 px-4 py-2">
@@ -233,8 +207,8 @@ export default function FeaturedAthletes({ isAdminMode = false }: FeaturedAthlet
             )}
           </div>
           <div className="text-center py-8">
-            <User className="w-16 h-16 mx-auto mb-4 text-gray-400 drop-shadow-lg" />
-            <p className="text-gray-300 mb-4 drop-shadow-md">No featured athletes available</p>
+            <User className="w-16 h-16 mx-auto mb-4 text-gray-400" />
+            <p className="text-gray-300 mb-4">No featured athletes available</p>
           </div>
         </div>
       </section>
@@ -244,24 +218,11 @@ export default function FeaturedAthletes({ isAdminMode = false }: FeaturedAthlet
   const currentAthlete = displayAthletes[currentIndex];
 
   return (
-    <section className="relative py-16 overflow-hidden">
-      {/* Parallax Background Image */}
-      <div 
-        className="absolute inset-0 bg-cover bg-center bg-no-repeat transition-transform duration-75 ease-out"
-        style={{
-          backgroundImage: `url(${karateTeamPhoto})`,
-          backgroundPosition: 'center center',
-          transform: `translateY(${parallaxOffset}px)`,
-          willChange: 'transform'
-        }}
-      >
-        {/* Overlay for better text readability */}
-        <div className="absolute inset-0 bg-black bg-opacity-60"></div>
-      </div>
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+    <section className="py-16 bg-slate-900">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="text-center mb-12">
-          <h2 className="text-3xl font-bold text-white mb-4 drop-shadow-lg">Featured Athletes</h2>
-          <p className="text-lg text-gray-300 max-w-3xl mx-auto drop-shadow-md">
+          <h2 className="text-3xl font-bold text-white mb-4">Featured Athletes</h2>
+          <p className="text-lg text-gray-300 max-w-3xl mx-auto">
             Celebrating our outstanding karate champions who represent the spirit and excellence of Namibian martial arts
           </p>
           {isAdminMode && (
