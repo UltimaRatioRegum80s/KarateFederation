@@ -3,12 +3,13 @@ import {
   type Event, type InsertEvent,
   type Athlete, type InsertAthlete,
   type EventRegistration, type InsertEventRegistration,
-  type FeaturedAthlete, type InsertFeaturedAthlete
+  type FeaturedAthlete, type InsertFeaturedAthlete,
+  type SectionBackground, type InsertSectionBackground
 } from "@shared/schema";
 import { randomUUID } from "crypto";
 import { db } from "./db";
 import { eq, asc, ne } from "drizzle-orm";
-import { events, featuredAthletes, athletes, eventRegistrations, users } from "@shared/schema";
+import { events, featuredAthletes, athletes, eventRegistrations, users, sectionBackgrounds } from "@shared/schema";
 
 export interface IStorage {
   getUser(id: string): Promise<User | undefined>;
@@ -46,6 +47,12 @@ export interface IStorage {
   updateFeaturedAthlete(id: string, athlete: Partial<InsertFeaturedAthlete>): Promise<FeaturedAthlete | undefined>;
   deleteFeaturedAthlete(id: string): Promise<boolean>;
 
+  // Section Backgrounds
+  getSectionBackground(sectionId: string): Promise<SectionBackground | undefined>;
+  setSectionBackground(sectionId: string, backgroundImageUrl: string): Promise<SectionBackground>;
+  removeSectionBackground(sectionId: string): Promise<boolean>;
+  getAllSectionBackgrounds(): Promise<SectionBackground[]>;
+
   // Contact form
   saveContactFormSubmission(submission: any): Promise<void>;
 }
@@ -56,6 +63,7 @@ export class MemStorage implements IStorage {
   private athletes: Map<string, Athlete>;
   private eventRegistrations: Map<string, EventRegistration>;
   private featuredAthletes: Map<string, FeaturedAthlete>;
+  private sectionBackgrounds: Map<string, SectionBackground>;
 
   constructor() {
     this.users = new Map();
@@ -63,6 +71,7 @@ export class MemStorage implements IStorage {
     this.athletes = new Map();
     this.eventRegistrations = new Map();
     this.featuredAthletes = new Map();
+    this.sectionBackgrounds = new Map();
     
     // Initialize with NKF official calendar events
     const initialEvents: Event[] = [
@@ -749,6 +758,32 @@ export class MemStorage implements IStorage {
     return this.featuredAthletes.delete(id);
   }
 
+  // Section Backgrounds
+  async getSectionBackground(sectionId: string): Promise<SectionBackground | undefined> {
+    return this.sectionBackgrounds.get(sectionId);
+  }
+
+  async setSectionBackground(sectionId: string, backgroundImageUrl: string): Promise<SectionBackground> {
+    const existing = this.sectionBackgrounds.get(sectionId);
+    const background: SectionBackground = {
+      id: existing?.id || randomUUID(),
+      sectionId,
+      backgroundImageUrl,
+      createdAt: existing?.createdAt || new Date(),
+      updatedAt: new Date()
+    };
+    this.sectionBackgrounds.set(sectionId, background);
+    return background;
+  }
+
+  async removeSectionBackground(sectionId: string): Promise<boolean> {
+    return this.sectionBackgrounds.delete(sectionId);
+  }
+
+  async getAllSectionBackgrounds(): Promise<SectionBackground[]> {
+    return Array.from(this.sectionBackgrounds.values());
+  }
+
   async saveContactFormSubmission(submission: any): Promise<void> {
     // In a real implementation, this would save to database
     // For now, we just log the submission for server admin processing
@@ -894,6 +929,40 @@ export class DatabaseStorage implements IStorage {
   async deleteFeaturedAthlete(id: string): Promise<boolean> {
     const result = await db.delete(featuredAthletes).where(eq(featuredAthletes.id, id));
     return (result.rowCount || 0) > 0;
+  }
+
+  // Section Backgrounds
+  async getSectionBackground(sectionId: string): Promise<SectionBackground | undefined> {
+    const [background] = await db.select().from(sectionBackgrounds).where(eq(sectionBackgrounds.sectionId, sectionId));
+    return background;
+  }
+
+  async setSectionBackground(sectionId: string, backgroundImageUrl: string): Promise<SectionBackground> {
+    const [existing] = await db.select().from(sectionBackgrounds).where(eq(sectionBackgrounds.sectionId, sectionId));
+    
+    if (existing) {
+      // Update existing record
+      const [updated] = await db.update(sectionBackgrounds)
+        .set({ backgroundImageUrl, updatedAt: new Date() })
+        .where(eq(sectionBackgrounds.sectionId, sectionId))
+        .returning();
+      return updated;
+    } else {
+      // Create new record
+      const [created] = await db.insert(sectionBackgrounds)
+        .values({ sectionId, backgroundImageUrl })
+        .returning();
+      return created;
+    }
+  }
+
+  async removeSectionBackground(sectionId: string): Promise<boolean> {
+    const result = await db.delete(sectionBackgrounds).where(eq(sectionBackgrounds.sectionId, sectionId));
+    return (result.rowCount || 0) > 0;
+  }
+
+  async getAllSectionBackgrounds(): Promise<SectionBackground[]> {
+    return await db.select().from(sectionBackgrounds);
   }
 
   async saveContactFormSubmission(submission: any): Promise<void> {

@@ -150,8 +150,6 @@ export default function Home() {
       {/* Section 3: Events - White */}
       <EventsSection 
         isAdminMode={globalAdminMode} 
-        backgroundImage={eventsBackground}
-        onBackgroundImageUpload={handleEventsBackgroundUpload}
       />
       
       {/* Spacer 3 */}

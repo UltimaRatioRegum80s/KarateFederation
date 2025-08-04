@@ -1,22 +1,82 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
 import { Upload, Image as ImageIcon } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { apiRequest } from '@/lib/queryClient';
+import type { SectionBackground } from '@shared/schema';
 import AdminEvents from '@/components/admin-events';
 
 interface EventsSectionProps {
   isAdminMode?: boolean;
-  backgroundImage?: string;
-  onBackgroundImageUpload?: (imageFile: File) => void;
 }
 
-export default function EventsSection({ isAdminMode = false, backgroundImage, onBackgroundImageUpload }: EventsSectionProps) {
+export default function EventsSection({ isAdminMode = false }: EventsSectionProps) {
   const [isUploadDialogOpen, setIsUploadDialogOpen] = useState(false);
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const { toast } = useToast();
+  const queryClient = useQueryClient();
+
+  // Fetch background image from database
+  const { data: backgroundData } = useQuery<SectionBackground>({
+    queryKey: ['/api/section-backgrounds/events'],
+    retry: false,
+  });
+
+  // Mutation to set background image
+  const setBackgroundMutation = useMutation({
+    mutationFn: async (backgroundImageUrl: string) => {
+      const response = await fetch('/api/section-backgrounds/events', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ backgroundImageUrl })
+      });
+      if (!response.ok) throw new Error('Failed to set background');
+      return response.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/section-backgrounds/events'] });
+      toast({
+        title: "Background Updated",
+        description: "Events section background image has been updated"
+      });
+    },
+    onError: (error) => {
+      toast({
+        title: "Error",
+        description: error.message || "Failed to update background image",
+        variant: "destructive"
+      });
+    }
+  });
+
+  // Mutation to remove background image
+  const removeBackgroundMutation = useMutation({
+    mutationFn: async () => {
+      const response = await fetch('/api/section-backgrounds/events', {
+        method: 'DELETE'
+      });
+      if (!response.ok) throw new Error('Failed to remove background');
+      return response.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/section-backgrounds/events'] });
+      toast({
+        title: "Background Removed",
+        description: "Events section background has been reset to white"
+      });
+    },
+    onError: (error) => {
+      toast({
+        title: "Error",
+        description: error.message || "Failed to remove background image",
+        variant: "destructive"
+      });
+    }
+  });
 
   const handleFileSelect = (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
@@ -44,27 +104,23 @@ export default function EventsSection({ isAdminMode = false, backgroundImage, on
   };
 
   const handleUpload = () => {
-    if (selectedFile && onBackgroundImageUpload) {
-      onBackgroundImageUpload(selectedFile);
-      setIsUploadDialogOpen(false);
-      setSelectedFile(null);
-      toast({
-        title: "Background Updated",
-        description: "Events section background image has been updated"
-      });
+    if (selectedFile) {
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const dataURL = e.target?.result as string;
+        setBackgroundMutation.mutate(dataURL);
+        setIsUploadDialogOpen(false);
+        setSelectedFile(null);
+      };
+      reader.readAsDataURL(selectedFile);
     }
   };
 
   const handleRemoveBackground = () => {
-    if (onBackgroundImageUpload) {
-      const emptyFile = new File([''], '', { type: 'text/plain' });
-      onBackgroundImageUpload(emptyFile);
-      toast({
-        title: "Background Removed",
-        description: "Events section background has been reset to white"
-      });
-    }
+    removeBackgroundMutation.mutate();
   };
+
+  const backgroundImage = backgroundData?.backgroundImageUrl;
 
   return (
     <div 

@@ -583,6 +583,62 @@ Submitted: ${new Date().toLocaleString()}
     }
   });
 
+  // Section backgrounds API routes
+  app.get('/api/section-backgrounds', async (req, res) => {
+    try {
+      const backgrounds = await storage.getAllSectionBackgrounds();
+      res.json(backgrounds);
+    } catch (error) {
+      console.error('Error fetching section backgrounds:', error);
+      res.status(500).json({ error: "Failed to fetch section backgrounds" });
+    }
+  });
+
+  app.get('/api/section-backgrounds/:sectionId', async (req, res) => {
+    try {
+      const { sectionId } = req.params;
+      const background = await storage.getSectionBackground(sectionId);
+      if (!background) {
+        return res.status(404).json({ error: "Section background not found" });
+      }
+      res.json(background);
+    } catch (error) {
+      console.error('Error fetching section background:', error);
+      res.status(500).json({ error: "Failed to fetch section background" });
+    }
+  });
+
+  app.post('/api/section-backgrounds/:sectionId', async (req, res) => {
+    try {
+      const { sectionId } = req.params;
+      const { backgroundImageUrl } = req.body;
+      
+      if (!backgroundImageUrl) {
+        return res.status(400).json({ error: "Background image URL is required" });
+      }
+
+      const background = await storage.setSectionBackground(sectionId, backgroundImageUrl);
+      res.json(background);
+    } catch (error) {
+      console.error('Error setting section background:', error);
+      res.status(500).json({ error: "Failed to set section background" });
+    }
+  });
+
+  app.delete('/api/section-backgrounds/:sectionId', async (req, res) => {
+    try {
+      const { sectionId } = req.params;
+      const success = await storage.removeSectionBackground(sectionId);
+      if (!success) {
+        return res.status(404).json({ error: "Section background not found" });
+      }
+      res.json({ success: true, message: "Background removed successfully" });
+    } catch (error) {
+      console.error('Error removing section background:', error);
+      res.status(500).json({ error: "Failed to remove section background" });
+    }
+  });
+
   const httpServer = createServer(app);
 
   return httpServer;

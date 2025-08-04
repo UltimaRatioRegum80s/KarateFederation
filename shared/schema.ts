@@ -84,6 +84,14 @@ export const featuredAthletes = pgTable("featured_athletes", {
   updatedAt: timestamp("updated_at").defaultNow(),
 });
 
+export const sectionBackgrounds = pgTable("section_backgrounds", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  sectionId: varchar("section_id").notNull().unique(), // e.g. 'events', 'development-programs', 'executive-committee', 'regional-structure'
+  backgroundImageUrl: text("background_image_url"),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
 export const insertUserSchema = createInsertSchema(users).pick({
   username: true,
   password: true,
@@ -110,6 +118,12 @@ export const insertEventRegistrationSchema = createInsertSchema(eventRegistratio
 export const insertFeaturedAthleteSchema = createInsertSchema(featuredAthletes).omit({
   id: true,
   isActive: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export const insertSectionBackgroundSchema = createInsertSchema(sectionBackgrounds).omit({
+  id: true,
   createdAt: true,
   updatedAt: true,
 });
@@ -150,6 +164,8 @@ export type InsertEventRegistration = z.infer<typeof insertEventRegistrationSche
 export type EventRegistration = typeof eventRegistrations.$inferSelect;
 export type InsertFeaturedAthlete = z.infer<typeof insertFeaturedAthleteSchema>;
 export type FeaturedAthlete = typeof featuredAthletes.$inferSelect;
+export type InsertSectionBackground = z.infer<typeof insertSectionBackgroundSchema>;
+export type SectionBackground = typeof sectionBackgrounds.$inferSelect;
 export type AthleteRegistrationForm = z.infer<typeof athleteRegistrationSchema>;
 export type EventRegistrationForm = z.infer<typeof eventRegistrationFormSchema>;
 
