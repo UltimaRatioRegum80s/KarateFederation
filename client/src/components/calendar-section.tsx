@@ -230,7 +230,7 @@ export default function CalendarSection({ isAdminMode = false }: CalendarSection
 
   if (isLoading) {
     return (
-      <section className="py-16 bg-white min-h-[600px] flex items-center">
+      <section style={{backgroundColor: '#0A1F44'}} className="py-16 min-h-[600px] flex items-center">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
           <div className="flex items-center justify-center py-12">
             <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
@@ -241,11 +241,11 @@ export default function CalendarSection({ isAdminMode = false }: CalendarSection
   }
 
   return (
-    <section className="py-16 bg-white min-h-[600px]">
+    <section style={{backgroundColor: '#0A1F44'}} className="py-16 min-h-[600px]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="text-center mb-12">
-          <h2 className="text-3xl font-bold text-gray-900 mb-4">Event Calendar</h2>
-          <p className="text-lg text-gray-600 max-w-3xl mx-auto">
+          <h2 className="text-3xl font-bold text-white mb-4">Event Calendar</h2>
+          <p className="text-lg text-gray-200 max-w-3xl mx-auto">
             Our interactive event calendar centralizes information on upcoming matches, tournaments, and events. 
             Users can filter events by category and add them to personal calendars.
           </p>

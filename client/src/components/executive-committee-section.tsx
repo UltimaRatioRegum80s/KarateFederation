@@ -131,7 +131,7 @@ export default function ExecutiveCommitteeSection({ isAdminMode }: ExecutiveComm
   return (
     <section 
       ref={sectionRef}
-      className="py-20 bg-slate-900 relative overflow-hidden"
+      className="py-20 bg-white relative overflow-hidden min-h-[600px]"
       style={{
         transform: sectionVisible ? `translateY(${sectionOffset * 0.5}px)` : 'translateY(0px)',
         transition: 'transform 0.6s ease-out'
@@ -153,9 +153,9 @@ export default function ExecutiveCommitteeSection({ isAdminMode }: ExecutiveComm
             <div className="p-3 bg-blue-500/20 rounded-xl">
               <Users className="h-8 w-8 text-blue-400" />
             </div>
-            <h2 className="text-4xl font-bold text-white">Executive Committee</h2>
+            <h2 className="text-4xl font-bold text-gray-900">Executive Committee</h2>
           </div>
-          <p className="text-xl text-gray-300 max-w-3xl mx-auto">
+          <p className="text-xl text-gray-600 max-w-3xl mx-auto">
             Current elected leadership serving the 2022-2026 term
           </p>
         </div>

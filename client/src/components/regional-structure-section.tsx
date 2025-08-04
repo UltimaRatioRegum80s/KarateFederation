@@ -71,7 +71,7 @@ export default function RegionalStructureSection({ isAdminMode }: RegionalStruct
   return (
     <section 
       ref={sectionRef}
-      className="py-20 bg-slate-900 relative overflow-hidden"
+      className="py-20 bg-white relative overflow-hidden min-h-[600px]"
       style={{
         transform: sectionVisible ? `translateY(${sectionOffset * 0.5}px)` : 'translateY(0px)',
         transition: 'transform 0.6s ease-out'
@@ -91,11 +91,11 @@ export default function RegionalStructureSection({ isAdminMode }: RegionalStruct
         <div className="text-center mb-16">
           <div className="flex items-center justify-center gap-3 mb-6">
             <div className="p-3 bg-blue-500/20 rounded-xl">
-              <MapPin className="h-8 w-8 text-blue-400" />
+              <MapPin className="h-8 w-8 text-blue-600" />
             </div>
-            <h2 className="text-4xl font-bold text-white">Regional Structure</h2>
+            <h2 className="text-4xl font-bold text-gray-900">Regional Structure</h2>
           </div>
-          <p className="text-xl text-gray-300 max-w-3xl mx-auto">
+          <p className="text-xl text-gray-600 max-w-3xl mx-auto">
             The NKF operates through regional associations across Namibia's 14 regions, ensuring grassroots development and national representation
           </p>
         </div>

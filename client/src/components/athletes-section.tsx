@@ -72,11 +72,11 @@ export default function AthletesSection({ isAdminMode = false }: AthletesSection
       <FeaturedAthletes isAdminMode={isAdminMode} />
 
       {/* Development Programs Section */}
-      <section className="py-16 bg-gray-900 min-h-[600px]">
+      <section className="py-16 bg-white min-h-[600px]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-12">
-            <h2 className="text-3xl font-bold text-white mb-4">Development Programs</h2>
-            <p className="text-lg text-gray-200 max-w-3xl mx-auto">
+            <h2 className="text-3xl font-bold text-gray-900 mb-4">Development Programs</h2>
+            <p className="text-lg text-gray-600 max-w-3xl mx-auto">
               Comprehensive training programs designed to nurture talent and build excellence at every level of karate practice
             </p>
           </div>
@@ -84,11 +84,11 @@ export default function AthletesSection({ isAdminMode = false }: AthletesSection
           {/* Development Programs - Hover Expandable Card */}
           <Card className="group bg-gradient-to-br from-white/90 to-purple-50/90 backdrop-blur-sm border-purple-200/30 transition-all duration-500 transform hover:scale-105 hover:shadow-2xl overflow-hidden">
             <CardHeader>
-              <CardTitle className="flex items-center gap-2 text-2xl text-white">
-                <BookOpen className="w-6 h-6 text-purple-400" />
+              <CardTitle className="flex items-center gap-2 text-2xl text-gray-900">
+                <BookOpen className="w-6 h-6 text-purple-600" />
                 Development Programs
               </CardTitle>
-              <CardDescription className="text-gray-200">
+              <CardDescription className="text-gray-600">
                 Comprehensive training programs designed to nurture talent and build excellence at every level of karate practice
               </CardDescription>
             </CardHeader>

@@ -116,12 +116,12 @@ export default function ContactSection() {
   ];
 
   return (
-    <section id="contact" className="py-20 bg-gradient-to-br from-blue-50 to-indigo-100 min-h-[600px]">
+    <section id="contact" style={{backgroundColor: '#0A1F44'}} className="py-20 min-h-[600px]">
       
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="text-center mb-16">
-          <h2 className="text-3xl md:text-4xl font-bold text-gray-900 mb-4">Contact Us</h2>
-          <p className="text-xl text-gray-700 max-w-3xl mx-auto">
+          <h2 className="text-3xl md:text-4xl font-bold text-white mb-4">Contact Us</h2>
+          <p className="text-xl text-gray-200 max-w-3xl mx-auto">
             Get in touch with the Namibia Karate Federation for inquiries, registration, or more information
           </p>
         </div>
@@ -130,19 +130,19 @@ export default function ContactSection() {
           {/* Contact Information */}
           <div className="space-y-8">
             <div>
-              <h3 className="text-2xl font-bold text-gray-900 mb-6">Federation Office</h3>
+              <h3 className="text-2xl font-bold text-white mb-6">Federation Office</h3>
               
               <div className="space-y-4">
                 {contactInfo.map((info, index) => {
                   const IconComponent = info.icon;
                   return (
                     <div key={index} className="flex items-start space-x-4">
-                      <div className="w-6 h-6 text-blue-600 mt-1">
+                      <div className="w-6 h-6 text-blue-400 mt-1">
                         <IconComponent />
                       </div>
                       <div>
-                        <h4 className="font-bold text-gray-900">{info.title}</h4>
-                        <div className="text-gray-600">
+                        <h4 className="font-bold text-white">{info.title}</h4>
+                        <div className="text-gray-200">
                           {info.content.map((line, lineIndex) => (
                             <p key={lineIndex}>{line}</p>
                           ))}
@@ -156,7 +156,7 @@ export default function ContactSection() {
 
             {/* Social Media */}
             <div>
-              <h3 className="text-xl font-bold text-gray-900 mb-4">Follow Us</h3>
+              <h3 className="text-xl font-bold text-white mb-4">Follow Us</h3>
               <div className="flex space-x-4">
                 {socialLinks.map((social, index) => {
                   const IconComponent = social.icon;
@@ -174,13 +174,13 @@ export default function ContactSection() {
           </div>
 
           {/* Contact Form */}
-          <div className="bg-gray-50 rounded-xl p-8">
-            <h3 className="text-2xl font-bold text-gray-900 mb-6">Send us a Message</h3>
+          <div className="bg-white/10 backdrop-blur-sm rounded-xl p-8 border border-white/20">
+            <h3 className="text-2xl font-bold text-white mb-6">Send us a Message</h3>
             
             <form onSubmit={handleSubmit} className="space-y-6">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div>
-                  <label htmlFor="firstName" className="block text-sm font-medium text-gray-700 mb-2">
+                  <label htmlFor="firstName" className="block text-sm font-medium text-white mb-2">
                     First Name
                   </label>
                   <Input
@@ -192,7 +192,7 @@ export default function ContactSection() {
                   />
                 </div>
                 <div>
-                  <label htmlFor="lastName" className="block text-sm font-medium text-gray-700 mb-2">
+                  <label htmlFor="lastName" className="block text-sm font-medium text-white mb-2">
                     Last Name
                   </label>
                   <Input
@@ -206,7 +206,7 @@ export default function ContactSection() {
               </div>
               
               <div>
-                <label htmlFor="email" className="block text-sm font-medium text-gray-700 mb-2">
+                <label htmlFor="email" className="block text-sm font-medium text-white mb-2">
                   Email Address
                 </label>
                 <Input
@@ -219,7 +219,7 @@ export default function ContactSection() {
               </div>
               
               <div>
-                <label htmlFor="subject" className="block text-sm font-medium text-gray-700 mb-2">
+                <label htmlFor="subject" className="block text-sm font-medium text-white mb-2">
                   Subject
                 </label>
                 <Select value={formData.subject} onValueChange={(value) => handleInputChange('subject', value)}>
@@ -238,7 +238,7 @@ export default function ContactSection() {
               </div>
               
               <div>
-                <label htmlFor="message" className="block text-sm font-medium text-gray-700 mb-2">
+                <label htmlFor="message" className="block text-sm font-medium text-white mb-2">
                   Message
                 </label>
                 <Textarea

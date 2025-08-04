@@ -12,7 +12,7 @@ export default function StatsSection() {
   const { ref: statsRef, offset, isVisible } = useIntersectionParallax(0.1, 0.3);
 
   return (
-    <section className="bg-slate-900 py-16 -mt-10 relative z-10 min-h-[600px] flex items-center">
+    <section style={{backgroundColor: '#0A1F44'}} className="py-16 relative z-10 min-h-[600px] flex items-center">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div 
           ref={statsRef}

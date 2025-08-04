@@ -109,8 +109,9 @@ export default function OfficialAffiliationsSection({ isAdminMode }: OfficialAff
   return (
     <section 
       ref={sectionRef}
-      className="py-20 bg-gradient-to-br from-blue-50 to-gray-100 relative overflow-hidden"
+      className="py-20 relative overflow-hidden min-h-[600px]"
       style={{
+        backgroundColor: '#0A1F44',
         transform: sectionVisible ? `translateY(${sectionOffset * 0.5}px)` : 'translateY(0px)',
         transition: 'transform 0.6s ease-out'
       }}
@@ -129,11 +130,11 @@ export default function OfficialAffiliationsSection({ isAdminMode }: OfficialAff
         <div className="text-center mb-16">
           <div className="flex items-center justify-center gap-3 mb-6">
             <div className="p-3 bg-blue-500/20 rounded-xl">
-              <Globe className="h-8 w-8 text-blue-600" />
+              <Globe className="h-8 w-8 text-blue-400" />
             </div>
-            <h2 className="text-4xl font-bold text-slate-800">Official Affiliations</h2>
+            <h2 className="text-4xl font-bold text-white">Official Affiliations</h2>
           </div>
-          <p className="text-xl text-slate-600 max-w-3xl mx-auto">
+          <p className="text-xl text-gray-200 max-w-3xl mx-auto">
             NKF maintains official partnerships and recognition with national, regional, and international karate organizations
           </p>
         </div>
