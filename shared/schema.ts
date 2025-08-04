@@ -150,18 +150,6 @@ export type InsertEventRegistration = z.infer<typeof insertEventRegistrationSche
 export type EventRegistration = typeof eventRegistrations.$inferSelect;
 export type InsertFeaturedAthlete = z.infer<typeof insertFeaturedAthleteSchema>;
 export type FeaturedAthlete = typeof featuredAthletes.$inferSelect;
-
-// Background Images table for section background images
-export const backgroundImages = pgTable("background_images", {
-  id: varchar("id").primaryKey().$defaultFn(() => crypto.randomUUID()),
-  sectionId: varchar("section_id").notNull(),
-  imageUrl: text("image_url").notNull(),
-  createdAt: timestamp("created_at").defaultNow(),
-  updatedAt: timestamp("updated_at").defaultNow(),
-});
-
-export type InsertBackgroundImage = typeof backgroundImages.$inferInsert;
-export type BackgroundImage = typeof backgroundImages.$inferSelect;
 export type AthleteRegistrationForm = z.infer<typeof athleteRegistrationSchema>;
 export type EventRegistrationForm = z.infer<typeof eventRegistrationFormSchema>;
 

@@ -1,7 +1,6 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
-import { ObjectStorageService, ObjectNotFoundError } from "./objectStorage";
 import { 
   insertEventSchema, 
   athleteRegistrationSchema, 
@@ -581,95 +580,6 @@ Submitted: ${new Date().toLocaleString()}
     } catch (error) {
       console.error('Contact form submission error:', error);
       res.status(500).json({ error: "Failed to submit contact form" });
-    }
-  });
-
-  // Background Image Upload API
-  app.post("/api/background-images/upload", async (req, res) => {
-    try {
-      const objectStorageService = new ObjectStorageService();
-      const uploadURL = await objectStorageService.getObjectEntityUploadURL();
-      res.json({ uploadURL });
-    } catch (error) {
-      console.error("Error getting upload URL:", error);
-      res.status(500).json({ error: "Failed to get upload URL" });
-    }
-  });
-
-  // Save background image to database after upload
-  app.post("/api/background-images", async (req, res) => {
-    try {
-      const { sectionId, imageURL } = req.body;
-      
-      if (!sectionId || !imageURL) {
-        return res.status(400).json({ error: "sectionId and imageURL are required" });
-      }
-
-      const objectStorageService = new ObjectStorageService();
-      const normalizedPath = objectStorageService.normalizeObjectEntityPath(imageURL);
-      
-      // Save to database
-      const backgroundImage = await storage.saveBackgroundImage({
-        sectionId,
-        imageUrl: normalizedPath
-      });
-
-      res.json({ 
-        backgroundImage, 
-        imageUrl: normalizedPath 
-      });
-    } catch (error) {
-      console.error("Error saving background image:", error);
-      res.status(500).json({ error: "Failed to save background image" });
-    }
-  });
-
-  // Get background image for section
-  app.get("/api/background-images/:sectionId", async (req, res) => {
-    try {
-      const { sectionId } = req.params;
-      const backgroundImage = await storage.getBackgroundImage(sectionId);
-      
-      if (!backgroundImage) {
-        return res.status(404).json({ error: "Background image not found" });
-      }
-
-      res.json({ backgroundImage });
-    } catch (error) {
-      console.error("Error getting background image:", error);
-      res.status(500).json({ error: "Failed to get background image" });
-    }
-  });
-
-  // Delete background image
-  app.delete("/api/background-images/:sectionId", async (req, res) => {
-    try {
-      const { sectionId } = req.params;
-      const deleted = await storage.deleteBackgroundImage(sectionId);
-      
-      if (!deleted) {
-        return res.status(404).json({ error: "Background image not found" });
-      }
-
-      res.json({ success: true });
-    } catch (error) {
-      console.error("Error deleting background image:", error);
-      res.status(500).json({ error: "Failed to delete background image" });
-    }
-  });
-
-  // Serve background images from object storage
-  app.get("/objects/:objectPath(*)", async (req, res) => {
-    try {
-      const objectStorageService = new ObjectStorageService();
-      const objectFile = await objectStorageService.getObjectEntityFile(req.path);
-      objectStorageService.downloadObject(objectFile, res);
-    } catch (error) {
-      console.error("Error serving object:", error);
-      if (error instanceof ObjectNotFoundError) {
-        return res.sendStatus(404);
-      }
-      return res.sendStatus(500);
     }
   });
 
