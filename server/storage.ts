@@ -1242,25 +1242,27 @@ async function seedDatabase() {
         }
       ];
       
-      // Use only the columns that exist in the actual database
+      // Use only the columns that exist in the actual database (camelCase as per schema)
       const athletesSimplified = initialAthletes.map(athlete => ({
-        first_name: athlete.first_name,
-        last_name: athlete.last_name,
+        firstName: athlete.first_name,
+        secondName: '', // Not in source data
+        surname: athlete.last_name,
         email: athlete.email,
         phone: athlete.phone,
-        date_of_birth: athlete.date_of_birth,
+        dateOfBirth: athlete.date_of_birth,
         gender: athlete.gender,
-        nationality: athlete.nationality,
+        style: 'Shotokan', // Default style since not in source data
+        dojo: athlete.club,
+        city: athlete.region,
         region: athlete.region,
-        club: athlete.club,
         belt: athlete.belt,
         category: athlete.category,
-        emergency_contact: athlete.emergency_contact,
-        emergency_phone: athlete.emergency_phone,
-        medical_conditions: athlete.medical_conditions,
-        profile_image_url: athlete.profile_image_url,
-        is_active: athlete.is_active,
-        registration_date: athlete.registration_date
+        emergencyContactName: athlete.emergency_contact,
+        emergencyContactPhone: athlete.emergency_phone,
+        medicalConditions: athlete.medical_conditions,
+        profileImageUrl: athlete.profile_image_url,
+        isActive: athlete.is_active,
+        registrationDate: athlete.registration_date
       }));
       
       await db.insert(athletes).values(athletesSimplified);
