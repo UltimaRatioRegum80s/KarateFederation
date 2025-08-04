@@ -2,15 +2,24 @@ import { useState } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Users, Award, BookOpen, Settings, Key, Edit3 } from 'lucide-react';
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
+import { Label } from '@/components/ui/label';
+import { Input } from '@/components/ui/input';
+import { Users, Award, BookOpen, Settings, Key, Edit3, Upload, Image as ImageIcon } from 'lucide-react';
+import { useToast } from '@/hooks/use-toast';
 
 import FeaturedAthletes from '@/components/featured-athletes-simple';
 
 interface AthletesSectionProps {
   isAdminMode?: boolean;
+  backgroundImage?: string;
+  onBackgroundImageUpload?: (imageFile: File) => void;
 }
 
-export default function AthletesSection({ isAdminMode = false }: AthletesSectionProps) {
+export default function AthletesSection({ isAdminMode = false, backgroundImage, onBackgroundImageUpload }: AthletesSectionProps) {
+  const [isUploadDialogOpen, setIsUploadDialogOpen] = useState(false);
+  const [selectedFile, setSelectedFile] = useState<File | null>(null);
+  const { toast } = useToast();
 
   const programs = [
     {
@@ -53,6 +62,57 @@ export default function AthletesSection({ isAdminMode = false }: AthletesSection
     }
   ];
 
+  const handleFileSelect = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (file) {
+      // Validate file type
+      if (!file.type.startsWith('image/')) {
+        toast({
+          title: "Invalid File",
+          description: "Please select an image file",
+          variant: "destructive"
+        });
+        return;
+      }
+      
+      // Validate file size (max 5MB)
+      if (file.size > 5 * 1024 * 1024) {
+        toast({
+          title: "File Too Large",
+          description: "Please select an image smaller than 5MB",
+          variant: "destructive"
+        });
+        return;
+      }
+      
+      setSelectedFile(file);
+    }
+  };
+
+  const handleUpload = () => {
+    if (selectedFile && onBackgroundImageUpload) {
+      onBackgroundImageUpload(selectedFile);
+      setIsUploadDialogOpen(false);
+      setSelectedFile(null);
+      toast({
+        title: "Background Updated",
+        description: "Development Programs background image has been updated"
+      });
+    }
+  };
+
+  const handleRemoveBackground = () => {
+    if (onBackgroundImageUpload) {
+      // Pass empty file to remove background
+      const emptyFile = new File([''], '', { type: 'text/plain' });
+      onBackgroundImageUpload(emptyFile);
+      toast({
+        title: "Background Removed",
+        description: "Development Programs background has been reset to white"
+      });
+    }
+  };
+
   const getBadgeVariant = (type: string) => {
     switch (type) {
       case 'beginner':
@@ -72,8 +132,99 @@ export default function AthletesSection({ isAdminMode = false }: AthletesSection
       <FeaturedAthletes isAdminMode={isAdminMode} />
 
       {/* Development Programs Section */}
-      <section className="py-16 bg-white min-h-[600px]">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <section 
+        className="py-16 bg-white bg-cover bg-center bg-no-repeat min-h-[600px] relative"
+        style={{
+          backgroundImage: backgroundImage ? `url(${backgroundImage})` : undefined
+        }}
+      >
+        {/* Background overlay if image exists */}
+        {backgroundImage && (
+          <div className="absolute inset-0 bg-white/80"></div>
+        )}
+        
+        {/* Admin Controls */}
+        {isAdminMode && (
+          <div className="absolute top-4 right-4 z-10">
+            <Dialog open={isUploadDialogOpen} onOpenChange={setIsUploadDialogOpen}>
+              <DialogTrigger asChild>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="bg-white/90 hover:bg-white shadow-lg"
+                >
+                  <ImageIcon className="w-4 h-4 mr-2" />
+                  Change Background
+                </Button>
+              </DialogTrigger>
+              <DialogContent className="max-w-md">
+                <DialogHeader>
+                  <DialogTitle>Update Development Programs Background</DialogTitle>
+                  <DialogDescription>
+                    Upload an image to use as the background for the Development Programs section.
+                  </DialogDescription>
+                </DialogHeader>
+                
+                <div className="space-y-4 py-4">
+                  <div>
+                    <Label htmlFor="dev-programs-upload">Select Image</Label>
+                    <Input
+                      id="dev-programs-upload"
+                      type="file"
+                      accept="image/*"
+                      onChange={handleFileSelect}
+                      className="mt-1"
+                    />
+                    <p className="text-xs text-gray-500 mt-1">
+                      Maximum file size: 5MB. Supported formats: JPG, PNG, GIF
+                    </p>
+                  </div>
+                  
+                  {selectedFile && (
+                    <div className="p-3 bg-gray-50 rounded border">
+                      <p className="text-sm font-medium">Selected file:</p>
+                      <p className="text-xs text-gray-600">{selectedFile.name}</p>
+                      <p className="text-xs text-gray-500">
+                        {(selectedFile.size / 1024 / 1024).toFixed(2)} MB
+                      </p>
+                    </div>
+                  )}
+                  
+                  <div className="flex justify-between gap-2">
+                    {backgroundImage && (
+                      <Button 
+                        variant="outline" 
+                        onClick={handleRemoveBackground}
+                        size="sm"
+                      >
+                        Remove Background
+                      </Button>
+                    )}
+                    <div className="flex gap-2 ml-auto">
+                      <Button 
+                        variant="outline" 
+                        onClick={() => {
+                          setIsUploadDialogOpen(false);
+                          setSelectedFile(null);
+                        }}
+                      >
+                        Cancel
+                      </Button>
+                      <Button 
+                        onClick={handleUpload}
+                        disabled={!selectedFile}
+                      >
+                        <Upload className="w-4 h-4 mr-2" />
+                        Upload
+                      </Button>
+                    </div>
+                  </div>
+                </div>
+              </DialogContent>
+            </Dialog>
+          </div>
+        )}
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-5">
           <div className="text-center mb-12">
             <h2 className="text-3xl font-bold text-gray-900 mb-4">Development Programs</h2>
             <p className="text-lg text-gray-600 max-w-3xl mx-auto">

@@ -24,6 +24,7 @@ export default function Home() {
   const [isPasswordDialogOpen, setIsPasswordDialogOpen] = useState(false);
   const [password, setPassword] = useState('');
   const [backgroundImages, setBackgroundImages] = useState<{[key: string]: string}>({});
+  const [developmentProgramsBackground, setDevelopmentProgramsBackground] = useState<string>('');
   const { toast } = useToast();
 
   const toggleGlobalAdminMode = () => {
@@ -66,6 +67,17 @@ export default function Home() {
       ...prev,
       [sectionId]: imageUrl
     }));
+  };
+
+  const handleDevelopmentProgramsBackgroundUpload = (imageFile: File) => {
+    if (imageFile.name === '') {
+      // Remove background
+      setDevelopmentProgramsBackground('');
+    } else {
+      // Create object URL for immediate preview
+      const imageUrl = URL.createObjectURL(imageFile);
+      setDevelopmentProgramsBackground(imageUrl);
+    }
   };
 
   return (
@@ -130,7 +142,11 @@ export default function Home() {
       />
       
       {/* Section 5: Athletes - White */}
-      <AthletesSection isAdminMode={globalAdminMode} />
+      <AthletesSection 
+        isAdminMode={globalAdminMode} 
+        backgroundImage={developmentProgramsBackground}
+        onBackgroundImageUpload={handleDevelopmentProgramsBackgroundUpload}
+      />
       
       {/* Spacer 5 */}
       <SectionSpacer 
