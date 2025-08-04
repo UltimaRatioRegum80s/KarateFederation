@@ -25,6 +25,9 @@ export default function Home() {
   const [password, setPassword] = useState('');
   const [backgroundImages, setBackgroundImages] = useState<{[key: string]: string}>({});
   const [developmentProgramsBackground, setDevelopmentProgramsBackground] = useState<string>('');
+  const [eventsBackground, setEventsBackground] = useState<string>('');
+  const [executiveCommitteeBackground, setExecutiveCommitteeBackground] = useState<string>('');
+  const [regionalStructureBackground, setRegionalStructureBackground] = useState<string>('');
   const { toast } = useToast();
 
   const toggleGlobalAdminMode = () => {
@@ -71,12 +74,37 @@ export default function Home() {
 
   const handleDevelopmentProgramsBackgroundUpload = (imageFile: File) => {
     if (imageFile.name === '') {
-      // Remove background
       setDevelopmentProgramsBackground('');
     } else {
-      // Create object URL for immediate preview
       const imageUrl = URL.createObjectURL(imageFile);
       setDevelopmentProgramsBackground(imageUrl);
+    }
+  };
+
+  const handleEventsBackgroundUpload = (imageFile: File) => {
+    if (imageFile.name === '') {
+      setEventsBackground('');
+    } else {
+      const imageUrl = URL.createObjectURL(imageFile);
+      setEventsBackground(imageUrl);
+    }
+  };
+
+  const handleExecutiveCommitteeBackgroundUpload = (imageFile: File) => {
+    if (imageFile.name === '') {
+      setExecutiveCommitteeBackground('');
+    } else {
+      const imageUrl = URL.createObjectURL(imageFile);
+      setExecutiveCommitteeBackground(imageUrl);
+    }
+  };
+
+  const handleRegionalStructureBackgroundUpload = (imageFile: File) => {
+    if (imageFile.name === '') {
+      setRegionalStructureBackground('');
+    } else {
+      const imageUrl = URL.createObjectURL(imageFile);
+      setRegionalStructureBackground(imageUrl);
     }
   };
 
@@ -120,7 +148,11 @@ export default function Home() {
       />
       
       {/* Section 3: Events - White */}
-      <EventsSection isAdminMode={globalAdminMode} />
+      <EventsSection 
+        isAdminMode={globalAdminMode} 
+        backgroundImage={eventsBackground}
+        onBackgroundImageUpload={handleEventsBackgroundUpload}
+      />
       
       {/* Spacer 3 */}
       <SectionSpacer 
@@ -168,7 +200,11 @@ export default function Home() {
       />
       
       {/* Section 7: Executive Committee - White */}
-      <ExecutiveCommitteeSection isAdminMode={globalAdminMode} />
+      <ExecutiveCommitteeSection 
+        isAdminMode={globalAdminMode} 
+        backgroundImage={executiveCommitteeBackground}
+        onBackgroundImageUpload={handleExecutiveCommitteeBackgroundUpload}
+      />
       
       {/* Spacer 7 */}
       <SectionSpacer 
@@ -190,7 +226,11 @@ export default function Home() {
       />
       
       {/* Section 9: Regional Structure - White */}
-      <RegionalStructureSection isAdminMode={globalAdminMode} />
+      <RegionalStructureSection 
+        isAdminMode={globalAdminMode} 
+        backgroundImage={regionalStructureBackground}
+        onBackgroundImageUpload={handleRegionalStructureBackgroundUpload}
+      />
       
       {/* Spacer 9 */}
       <SectionSpacer 
