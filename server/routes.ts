@@ -639,6 +639,27 @@ Submitted: ${new Date().toLocaleString()}
     }
   });
 
+  // Hero content API routes
+  app.get('/api/hero-content', async (req, res) => {
+    try {
+      const content = await storage.getHeroContent();
+      res.json(content);
+    } catch (error) {
+      console.error('Error fetching hero content:', error);
+      res.status(500).json({ error: "Failed to fetch hero content" });
+    }
+  });
+
+  app.put('/api/hero-content', async (req, res) => {
+    try {
+      const content = await storage.updateHeroContent(req.body);
+      res.json(content);
+    } catch (error) {
+      console.error('Error updating hero content:', error);
+      res.status(500).json({ error: "Failed to update hero content" });
+    }
+  });
+
   const httpServer = createServer(app);
 
   return httpServer;

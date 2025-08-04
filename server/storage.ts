@@ -4,12 +4,13 @@ import {
   type Athlete, type InsertAthlete,
   type EventRegistration, type InsertEventRegistration,
   type FeaturedAthlete, type InsertFeaturedAthlete,
-  type SectionBackground, type InsertSectionBackground
+  type SectionBackground, type InsertSectionBackground,
+  type HeroContent, type InsertHeroContent
 } from "@shared/schema";
 import { randomUUID } from "crypto";
 import { db } from "./db";
 import { eq, asc, ne } from "drizzle-orm";
-import { events, featuredAthletes, athletes, eventRegistrations, users, sectionBackgrounds } from "@shared/schema";
+import { events, featuredAthletes, athletes, eventRegistrations, users, sectionBackgrounds, heroContent } from "@shared/schema";
 
 export interface IStorage {
   getUser(id: string): Promise<User | undefined>;
@@ -53,6 +54,10 @@ export interface IStorage {
   removeSectionBackground(sectionId: string): Promise<boolean>;
   getAllSectionBackgrounds(): Promise<SectionBackground[]>;
 
+  // Hero Content
+  getHeroContent(): Promise<HeroContent | undefined>;
+  updateHeroContent(content: Partial<InsertHeroContent>): Promise<HeroContent>;
+
   // Contact form
   saveContactFormSubmission(submission: any): Promise<void>;
 }
@@ -64,6 +69,7 @@ export class MemStorage implements IStorage {
   private eventRegistrations: Map<string, EventRegistration>;
   private featuredAthletes: Map<string, FeaturedAthlete>;
   private sectionBackgrounds: Map<string, SectionBackground>;
+  private heroContent: HeroContent | undefined;
 
   constructor() {
     this.users = new Map();
@@ -72,6 +78,18 @@ export class MemStorage implements IStorage {
     this.eventRegistrations = new Map();
     this.featuredAthletes = new Map();
     this.sectionBackgrounds = new Map();
+    this.heroContent = {
+      id: '1',
+      affiliatedStyles: '15+',
+      registeredAthletes: '500+',
+      annualEvents: '25+',
+      yearsExcellence: '50+',
+      facebookUrl: 'https://facebook.com/namibiakaratefederation',
+      twitterUrl: 'https://twitter.com/nkf_namibia',
+      instagramUrl: 'https://instagram.com/nkf_namibia',
+      createdAt: new Date(),
+      updatedAt: new Date()
+    };
     
     // Initialize with NKF official calendar events
     const initialEvents: Event[] = [
@@ -789,6 +807,35 @@ export class MemStorage implements IStorage {
     // For now, we just log the submission for server admin processing
     console.log('Contact form submission saved:', JSON.stringify(submission, null, 2));
   }
+
+  // Hero Content methods
+  async getHeroContent(): Promise<HeroContent | undefined> {
+    return this.heroContent;
+  }
+
+  async updateHeroContent(content: Partial<InsertHeroContent>): Promise<HeroContent> {
+    if (!this.heroContent) {
+      this.heroContent = {
+        id: '1',
+        affiliatedStyles: content.affiliatedStyles || '15+',
+        registeredAthletes: content.registeredAthletes || '500+',
+        annualEvents: content.annualEvents || '25+',
+        yearsExcellence: content.yearsExcellence || '50+',
+        facebookUrl: content.facebookUrl || 'https://facebook.com/namibiakaratefederation',
+        twitterUrl: content.twitterUrl || 'https://twitter.com/nkf_namibia',
+        instagramUrl: content.instagramUrl || 'https://instagram.com/nkf_namibia',
+        createdAt: new Date(),
+        updatedAt: new Date()
+      };
+    } else {
+      this.heroContent = {
+        ...this.heroContent,
+        ...content,
+        updatedAt: new Date()
+      };
+    }
+    return this.heroContent;
+  }
 }
 
 // Database storage implementation
@@ -969,6 +1016,34 @@ export class DatabaseStorage implements IStorage {
     // In a real implementation, this would save to database
     // For now, we just log the submission for server admin processing
     console.log('Contact form submission saved:', JSON.stringify(submission, null, 2));
+  }
+
+  // Hero Content methods
+  async getHeroContent(): Promise<HeroContent | undefined> {
+    const [content] = await db.select().from(heroContent).limit(1);
+    return content;
+  }
+
+  async updateHeroContent(content: Partial<InsertHeroContent>): Promise<HeroContent> {
+    // Check if hero content exists
+    const [existing] = await db.select().from(heroContent).limit(1);
+    
+    if (existing) {
+      // Update existing content
+      const [updated] = await db
+        .update(heroContent)
+        .set({ ...content, updatedAt: new Date() })
+        .where(eq(heroContent.id, existing.id))
+        .returning();
+      return updated;
+    } else {
+      // Create new content
+      const [created] = await db
+        .insert(heroContent)
+        .values(content)
+        .returning();
+      return created;
+    }
   }
 }
 

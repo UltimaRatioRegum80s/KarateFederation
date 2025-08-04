@@ -7,7 +7,7 @@ import { Settings, Key, Lock } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import Navigation from '@/components/navigation';
 import HeroSection from '@/components/hero-section';
-import StatsSection from '@/components/stats-section';
+
 import EventsSection from '@/components/events-section';
 import CalendarSection from '@/components/calendar-section';
 import AthletesSection from '@/components/athletes-section';
@@ -126,7 +126,7 @@ export default function Home() {
       <Navigation />
       
       {/* Section 1: Hero - Keep original styling */}
-      <HeroSection />
+      <HeroSection isAdminMode={globalAdminMode} />
       
       {/* Spacer 1 */}
       <SectionSpacer 
@@ -136,8 +136,10 @@ export default function Home() {
         onBackgroundImageUpload={handleBackgroundImageUpload}
       />
       
-      {/* Section 2: Stats - Deep Navy Blue */}
-      <StatsSection />
+      {/* Section 2: Events - White */}
+      <EventsSection 
+        isAdminMode={globalAdminMode} 
+      />
       
       {/* Spacer 2 */}
       <SectionSpacer 
@@ -147,10 +149,8 @@ export default function Home() {
         onBackgroundImageUpload={handleBackgroundImageUpload}
       />
       
-      {/* Section 3: Events - White */}
-      <EventsSection 
-        isAdminMode={globalAdminMode} 
-      />
+      {/* Section 3: Calendar - Deep Navy Blue */}
+      <CalendarSection isAdminMode={globalAdminMode} />
       
       {/* Spacer 3 */}
       <SectionSpacer 
@@ -160,8 +160,12 @@ export default function Home() {
         onBackgroundImageUpload={handleBackgroundImageUpload}
       />
       
-      {/* Section 4: Calendar - Deep Navy Blue */}
-      <CalendarSection isAdminMode={globalAdminMode} />
+      {/* Section 4: Athletes - White */}
+      <AthletesSection 
+        isAdminMode={globalAdminMode} 
+        backgroundImage={developmentProgramsBackground}
+        onBackgroundImageUpload={handleDevelopmentProgramsBackgroundUpload}
+      />
       
       {/* Spacer 4 */}
       <SectionSpacer 
@@ -171,12 +175,8 @@ export default function Home() {
         onBackgroundImageUpload={handleBackgroundImageUpload}
       />
       
-      {/* Section 5: Athletes - White */}
-      <AthletesSection 
-        isAdminMode={globalAdminMode} 
-        backgroundImage={developmentProgramsBackground}
-        onBackgroundImageUpload={handleDevelopmentProgramsBackgroundUpload}
-      />
+      {/* Section 5: Rankings - Deep Navy Blue */}
+      <CollapsibleRankings />
       
       {/* Spacer 5 */}
       <SectionSpacer 
@@ -186,8 +186,12 @@ export default function Home() {
         onBackgroundImageUpload={handleBackgroundImageUpload}
       />
       
-      {/* Section 6: Rankings - Deep Navy Blue */}
-      <CollapsibleRankings />
+      {/* Section 6: Executive Committee - White */}
+      <ExecutiveCommitteeSection 
+        isAdminMode={globalAdminMode} 
+        backgroundImage={executiveCommitteeBackground}
+        onBackgroundImageUpload={handleExecutiveCommitteeBackgroundUpload}
+      />
       
       {/* Spacer 6 */}
       <SectionSpacer 
@@ -197,12 +201,8 @@ export default function Home() {
         onBackgroundImageUpload={handleBackgroundImageUpload}
       />
       
-      {/* Section 7: Executive Committee - White */}
-      <ExecutiveCommitteeSection 
-        isAdminMode={globalAdminMode} 
-        backgroundImage={executiveCommitteeBackground}
-        onBackgroundImageUpload={handleExecutiveCommitteeBackgroundUpload}
-      />
+      {/* Section 7: Official Affiliations - Deep Navy Blue */}
+      <OfficialAffiliationsSection isAdminMode={globalAdminMode} />
       
       {/* Spacer 7 */}
       <SectionSpacer 
@@ -212,8 +212,12 @@ export default function Home() {
         onBackgroundImageUpload={handleBackgroundImageUpload}
       />
       
-      {/* Section 8: Official Affiliations - Deep Navy Blue */}
-      <OfficialAffiliationsSection isAdminMode={globalAdminMode} />
+      {/* Section 8: Regional Structure - White */}
+      <RegionalStructureSection 
+        isAdminMode={globalAdminMode} 
+        backgroundImage={regionalStructureBackground}
+        onBackgroundImageUpload={handleRegionalStructureBackgroundUpload}
+      />
       
       {/* Spacer 8 */}
       <SectionSpacer 
@@ -223,22 +227,7 @@ export default function Home() {
         onBackgroundImageUpload={handleBackgroundImageUpload}
       />
       
-      {/* Section 9: Regional Structure - White */}
-      <RegionalStructureSection 
-        isAdminMode={globalAdminMode} 
-        backgroundImage={regionalStructureBackground}
-        onBackgroundImageUpload={handleRegionalStructureBackgroundUpload}
-      />
-      
-      {/* Spacer 9 */}
-      <SectionSpacer 
-        sectionId="spacer-9" 
-        backgroundImage={backgroundImages['spacer-9']} 
-        isAdminMode={globalAdminMode}
-        onBackgroundImageUpload={handleBackgroundImageUpload}
-      />
-      
-      {/* Section 10: Contact - Deep Navy Blue */}
+      {/* Section 9: Contact - Deep Navy Blue */}
       <ContactSection />
       
       <Footer />

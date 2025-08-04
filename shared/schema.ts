@@ -169,6 +169,26 @@ export type SectionBackground = typeof sectionBackgrounds.$inferSelect;
 export type AthleteRegistrationForm = z.infer<typeof athleteRegistrationSchema>;
 export type EventRegistrationForm = z.infer<typeof eventRegistrationFormSchema>;
 
+// Hero content schema
+export const heroContent = pgTable("hero_content", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  affiliatedStyles: varchar("affiliated_styles").notNull().default("15+"),
+  registeredAthletes: varchar("registered_athletes").notNull().default("500+"),
+  annualEvents: varchar("annual_events").notNull().default("25+"),
+  yearsExcellence: varchar("years_excellence").notNull().default("50+"),
+  facebookUrl: varchar("facebook_url").default("https://facebook.com/namibiakaratefedera"),
+  twitterUrl: varchar("twitter_url").default("https://twitter.com/nkf_namibia"),
+  instagramUrl: varchar("instagram_url").default("https://instagram.com/nkf_namibia"),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+export const insertHeroContentSchema = createInsertSchema(heroContent).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
 // Contact form schema
 export const contactFormSchema = z.object({
   firstName: z.string().min(1, "First name is required"),
@@ -178,4 +198,6 @@ export const contactFormSchema = z.object({
   message: z.string().min(10, "Message must be at least 10 characters long")
 });
 
+export type InsertHeroContent = z.infer<typeof insertHeroContentSchema>;
+export type HeroContent = typeof heroContent.$inferSelect;
 export type ContactForm = z.infer<typeof contactFormSchema>;
