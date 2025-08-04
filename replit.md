@@ -15,6 +15,8 @@ This project is a modern, full-stack web application for the Namibia Karate Fede
 - Implemented alternating color scheme: dark slate (bg-slate-900) sections alternate with light blue/gray gradients
 - Unified admin management system - removed separate "Governance Admin" button, integrated all admin functionality under main admin mode with password protection
 - Renamed "Event Calendar" section to "Upcoming Events"
+- **Enhanced hero banner with stats overlay and social media icons**: Integrated statistics display directly into hero section (invisible card, visible text), added Facebook/Twitter/Instagram social media icons, implemented admin editing capabilities for hero content with database persistence
+- **Removed separate stats section**: Consolidated stats display into hero banner overlay, updated page layout and section numbering
 
 ## User Preferences
 

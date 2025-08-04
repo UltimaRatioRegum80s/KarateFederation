@@ -214,30 +214,57 @@ export default function HeroSection({ isAdminMode = false }: HeroSectionProps) {
 
             {/* Stats Display - No visible card background, just text */}
             <div className="max-w-4xl mx-auto">
-              {!isLoading && heroContent && (
+              {isLoading ? (
+                <div className="grid grid-cols-2 md:grid-cols-4 gap-6 text-center">
+                  <div className="text-3xl md:text-4xl font-bold text-blue-400 mb-2 drop-shadow-lg animate-pulse">...</div>
+                  <div className="text-3xl md:text-4xl font-bold text-blue-400 mb-2 drop-shadow-lg animate-pulse">...</div>
+                  <div className="text-3xl md:text-4xl font-bold text-blue-400 mb-2 drop-shadow-lg animate-pulse">...</div>
+                  <div className="text-3xl md:text-4xl font-bold text-blue-400 mb-2 drop-shadow-lg animate-pulse">...</div>
+                </div>
+              ) : heroContent ? (
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-6 text-center">
                   <div data-testid="stat-affiliated-styles">
                     <div className="text-3xl md:text-4xl font-bold text-blue-400 mb-2 drop-shadow-lg">
-                      {heroContent.affiliatedStyles}
+                      {heroContent.affiliatedStyles || '15+'}
                     </div>
                     <div className="text-white text-sm md:text-base drop-shadow-md">Affiliated Styles</div>
                   </div>
                   <div data-testid="stat-registered-athletes">
                     <div className="text-3xl md:text-4xl font-bold text-blue-400 mb-2 drop-shadow-lg">
-                      {heroContent.registeredAthletes}
+                      {heroContent.registeredAthletes || '500+'}
                     </div>
                     <div className="text-white text-sm md:text-base drop-shadow-md">Registered Athletes</div>
                   </div>
                   <div data-testid="stat-annual-events">
                     <div className="text-3xl md:text-4xl font-bold text-blue-400 mb-2 drop-shadow-lg">
-                      {heroContent.annualEvents}
+                      {heroContent.annualEvents || '25+'}
                     </div>
                     <div className="text-white text-sm md:text-base drop-shadow-md">Annual Events</div>
                   </div>
                   <div data-testid="stat-years-excellence">
                     <div className="text-3xl md:text-4xl font-bold text-blue-400 mb-2 drop-shadow-lg">
-                      {heroContent.yearsExcellence}
+                      {heroContent.yearsExcellence || '50+'}
                     </div>
+                    <div className="text-white text-sm md:text-base drop-shadow-md">Years of Excellence</div>
+                  </div>
+                </div>
+              ) : (
+                // Fallback with default values if no data
+                <div className="grid grid-cols-2 md:grid-cols-4 gap-6 text-center">
+                  <div data-testid="stat-affiliated-styles">
+                    <div className="text-3xl md:text-4xl font-bold text-blue-400 mb-2 drop-shadow-lg">15+</div>
+                    <div className="text-white text-sm md:text-base drop-shadow-md">Affiliated Styles</div>
+                  </div>
+                  <div data-testid="stat-registered-athletes">
+                    <div className="text-3xl md:text-4xl font-bold text-blue-400 mb-2 drop-shadow-lg">500+</div>
+                    <div className="text-white text-sm md:text-base drop-shadow-md">Registered Athletes</div>
+                  </div>
+                  <div data-testid="stat-annual-events">
+                    <div className="text-3xl md:text-4xl font-bold text-blue-400 mb-2 drop-shadow-lg">25+</div>
+                    <div className="text-white text-sm md:text-base drop-shadow-md">Annual Events</div>
+                  </div>
+                  <div data-testid="stat-years-excellence">
+                    <div className="text-3xl md:text-4xl font-bold text-blue-400 mb-2 drop-shadow-lg">50+</div>
                     <div className="text-white text-sm md:text-base drop-shadow-md">Years of Excellence</div>
                   </div>
                 </div>
@@ -246,11 +273,48 @@ export default function HeroSection({ isAdminMode = false }: HeroSectionProps) {
           </div>
 
           {/* Social Media Icons */}
-          {!isLoading && heroContent && (
-            <div className="flex justify-center space-x-6">
-              {heroContent.facebookUrl && (
+          <div className="flex justify-center space-x-6">
+            {!isLoading && heroContent ? (
+              <>
+                {heroContent.facebookUrl && (
+                  <a
+                    href={heroContent.facebookUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-white hover:text-blue-400 transition-colors transform hover:scale-110"
+                    data-testid="link-facebook"
+                  >
+                    <Facebook className="w-8 h-8 drop-shadow-lg" />
+                  </a>
+                )}
+                {heroContent.twitterUrl && (
+                  <a
+                    href={heroContent.twitterUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-white hover:text-blue-400 transition-colors transform hover:scale-110"
+                    data-testid="link-twitter"
+                  >
+                    <Twitter className="w-8 h-8 drop-shadow-lg" />
+                  </a>
+                )}
+                {heroContent.instagramUrl && (
+                  <a
+                    href={heroContent.instagramUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-white hover:text-blue-400 transition-colors transform hover:scale-110"
+                    data-testid="link-instagram"
+                  >
+                    <Instagram className="w-8 h-8 drop-shadow-lg" />
+                  </a>
+                )}
+              </>
+            ) : (
+              // Default social media icons with default URLs
+              <>
                 <a
-                  href={heroContent.facebookUrl}
+                  href="https://facebook.com/namibiakaratefederation"
                   target="_blank"
                   rel="noopener noreferrer"
                   className="text-white hover:text-blue-400 transition-colors transform hover:scale-110"
@@ -258,10 +322,8 @@ export default function HeroSection({ isAdminMode = false }: HeroSectionProps) {
                 >
                   <Facebook className="w-8 h-8 drop-shadow-lg" />
                 </a>
-              )}
-              {heroContent.twitterUrl && (
                 <a
-                  href={heroContent.twitterUrl}
+                  href="https://twitter.com/nkf_namibia"
                   target="_blank"
                   rel="noopener noreferrer"
                   className="text-white hover:text-blue-400 transition-colors transform hover:scale-110"
@@ -269,10 +331,8 @@ export default function HeroSection({ isAdminMode = false }: HeroSectionProps) {
                 >
                   <Twitter className="w-8 h-8 drop-shadow-lg" />
                 </a>
-              )}
-              {heroContent.instagramUrl && (
                 <a
-                  href={heroContent.instagramUrl}
+                  href="https://instagram.com/nkf_namibia"
                   target="_blank"
                   rel="noopener noreferrer"
                   className="text-white hover:text-blue-400 transition-colors transform hover:scale-110"
@@ -280,9 +340,9 @@ export default function HeroSection({ isAdminMode = false }: HeroSectionProps) {
                 >
                   <Instagram className="w-8 h-8 drop-shadow-lg" />
                 </a>
-              )}
-            </div>
-          )}
+              </>
+            )}
+          </div>
         </div>
       </div>
     </section>
