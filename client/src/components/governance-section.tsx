@@ -361,7 +361,7 @@ export default function GovernanceSection({ isAdminMode }: GovernanceSectionProp
   };
 
   return (
-    <section className="py-16 bg-slate-900 relative overflow-hidden min-h-[600px]">
+    <section className="py-16 relative overflow-hidden min-h-[600px]" style={{ backgroundColor: 'hsl(var(--nkf-primary))' }}>
       {/* Parallax background with governance/leadership theme */}
       <div 
         className="absolute inset-0 bg-cover bg-center bg-fixed opacity-15"
@@ -403,7 +403,7 @@ export default function GovernanceSection({ isAdminMode }: GovernanceSectionProp
         <Card className="group mb-12 bg-gradient-to-br from-green-50/90 to-emerald-50/90 backdrop-blur-sm border-green-200/30 transition-all duration-500 transform hover:scale-105 hover:shadow-2xl overflow-hidden">
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-2xl">
-              <Users className="w-6 h-6 text-blue-600" />
+              <Users className="w-6 h-6" style={{ color: 'hsl(var(--nkf-primary))' }} />
               Executive Committee
             </CardTitle>
             <CardDescription>
@@ -431,7 +431,10 @@ export default function GovernanceSection({ isAdminMode }: GovernanceSectionProp
                   
                   {/* Member Avatar - Smaller */}
                   <div className="flex justify-center mb-2">
-                    <div className="w-8 h-8 rounded-full bg-gradient-to-br from-blue-500 to-blue-600 flex items-center justify-center text-white text-xs font-bold border border-blue-300">
+                    <div className="w-8 h-8 rounded-full flex items-center justify-center text-white text-xs font-bold border" style={{ 
+                      background: 'linear-gradient(to bottom right, hsl(var(--nkf-emerald)), hsl(var(--nkf-primary)))',
+                      borderColor: 'hsl(var(--nkf-emerald))'
+                    }}>
                       {member.initials}
                     </div>
                   </div>
@@ -464,7 +467,10 @@ export default function GovernanceSection({ isAdminMode }: GovernanceSectionProp
                   
                   {/* Member Avatar */}
                   <div className="flex justify-center mb-4">
-                    <div className="w-16 h-16 rounded-full bg-gradient-to-br from-blue-500 to-blue-600 flex items-center justify-center text-white text-xl font-bold border-4 border-blue-300">
+                    <div className="w-16 h-16 rounded-full flex items-center justify-center text-white text-xl font-bold border-4" style={{ 
+                      background: 'linear-gradient(to bottom right, hsl(var(--nkf-emerald)), hsl(var(--nkf-primary)))',
+                      borderColor: 'hsl(var(--nkf-emerald))'
+                    }}>
                       {member.initials}
                     </div>
                   </div>
