@@ -7,7 +7,7 @@ export default function HeroSection() {
   const parallaxOffset = useParallax(0.3);
 
   return (
-    <section id="home" className="relative pt-16 pb-20 overflow-hidden">
+    <section id="home" className="relative pt-16 pb-20 overflow-hidden min-h-[600px]">
       {/* Parallax Background Image */}
       <div 
         className="absolute inset-0 bg-cover bg-center bg-no-repeat transition-transform duration-75 ease-out"

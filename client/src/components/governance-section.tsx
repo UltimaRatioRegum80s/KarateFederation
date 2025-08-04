@@ -361,7 +361,7 @@ export default function GovernanceSection({ isAdminMode }: GovernanceSectionProp
   };
 
   return (
-    <section className="py-16 bg-slate-900 relative overflow-hidden">
+    <section className="py-16 bg-slate-900 relative overflow-hidden min-h-[600px]">
       {/* Parallax background with governance/leadership theme */}
       <div 
         className="absolute inset-0 bg-cover bg-center bg-fixed opacity-15"

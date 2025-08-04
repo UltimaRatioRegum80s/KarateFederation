@@ -179,8 +179,8 @@ export default function FeaturedAthletes({ isAdminMode = false }: FeaturedAthlet
 
   if (isLoading) {
     return (
-      <section className="py-16 bg-slate-900">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <section className="py-16 bg-slate-900 min-h-[600px] flex items-center">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
           <div className="text-center">
             <h2 className="text-3xl font-bold text-white mb-4">Featured Athletes</h2>
             <p className="text-gray-300">Loading athletes...</p>
@@ -192,8 +192,8 @@ export default function FeaturedAthletes({ isAdminMode = false }: FeaturedAthlet
 
   if (displayAthletes.length === 0) {
     return (
-      <section className="py-16 bg-slate-900">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <section className="py-16 bg-slate-900 min-h-[600px] flex items-center">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
           <div className="text-center mb-12">
             <h2 className="text-3xl font-bold text-white mb-4">Featured Athletes</h2>
             <p className="text-lg text-gray-300">Celebrating our outstanding karate champions</p>
@@ -218,8 +218,8 @@ export default function FeaturedAthletes({ isAdminMode = false }: FeaturedAthlet
   const currentAthlete = displayAthletes[currentIndex];
 
   return (
-    <section className="py-16 bg-slate-900">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <section className="py-16 bg-slate-900 min-h-[600px] flex items-center">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
         <div className="text-center mb-12">
           <h2 className="text-3xl font-bold text-white mb-4">Featured Athletes</h2>
           <p className="text-lg text-gray-300 max-w-3xl mx-auto">
