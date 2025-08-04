@@ -168,7 +168,7 @@ export default function AdminEvents({ isAdminMode }: AdminEventsProps) {
   }
 
   return (
-    <section id="events" className="py-16 min-h-[600px]" style={{ background: 'linear-gradient(to bottom right, hsl(var(--nkf-card-light)), hsl(var(--nkf-soft-blue)))' }}>
+    <section id="events" className="py-16 bg-gradient-to-br from-blue-50 to-indigo-100 min-h-[600px]">
       
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="text-center mb-12">
@@ -190,7 +190,7 @@ export default function AdminEvents({ isAdminMode }: AdminEventsProps) {
           <div className="flex justify-center mb-8">
             <Dialog open={isCreateDialogOpen} onOpenChange={setIsCreateDialogOpen}>
               <DialogTrigger asChild>
-                <Button style={{ backgroundColor: 'hsl(var(--nkf-emerald))' }} className="hover:opacity-90">
+                <Button className="bg-green-600 hover:bg-green-700">
                   <Plus className="w-4 h-4 mr-2" />
                   Create New Event
                 </Button>

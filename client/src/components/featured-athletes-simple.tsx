@@ -179,7 +179,7 @@ export default function FeaturedAthletes({ isAdminMode = false }: FeaturedAthlet
 
   if (isLoading) {
     return (
-      <section className="py-16 min-h-[600px] flex items-center" style={{ backgroundColor: 'hsl(var(--nkf-primary))' }}>
+      <section className="py-16 bg-slate-900 min-h-[600px] flex items-center">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
           <div className="text-center">
             <h2 className="text-3xl font-bold text-white mb-4">Featured Athletes</h2>
@@ -192,7 +192,7 @@ export default function FeaturedAthletes({ isAdminMode = false }: FeaturedAthlet
 
   if (displayAthletes.length === 0) {
     return (
-      <section className="py-16 min-h-[600px] flex items-center" style={{ backgroundColor: 'hsl(var(--nkf-primary))' }}>
+      <section className="py-16 bg-slate-900 min-h-[600px] flex items-center">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
           <div className="text-center mb-12">
             <h2 className="text-3xl font-bold text-white mb-4">Featured Athletes</h2>
@@ -218,7 +218,7 @@ export default function FeaturedAthletes({ isAdminMode = false }: FeaturedAthlet
   const currentAthlete = displayAthletes[currentIndex];
 
   return (
-    <section className="py-16 min-h-[600px] flex items-center" style={{ backgroundColor: 'hsl(var(--nkf-primary))' }}>
+    <section className="py-16 bg-slate-900 min-h-[600px] flex items-center">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
         <div className="text-center mb-12">
           <h2 className="text-3xl font-bold text-white mb-4">Featured Athletes</h2>
@@ -248,17 +248,11 @@ export default function FeaturedAthletes({ isAdminMode = false }: FeaturedAthlet
 
         {/* Featured Athletes Carousel */}
         <div className="relative max-w-4xl mx-auto">
-          <Card className="overflow-hidden hover:shadow-xl transition-all duration-500 transform hover:scale-105" style={{ 
-            backgroundColor: 'hsl(var(--nkf-card-dark))', 
-            borderColor: 'hsl(var(--nkf-divider))' 
-          }}>
+          <Card className="bg-slate-800/90 border-slate-600 overflow-hidden hover:shadow-xl transition-all duration-500 transform hover:scale-105">
             <div onClick={() => handleAthleteClick(currentAthlete)}>
               <CardHeader className="text-center pb-6">
                 <div className="relative mx-auto mb-6">
-                  <div className="w-32 h-32 mx-auto rounded-full flex items-center justify-center text-white text-4xl font-bold border-4 shadow-lg" style={{ 
-                    background: 'linear-gradient(to bottom right, hsl(var(--nkf-emerald)), hsl(var(--nkf-primary)))',
-                    borderColor: 'hsl(var(--nkf-emerald))'
-                  }}>
+                  <div className="w-32 h-32 mx-auto rounded-full bg-gradient-to-br from-blue-500 to-blue-600 flex items-center justify-center text-white text-4xl font-bold border-4 border-blue-300 shadow-lg">
                     {currentAthlete.initials}
                   </div>
                   {isAdminMode && (
@@ -363,10 +357,9 @@ export default function FeaturedAthletes({ isAdminMode = false }: FeaturedAthlet
                   key={index}
                   className={`w-4 h-4 rounded-full transition-all duration-300 ${
                     index === currentIndex 
-                      ? 'scale-125 shadow-lg' 
+                      ? 'bg-blue-600 scale-125 shadow-lg' 
                       : 'bg-gray-300 hover:bg-gray-400'
                   }`}
-                  style={index === currentIndex ? { backgroundColor: 'hsl(var(--nkf-emerald))' } : undefined}
                   onClick={() => setCurrentIndex(index)}
                   data-testid={`carousel-indicator-${index}`}
                 />

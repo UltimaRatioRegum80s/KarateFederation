@@ -72,7 +72,7 @@ export default function AthletesSection({ isAdminMode = false }: AthletesSection
       <FeaturedAthletes isAdminMode={isAdminMode} />
 
       {/* Development Programs Section */}
-      <section className="py-16 min-h-[600px]" style={{ backgroundColor: 'hsl(var(--nkf-primary))' }}>
+      <section className="py-16 bg-gray-900 min-h-[600px]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-12">
             <h2 className="text-3xl font-bold text-white mb-4">Development Programs</h2>

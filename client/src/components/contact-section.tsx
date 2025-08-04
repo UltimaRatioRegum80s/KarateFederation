@@ -116,7 +116,7 @@ export default function ContactSection() {
   ];
 
   return (
-    <section id="contact" className="py-20 min-h-[600px]" style={{ background: 'linear-gradient(to bottom right, hsl(var(--nkf-card-light)), hsl(var(--nkf-soft-blue)))' }}>
+    <section id="contact" className="py-20 bg-gradient-to-br from-blue-50 to-indigo-100 min-h-[600px]">
       
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="text-center mb-16">

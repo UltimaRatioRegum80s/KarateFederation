@@ -3,66 +3,60 @@
 @tailwind utilities;
 
 :root {
-  /* NKF Refined Color Palette */
-  --nkf-primary: hsl(216, 45%, 16%); /* #0A1F44 - Deep navy blue */
-  --nkf-secondary: hsl(214, 29%, 21%); /* #13294B - Slightly lighter navy */
-  --nkf-card-dark: hsl(220, 34%, 17%); /* #1A2A4F - Dark card base */
-  --nkf-card-light: hsl(210, 20%, 98%); /* #F4F6F8 - Light grey card base */
-  --nkf-soft-blue: hsl(206, 69%, 85%); /* #E0EAF5 - Soft blue alternative */
-  --nkf-emerald: hsl(162, 85%, 39%); /* #00C896 - Emerald green highlight */
-  --nkf-red: hsl(352, 82%, 47%); /* #D21034 - Namibian flag red */
-  --nkf-gold: hsl(48, 100%, 50%); /* #FFD700 - Namibian flag gold */
-  --nkf-text-secondary: hsl(215, 13%, 50%); /* #C5CEE0 - Muted grey-blue text */
-  --nkf-divider: hsl(218, 18%, 35%); /* #2A3E6C - Subtle border tone */
-  
-  /* Shadcn UI mappings using NKF palette */
-  --background: var(--nkf-card-light);
-  --foreground: var(--nkf-primary);
-  --muted: var(--nkf-soft-blue);
-  --muted-foreground: var(--nkf-text-secondary);
+  --background: hsl(0, 0%, 100%);
+  --foreground: hsl(20, 14.3%, 4.1%);
+  --muted: hsl(60, 4.8%, 95.9%);
+  --muted-foreground: hsl(25, 5.3%, 44.7%);
   --popover: hsl(0, 0%, 100%);
-  --popover-foreground: var(--nkf-primary);
+  --popover-foreground: hsl(20, 14.3%, 4.1%);
   --card: hsl(0, 0%, 100%);
-  --card-foreground: var(--nkf-primary);
-  --border: var(--nkf-divider);
-  --input: var(--nkf-card-light);
-  --primary: var(--nkf-primary);
-  --primary-foreground: hsl(0, 0%, 100%);
-  --secondary: var(--nkf-soft-blue);
-  --secondary-foreground: var(--nkf-primary);
-  --accent: var(--nkf-emerald);
-  --accent-foreground: hsl(0, 0%, 100%);
-  --destructive: var(--nkf-red);
-  --destructive-foreground: hsl(0, 0%, 100%);
-  --ring: var(--nkf-primary);
+  --card-foreground: hsl(20, 14.3%, 4.1%);
+  --border: hsl(20, 5.9%, 90%);
+  --input: hsl(20, 5.9%, 90%);
+  --primary: hsl(207, 90%, 54%);
+  --primary-foreground: hsl(211, 100%, 99%);
+  --secondary: hsl(60, 4.8%, 95.9%);
+  --secondary-foreground: hsl(24, 9.8%, 10%);
+  --accent: hsl(60, 4.8%, 95.9%);
+  --accent-foreground: hsl(24, 9.8%, 10%);
+  --destructive: hsl(0, 84.2%, 60.2%);
+  --destructive-foreground: hsl(60, 9.1%, 97.8%);
+  --ring: hsl(20, 14.3%, 4.1%);
   --radius: 0.5rem;
+  
+  /* NKF Custom Colors */
+  --nkf-blue-50: hsl(214, 100%, 97%);
+  --nkf-blue-500: hsl(217, 91%, 60%);
+  --nkf-blue-600: hsl(221, 83%, 53%);
+  --nkf-blue-700: hsl(224, 76%, 48%);
+  --nkf-blue-900: hsl(224, 64%, 33%);
   
   /* Custom scrollbar */
   --sb-track-color: transparent;
-  --sb-thumb-color: var(--nkf-text-secondary);
+  --sb-thumb-color: hsl(0, 0%, 71%);
   --sb-size: 5px;
 }
 
 .dark {
-  --background: var(--nkf-primary);
+  --background: hsl(240, 10%, 3.9%);
   --foreground: hsl(0, 0%, 98%);
-  --muted: var(--nkf-secondary);
-  --muted-foreground: hsl(215, 20%, 65%);
-  --popover: var(--nkf-card-dark);
+  --muted: hsl(240, 3.7%, 15.9%);
+  --muted-foreground: hsl(240, 5%, 64.9%);
+  --popover: hsl(240, 10%, 3.9%);
   --popover-foreground: hsl(0, 0%, 98%);
-  --card: var(--nkf-card-dark);
+  --card: hsl(240, 10%, 3.9%);
   --card-foreground: hsl(0, 0%, 98%);
-  --border: var(--nkf-divider);
-  --input: var(--nkf-secondary);
-  --primary: hsl(0, 0%, 98%);
-  --primary-foreground: var(--nkf-primary);
-  --secondary: var(--nkf-secondary);
+  --border: hsl(240, 3.7%, 15.9%);
+  --input: hsl(240, 3.7%, 15.9%);
+  --primary: hsl(207, 90%, 54%);
+  --primary-foreground: hsl(211, 100%, 99%);
+  --secondary: hsl(240, 3.7%, 15.9%);
   --secondary-foreground: hsl(0, 0%, 98%);
-  --accent: var(--nkf-emerald);
+  --accent: hsl(240, 3.7%, 15.9%);
   --accent-foreground: hsl(0, 0%, 98%);
-  --destructive: var(--nkf-red);
+  --destructive: hsl(0, 62.8%, 30.6%);
   --destructive-foreground: hsl(0, 0%, 98%);
-  --ring: hsl(212, 27%, 84%);
+  --ring: hsl(240, 4.9%, 83.9%);
   --radius: 0.5rem;
 }
 
