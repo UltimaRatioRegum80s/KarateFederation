@@ -1,10 +1,12 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
+import { useQuery } from '@tanstack/react-query';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Settings, Key, Lock } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
+import type { SectionBackground } from '@shared/schema';
 import Navigation from '@/components/navigation';
 import HeroSection from '@/components/hero-section';
 
@@ -24,11 +26,29 @@ export default function Home() {
   const [isPasswordDialogOpen, setIsPasswordDialogOpen] = useState(false);
   const [password, setPassword] = useState('');
   const [backgroundImages, setBackgroundImages] = useState<{[key: string]: string}>({});
-  const [developmentProgramsBackground, setDevelopmentProgramsBackground] = useState<string>('');
-  const [eventsBackground, setEventsBackground] = useState<string>('');
-  const [executiveCommitteeBackground, setExecutiveCommitteeBackground] = useState<string>('');
-  const [regionalStructureBackground, setRegionalStructureBackground] = useState<string>('');
   const { toast } = useToast();
+
+  // Fetch background images from database
+  const backgroundSections = ['spacer-1', 'spacer-2', 'spacer-3', 'spacer-4', 'spacer-5', 'spacer-6', 'spacer-7', 'spacer-8', 'events', 'athletes', 'executive-committee', 'regional-structure'];
+  
+  const backgroundQueries = backgroundSections.map(sectionId => 
+    useQuery<SectionBackground>({
+      queryKey: [`/api/section-backgrounds/${sectionId}`],
+      retry: false,
+    })
+  );
+
+  // Update backgroundImages state when queries complete
+  useEffect(() => {
+    const newBackgroundImages: {[key: string]: string} = {};
+    backgroundSections.forEach((sectionId, index) => {
+      const queryData = backgroundQueries[index].data;
+      if (queryData?.backgroundImageUrl) {
+        newBackgroundImages[sectionId] = queryData.backgroundImageUrl;
+      }
+    });
+    setBackgroundImages(newBackgroundImages);
+  }, [backgroundQueries.map(q => q.data)]);
 
   const toggleGlobalAdminMode = () => {
     if (globalAdminMode) {
@@ -63,48 +83,47 @@ export default function Home() {
     }
   };
 
-  const handleBackgroundImageUpload = (sectionId: string, imageFile: File) => {
-    // Create object URL for immediate preview
-    const imageUrl = URL.createObjectURL(imageFile);
-    setBackgroundImages(prev => ({
-      ...prev,
-      [sectionId]: imageUrl
-    }));
-  };
+  const handleBackgroundImageUpload = async (sectionId: string, imageFile: File) => {
+    try {
+      // Handle empty file as removal
+      if (imageFile.size === 0 || imageFile.name === '') {
+        await fetch(`/api/section-backgrounds/${sectionId}`, {
+          method: 'DELETE'
+        });
+        setBackgroundImages(prev => {
+          const newImages = {...prev};
+          delete newImages[sectionId];
+          return newImages;
+        });
+        return;
+      }
 
-  const handleDevelopmentProgramsBackgroundUpload = (imageFile: File) => {
-    if (imageFile.name === '') {
-      setDevelopmentProgramsBackground('');
-    } else {
-      const imageUrl = URL.createObjectURL(imageFile);
-      setDevelopmentProgramsBackground(imageUrl);
-    }
-  };
+      // Convert file to base64 for database storage
+      const reader = new FileReader();
+      reader.onload = async (e) => {
+        const base64Data = e.target?.result as string;
+        
+        // Save to database
+        const response = await fetch(`/api/section-backgrounds/${sectionId}`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ backgroundImageUrl: base64Data })
+        });
 
-  const handleEventsBackgroundUpload = (imageFile: File) => {
-    if (imageFile.name === '') {
-      setEventsBackground('');
-    } else {
-      const imageUrl = URL.createObjectURL(imageFile);
-      setEventsBackground(imageUrl);
-    }
-  };
-
-  const handleExecutiveCommitteeBackgroundUpload = (imageFile: File) => {
-    if (imageFile.name === '') {
-      setExecutiveCommitteeBackground('');
-    } else {
-      const imageUrl = URL.createObjectURL(imageFile);
-      setExecutiveCommitteeBackground(imageUrl);
-    }
-  };
-
-  const handleRegionalStructureBackgroundUpload = (imageFile: File) => {
-    if (imageFile.name === '') {
-      setRegionalStructureBackground('');
-    } else {
-      const imageUrl = URL.createObjectURL(imageFile);
-      setRegionalStructureBackground(imageUrl);
+        if (response.ok) {
+          // Update local state for immediate preview
+          setBackgroundImages(prev => ({
+            ...prev,
+            [sectionId]: base64Data
+          }));
+          toast({ title: "Success", description: "Background image updated successfully" });
+        } else {
+          toast({ title: "Error", description: "Failed to update background image", variant: "destructive" });
+        }
+      };
+      reader.readAsDataURL(imageFile);
+    } catch (error) {
+      toast({ title: "Error", description: "Failed to upload image", variant: "destructive" });
     }
   };
 
@@ -162,9 +181,7 @@ export default function Home() {
       
       {/* Section 4: Athletes - White */}
       <AthletesSection 
-        isAdminMode={globalAdminMode} 
-        backgroundImage={developmentProgramsBackground}
-        onBackgroundImageUpload={handleDevelopmentProgramsBackgroundUpload}
+        isAdminMode={globalAdminMode}
       />
       
       {/* Spacer 4 */}
@@ -188,9 +205,7 @@ export default function Home() {
       
       {/* Section 6: Executive Committee - White */}
       <ExecutiveCommitteeSection 
-        isAdminMode={globalAdminMode} 
-        backgroundImage={executiveCommitteeBackground}
-        onBackgroundImageUpload={handleExecutiveCommitteeBackgroundUpload}
+        isAdminMode={globalAdminMode}
       />
       
       {/* Spacer 6 */}
@@ -214,9 +229,7 @@ export default function Home() {
       
       {/* Section 8: Regional Structure - White */}
       <RegionalStructureSection 
-        isAdminMode={globalAdminMode} 
-        backgroundImage={regionalStructureBackground}
-        onBackgroundImageUpload={handleRegionalStructureBackgroundUpload}
+        isAdminMode={globalAdminMode}
       />
       
       {/* Spacer 8 */}
