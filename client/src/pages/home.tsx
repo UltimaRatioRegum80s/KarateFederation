@@ -17,14 +17,12 @@ import OfficialAffiliationsSection from '@/components/official-affiliations-sect
 import RegionalStructureSection from '@/components/regional-structure-section';
 import ContactSection from '@/components/contact-section';
 import Footer from '@/components/footer';
-import SectionSpacer from '@/components/section-spacer';
+import { SectionWithBackground } from '@/components/SectionWithBackground';
 
 export default function Home() {
   const [globalAdminMode, setGlobalAdminMode] = useState(false);
   const [isPasswordDialogOpen, setIsPasswordDialogOpen] = useState(false);
   const [password, setPassword] = useState('');
-  const [backgroundImages, setBackgroundImages] = useState<{[key: string]: string}>({});
-  const [developmentProgramsBackground, setDevelopmentProgramsBackground] = useState<string>('');
   const { toast } = useToast();
 
   const toggleGlobalAdminMode = () => {
@@ -60,25 +58,7 @@ export default function Home() {
     }
   };
 
-  const handleBackgroundImageUpload = (sectionId: string, imageFile: File) => {
-    // Create object URL for immediate preview
-    const imageUrl = URL.createObjectURL(imageFile);
-    setBackgroundImages(prev => ({
-      ...prev,
-      [sectionId]: imageUrl
-    }));
-  };
 
-  const handleDevelopmentProgramsBackgroundUpload = (imageFile: File) => {
-    if (imageFile.name === '') {
-      // Remove background
-      setDevelopmentProgramsBackground('');
-    } else {
-      // Create object URL for immediate preview
-      const imageUrl = URL.createObjectURL(imageFile);
-      setDevelopmentProgramsBackground(imageUrl);
-    }
-  };
 
   return (
     <div className="min-h-screen bg-white">
@@ -100,105 +80,110 @@ export default function Home() {
       {/* Section 1: Hero - Keep original styling */}
       <HeroSection />
       
-      {/* Spacer 1 */}
-      <SectionSpacer 
+      {/* Background Section 1 */}
+      <SectionWithBackground 
         sectionId="spacer-1" 
-        backgroundImage={backgroundImages['spacer-1']} 
         isAdminMode={globalAdminMode}
-        onBackgroundImageUpload={handleBackgroundImageUpload}
-      />
+        className="min-h-[300px] py-8"
+      >
+        <div></div>
+      </SectionWithBackground>
       
       {/* Section 2: Stats - Deep Navy Blue */}
       <StatsSection />
       
-      {/* Spacer 2 */}
-      <SectionSpacer 
+      {/* Background Section 2 */}
+      <SectionWithBackground 
         sectionId="spacer-2" 
-        backgroundImage={backgroundImages['spacer-2']} 
         isAdminMode={globalAdminMode}
-        onBackgroundImageUpload={handleBackgroundImageUpload}
-      />
+        className="min-h-[300px] py-8"
+      >
+        <div></div>
+      </SectionWithBackground>
       
       {/* Section 3: Events - White */}
       <EventsSection isAdminMode={globalAdminMode} />
       
-      {/* Spacer 3 */}
-      <SectionSpacer 
+      {/* Background Section 3 */}
+      <SectionWithBackground 
         sectionId="spacer-3" 
-        backgroundImage={backgroundImages['spacer-3']} 
         isAdminMode={globalAdminMode}
-        onBackgroundImageUpload={handleBackgroundImageUpload}
-      />
+        className="min-h-[300px] py-8"
+      >
+        <div></div>
+      </SectionWithBackground>
       
       {/* Section 4: Calendar - Deep Navy Blue */}
       <CalendarSection isAdminMode={globalAdminMode} />
       
-      {/* Spacer 4 */}
-      <SectionSpacer 
+      {/* Background Section 4 */}
+      <SectionWithBackground 
         sectionId="spacer-4" 
-        backgroundImage={backgroundImages['spacer-4']} 
         isAdminMode={globalAdminMode}
-        onBackgroundImageUpload={handleBackgroundImageUpload}
-      />
+        className="min-h-[300px] py-8"
+      >
+        <div></div>
+      </SectionWithBackground>
       
       {/* Section 5: Athletes - White */}
-      <AthletesSection 
-        isAdminMode={globalAdminMode} 
-        backgroundImage={developmentProgramsBackground}
-        onBackgroundImageUpload={handleDevelopmentProgramsBackgroundUpload}
-      />
+      <AthletesSection isAdminMode={globalAdminMode} />
       
-      {/* Spacer 5 */}
-      <SectionSpacer 
+      {/* Background Section 5 */}
+      <SectionWithBackground 
         sectionId="spacer-5" 
-        backgroundImage={backgroundImages['spacer-5']} 
         isAdminMode={globalAdminMode}
-        onBackgroundImageUpload={handleBackgroundImageUpload}
-      />
+        className="min-h-[300px] py-8"
+      >
+        <div></div>
+      </SectionWithBackground>
       
       {/* Section 6: Rankings - Deep Navy Blue */}
       <CollapsibleRankings />
       
-      {/* Spacer 6 */}
-      <SectionSpacer 
+      {/* Background Section 6 */}
+      <SectionWithBackground 
         sectionId="spacer-6" 
-        backgroundImage={backgroundImages['spacer-6']} 
         isAdminMode={globalAdminMode}
-        onBackgroundImageUpload={handleBackgroundImageUpload}
-      />
+        className="min-h-[300px] py-8"
+      >
+        <div></div>
+      </SectionWithBackground>
       
       {/* Section 7: Executive Committee - White */}
       <ExecutiveCommitteeSection isAdminMode={globalAdminMode} />
       
-      {/* Spacer 7 */}
-      <SectionSpacer 
+      {/* Background Section 7 */}
+      <SectionWithBackground 
         sectionId="spacer-7" 
-        backgroundImage={backgroundImages['spacer-7']} 
         isAdminMode={globalAdminMode}
-        onBackgroundImageUpload={handleBackgroundImageUpload}
-      />
+        className="min-h-[300px] py-8"
+      >
+        <div></div>
+      </SectionWithBackground>
       
       {/* Section 8: Official Affiliations - Deep Navy Blue */}
       <OfficialAffiliationsSection isAdminMode={globalAdminMode} />
       
-      {/* Spacer 8 */}
-      <SectionSpacer 
+      {/* Background Section 8 */}
+      <SectionWithBackground 
         sectionId="spacer-8" 
-        backgroundImage={backgroundImages['spacer-8']} 
         isAdminMode={globalAdminMode}
-        onBackgroundImageUpload={handleBackgroundImageUpload}
-      />
+        className="min-h-[300px] py-8"
+      >
+        <div></div>
+      </SectionWithBackground>
       
       {/* Section 9: Regional Structure - White */}
       <RegionalStructureSection isAdminMode={globalAdminMode} />
       
-      {/* Spacer 9 */}
-      <SectionSpacer 
+      {/* Background Section 9 */}
+      <SectionWithBackground 
         sectionId="spacer-9" 
-        backgroundImage={backgroundImages['spacer-9']} 
         isAdminMode={globalAdminMode}
-        onBackgroundImageUpload={handleBackgroundImageUpload}
-      />
+        className="min-h-[300px] py-8"
+      >
+        <div></div>
+      </SectionWithBackground>
       
       {/* Section 10: Contact - Deep Navy Blue */}
       <ContactSection />

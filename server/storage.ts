@@ -3,12 +3,13 @@ import {
   type Event, type InsertEvent,
   type Athlete, type InsertAthlete,
   type EventRegistration, type InsertEventRegistration,
-  type FeaturedAthlete, type InsertFeaturedAthlete
+  type FeaturedAthlete, type InsertFeaturedAthlete,
+  type BackgroundImage, type InsertBackgroundImage
 } from "@shared/schema";
 import { randomUUID } from "crypto";
 import { db } from "./db";
 import { eq, asc, ne } from "drizzle-orm";
-import { events, featuredAthletes, athletes, eventRegistrations, users } from "@shared/schema";
+import { events, featuredAthletes, athletes, eventRegistrations, users, backgroundImages } from "@shared/schema";
 
 export interface IStorage {
   getUser(id: string): Promise<User | undefined>;
@@ -48,6 +49,11 @@ export interface IStorage {
 
   // Contact form
   saveContactFormSubmission(submission: any): Promise<void>;
+
+  // Background Images
+  getBackgroundImage(sectionId: string): Promise<BackgroundImage | undefined>;
+  saveBackgroundImage(backgroundImage: InsertBackgroundImage): Promise<BackgroundImage>;
+  deleteBackgroundImage(sectionId: string): Promise<boolean>;
 }
 
 export class MemStorage implements IStorage {
@@ -754,6 +760,29 @@ export class MemStorage implements IStorage {
     // For now, we just log the submission for server admin processing
     console.log('Contact form submission saved:', JSON.stringify(submission, null, 2));
   }
+
+  // Background Images
+  async getBackgroundImage(sectionId: string): Promise<BackgroundImage | undefined> {
+    // In-memory storage doesn't persist background images
+    return undefined;
+  }
+
+  async saveBackgroundImage(backgroundImage: InsertBackgroundImage): Promise<BackgroundImage> {
+    const newImage: BackgroundImage = {
+      id: randomUUID(),
+      sectionId: backgroundImage.sectionId,
+      imageUrl: backgroundImage.imageUrl,
+      createdAt: new Date(),
+      updatedAt: new Date(),
+    };
+    // In-memory storage doesn't persist background images
+    return newImage;
+  }
+
+  async deleteBackgroundImage(sectionId: string): Promise<boolean> {
+    // In-memory storage doesn't persist background images
+    return true;
+  }
 }
 
 // Database storage implementation
@@ -900,6 +929,26 @@ export class DatabaseStorage implements IStorage {
     // In a real implementation, this would save to database
     // For now, we just log the submission for server admin processing
     console.log('Contact form submission saved:', JSON.stringify(submission, null, 2));
+  }
+
+  // Background Images
+  async getBackgroundImage(sectionId: string): Promise<BackgroundImage | undefined> {
+    const [image] = await db.select().from(backgroundImages).where(eq(backgroundImages.sectionId, sectionId));
+    return image;
+  }
+
+  async saveBackgroundImage(backgroundImage: InsertBackgroundImage): Promise<BackgroundImage> {
+    // Delete existing background image for this section
+    await db.delete(backgroundImages).where(eq(backgroundImages.sectionId, backgroundImage.sectionId));
+    
+    // Insert new background image
+    const [image] = await db.insert(backgroundImages).values(backgroundImage).returning();
+    return image;
+  }
+
+  async deleteBackgroundImage(sectionId: string): Promise<boolean> {
+    const result = await db.delete(backgroundImages).where(eq(backgroundImages.sectionId, sectionId));
+    return result.rowCount > 0;
   }
 }
 
