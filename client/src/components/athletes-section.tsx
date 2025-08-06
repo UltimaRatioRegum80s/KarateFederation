@@ -9,6 +9,7 @@ import { Users, Award, BookOpen, Settings, Key, Edit3, Upload, Image as ImageIco
 import { useToast } from '@/hooks/use-toast';
 
 import FeaturedAthletes from '@/components/featured-athletes-simple';
+import NationalRankingsSection from '@/components/national-rankings-section';
 
 interface AthletesSectionProps {
   isAdminMode?: boolean;
@@ -19,6 +20,7 @@ interface AthletesSectionProps {
 export default function AthletesSection({ isAdminMode = false, backgroundImage, onBackgroundImageUpload }: AthletesSectionProps) {
   const [isUploadDialogOpen, setIsUploadDialogOpen] = useState(false);
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
+  const [isRankingsExpanded, setIsRankingsExpanded] = useState(false);
   const { toast } = useToast();
 
   const programs = [
@@ -330,6 +332,16 @@ export default function AthletesSection({ isAdminMode = false, backgroundImage, 
               </div>
             </CardContent>
           </Card>
+        </div>
+      </section>
+
+      {/* National Athletes Rankings Section */}
+      <section className="py-8 bg-gradient-to-br from-slate-900 to-blue-900 text-white">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <NationalRankingsSection 
+            isExpanded={isRankingsExpanded}
+            onToggle={() => setIsRankingsExpanded(!isRankingsExpanded)}
+          />
         </div>
       </section>
     </div>

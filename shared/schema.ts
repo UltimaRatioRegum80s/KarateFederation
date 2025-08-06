@@ -92,6 +92,21 @@ export const sectionBackgrounds = pgTable("section_backgrounds", {
   updatedAt: timestamp("updated_at").defaultNow(),
 });
 
+// WKF Rankings system
+export const wkfRankings = pgTable("wkf_rankings", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  athleteId: varchar("athlete_id").notNull().references(() => athletes.id),
+  category: varchar("category").notNull(), // Senior, Junior, Under 21, Cadet
+  division: varchar("division").notNull(), // Kata Male, Kata Female, Kumite Male, Kumite Female, etc.
+  weightClass: varchar("weight_class"), // For kumite divisions
+  ranking: integer("ranking").notNull(), // 1, 2, 3, 4 (top 4)
+  points: integer("points").notNull().default(0),
+  lastUpdated: timestamp("last_updated").defaultNow(),
+  createdAt: timestamp("created_at").defaultNow(),
+}, (table) => ({
+  uniqueRanking: unique().on(table.category, table.division, table.weightClass, table.ranking),
+}));
+
 export const insertUserSchema = createInsertSchema(users).pick({
   username: true,
   password: true,
@@ -126,6 +141,12 @@ export const insertSectionBackgroundSchema = createInsertSchema(sectionBackgroun
   id: true,
   createdAt: true,
   updatedAt: true,
+});
+
+export const insertWkfRankingSchema = createInsertSchema(wkfRankings).omit({
+  id: true,
+  lastUpdated: true,
+  createdAt: true,
 });
 
 // Simplified athlete registration schema
@@ -166,6 +187,8 @@ export type InsertFeaturedAthlete = z.infer<typeof insertFeaturedAthleteSchema>;
 export type FeaturedAthlete = typeof featuredAthletes.$inferSelect;
 export type InsertSectionBackground = z.infer<typeof insertSectionBackgroundSchema>;
 export type SectionBackground = typeof sectionBackgrounds.$inferSelect;
+export type InsertWkfRanking = z.infer<typeof insertWkfRankingSchema>;
+export type WkfRanking = typeof wkfRankings.$inferSelect;
 export type AthleteRegistrationForm = z.infer<typeof athleteRegistrationSchema>;
 export type EventRegistrationForm = z.infer<typeof eventRegistrationFormSchema>;
 

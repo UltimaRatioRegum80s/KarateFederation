@@ -5,12 +5,13 @@ import {
   type EventRegistration, type InsertEventRegistration,
   type FeaturedAthlete, type InsertFeaturedAthlete,
   type SectionBackground, type InsertSectionBackground,
-  type HeroContent, type InsertHeroContent
+  type HeroContent, type InsertHeroContent,
+  type WkfRanking, type InsertWkfRanking
 } from "@shared/schema";
 import { randomUUID } from "crypto";
 import { db } from "./db";
 import { eq, asc, ne } from "drizzle-orm";
-import { events, featuredAthletes, athletes, eventRegistrations, users, sectionBackgrounds, heroContent } from "@shared/schema";
+import { events, featuredAthletes, athletes, eventRegistrations, users, sectionBackgrounds, heroContent, wkfRankings } from "@shared/schema";
 
 export interface IStorage {
   getUser(id: string): Promise<User | undefined>;
@@ -57,6 +58,13 @@ export interface IStorage {
   // Hero Content
   getHeroContent(): Promise<HeroContent | undefined>;
   updateHeroContent(content: Partial<InsertHeroContent>): Promise<HeroContent>;
+
+  // WKF Rankings
+  getAllWkfRankings(): Promise<WkfRanking[]>;
+  getWkfRankingsByCategory(category: string): Promise<WkfRanking[]>;
+  createWkfRanking(ranking: InsertWkfRanking): Promise<WkfRanking>;
+  updateWkfRanking(id: string, ranking: Partial<InsertWkfRanking>): Promise<WkfRanking | undefined>;
+  deleteWkfRanking(id: string): Promise<boolean>;
 
   // Contact form
   saveContactFormSubmission(submission: any): Promise<void>;
