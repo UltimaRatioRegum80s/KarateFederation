@@ -625,6 +625,23 @@ Submitted: ${new Date().toLocaleString()}
     }
   });
 
+  app.put('/api/section-backgrounds/:sectionId', async (req, res) => {
+    try {
+      const { sectionId } = req.params;
+      const { backgroundImageUrl } = req.body;
+      
+      if (!backgroundImageUrl) {
+        return res.status(400).json({ error: "Background image URL is required" });
+      }
+
+      const background = await storage.setSectionBackground(sectionId, backgroundImageUrl);
+      res.json(background);
+    } catch (error) {
+      console.error('Error updating section background:', error);
+      res.status(500).json({ error: "Failed to update section background" });
+    }
+  });
+
   app.delete('/api/section-backgrounds/:sectionId', async (req, res) => {
     try {
       const { sectionId } = req.params;
