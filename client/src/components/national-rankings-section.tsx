@@ -21,12 +21,7 @@ interface RankingCard {
   }[];
 }
 
-interface NationalRankingsSectionProps {
-  isExpanded: boolean;
-  onToggle: () => void;
-}
-
-export default function NationalRankingsSection({ isExpanded, onToggle }: NationalRankingsSectionProps) {
+export default function NationalRankingsSection() {
   const [currentCardIndex, setCurrentCardIndex] = useState(0);
   
   // WKF Official Categories with mock top 4 data
@@ -77,19 +72,28 @@ export default function NationalRankingsSection({ isExpanded, onToggle }: Nation
         {
           name: 'Kata Male',
           athletes: [
-            { rank: 1, name: 'Jason Shikongo', points: 980, club: 'Windhoek Karate Club' },
-            { rank: 2, name: 'Paulus Nghipandulwa', points: 920, club: 'Ongwediva Dojo' },
-            { rank: 3, name: 'Andre Kamati', points: 880, club: 'Walvis Bay Dojo' },
-            { rank: 4, name: 'Benjamin Tjiveze', points: 840, club: 'Swakopmund Karate' }
+            { rank: 1, name: 'David Nghipangelwa', points: 950, club: 'Northern Warriors' },
+            { rank: 2, name: 'Thomas Shaanika', points: 920, club: 'Windhoek Youth Dojo' },
+            { rank: 3, name: 'Simon Nghaamwa', points: 890, club: 'Oshakati Young Lions' },
+            { rank: 4, name: 'Lucas Amakali', points: 860, club: 'Walvis Bay Junior' }
           ]
         },
         {
           name: 'Kata Female',
           athletes: [
-            { rank: 1, name: 'Sylvia Nangula', points: 950, club: 'Oshakati Karate' },
-            { rank: 2, name: 'Natasha Kamwi', points: 890, club: 'Windhoek Karate Club' },
-            { rank: 3, name: 'Loide Shikongo', points: 860, club: 'Katima Mulilo Karate' },
-            { rank: 4, name: 'Hilma Nghiwete', points: 820, club: 'Walvis Bay Dojo' }
+            { rank: 1, name: 'Anna Kapenda', points: 940, club: 'Rehoboth Karate Academy' },
+            { rank: 2, name: 'Selma Hamunyela', points: 910, club: 'Eenhana Karate Club' },
+            { rank: 3, name: 'Isabella Mukambi', points: 880, club: 'Katima Mulilo Karate' },
+            { rank: 4, name: 'Christina Nghiwete', points: 850, club: 'Ongwediva Youth' }
+          ]
+        },
+        {
+          name: 'Kumite Male -55kg',
+          athletes: [
+            { rank: 1, name: 'Michael Uukule', points: 980, club: 'Rundu Martial Arts' },
+            { rank: 2, name: 'Andreas Kamwi', points: 950, club: 'Windhoek Youth Dojo' },
+            { rank: 3, name: 'Peter Shikongo', points: 920, club: 'Omuthiya Dojo' },
+            { rank: 4, name: 'Samuel Hamunyela', points: 890, club: 'Northern Warriors' }
           ]
         }
       ]
@@ -104,19 +108,19 @@ export default function NationalRankingsSection({ isExpanded, onToggle }: Nation
         {
           name: 'Kata Male',
           athletes: [
-            { rank: 1, name: 'Fillemon Nangolo', points: 1050, club: 'Windhoek Karate Club' },
-            { rank: 2, name: 'Albertus Shikongo', points: 1000, club: 'Ongwediva Dojo' },
-            { rank: 3, name: 'Petrus Kamati', points: 950, club: 'Walvis Bay Dojo' },
-            { rank: 4, name: 'Simon Tjiveze', points: 900, club: 'Swakopmund Karate' }
+            { rank: 1, name: 'Gabriel Shikongo', points: 850, club: 'Windhoek Future Stars' },
+            { rank: 2, name: 'Andreas Mukuve', points: 820, club: 'Swakopmund Rising' },
+            { rank: 3, name: 'David Nangula', points: 790, club: 'Oshakati Elite' },
+            { rank: 4, name: 'Thomas Kamati', points: 760, club: 'Walvis Bay U21' }
           ]
         },
         {
-          name: 'Kumite Female -55kg',
+          name: 'Kata Female',
           athletes: [
-            { rank: 1, name: 'Angelina Nangula', points: 1020, club: 'Oshakati Karate' },
-            { rank: 2, name: 'Bertha Kamwi', points: 980, club: 'Windhoek Karate Club' },
-            { rank: 3, name: 'Martha Shikongo', points: 940, club: 'Katima Mulilo Karate' },
-            { rank: 4, name: 'Susanna Nghiwete', points: 900, club: 'Walvis Bay Dojo' }
+            { rank: 1, name: 'Maria Nghipangelwa', points: 840, club: 'Northern Future' },
+            { rank: 2, name: 'Elizabeth Shaanika', points: 810, club: 'Windhoek Academy' },
+            { rank: 3, name: 'Selma Amakali', points: 780, club: 'Rehoboth Elite' },
+            { rank: 4, name: 'Anna Mukambi', points: 750, club: 'Katima Future Stars' }
           ]
         }
       ]
@@ -131,113 +135,104 @@ export default function NationalRankingsSection({ isExpanded, onToggle }: Nation
         {
           name: 'Kata Male',
           athletes: [
-            { rank: 1, name: 'Junior Nangombe', points: 750, club: 'Windhoek Karate Club' },
-            { rank: 2, name: 'Hosea Shikomba', points: 720, club: 'Ongwediva Dojo' },
-            { rank: 3, name: 'Nikodemus Katamba', points: 690, club: 'Walvis Bay Dojo' },
-            { rank: 4, name: 'Immanuel Mukuve', points: 660, club: 'Swakopmund Karate' }
+            { rank: 1, name: 'Samuel Tjiveze', points: 720, club: 'Windhoek Cadets' },
+            { rank: 2, name: 'Michael Nghiwete', points: 690, club: 'Oshakati Young' },
+            { rank: 3, name: 'David Katamba', points: 660, club: 'Swakopmund Cadets' },
+            { rank: 4, name: 'Andreas Mukuve', points: 630, club: 'Walvis Bay Youth' }
           ]
         },
         {
           name: 'Kata Female',
           athletes: [
-            { rank: 1, name: 'Tusnelde Kamati', points: 730, club: 'Oshakati Karate' },
-            { rank: 2, name: 'Irene Nangula', points: 700, club: 'Windhoek Karate Club' },
-            { rank: 3, name: 'Paulina Shikongo', points: 670, club: 'Katima Mulilo Karate' },
-            { rank: 4, name: 'Ndeshi Nghiwete', points: 640, club: 'Walvis Bay Dojo' }
+            { rank: 1, name: 'Christina Shikongo', points: 710, club: 'Northern Cadets' },
+            { rank: 2, name: 'Isabella Nangula', points: 680, club: 'Windhoek Rising' },
+            { rank: 3, name: 'Maria Hamunyela', points: 650, club: 'Ongwediva Cadets' },
+            { rank: 4, name: 'Elizabeth Kapenda', points: 620, club: 'Rehoboth Youth' }
           ]
         }
       ]
     }
   ];
 
-  // Auto-rotate carousel when expanded
+  // Auto-rotation every 4 seconds when expanded
   useEffect(() => {
-    if (!isExpanded) return;
-    
     const interval = setInterval(() => {
-      setCurrentCardIndex((prevIndex) => (prevIndex + 1) % rankingCards.length);
-    }, 4000); // Rotate every 4 seconds
+      setCurrentCardIndex(prev => (prev + 1) % rankingCards.length);
+    }, 4000);
 
     return () => clearInterval(interval);
-  }, [isExpanded, rankingCards.length]);
-
-  const nextCard = () => {
-    setCurrentCardIndex((prevIndex) => (prevIndex + 1) % rankingCards.length);
-  };
-
-  const prevCard = () => {
-    setCurrentCardIndex((prevIndex) => 
-      prevIndex === 0 ? rankingCards.length - 1 : prevIndex - 1
-    );
-  };
+  }, [rankingCards.length]);
 
   const getRankIcon = (rank: number) => {
     switch (rank) {
-      case 1: return <Trophy className="w-5 h-5 text-yellow-500" />;
-      case 2: return <Medal className="w-5 h-5 text-gray-400" />;
-      case 3: return <Award className="w-5 h-5 text-amber-600" />;
-      default: return <span className="w-5 h-5 flex items-center justify-center text-sm font-bold text-gray-500">#{rank}</span>;
+      case 1:
+        return <Trophy className="w-5 h-5 text-yellow-500" />;
+      case 2:
+        return <Medal className="w-5 h-5 text-gray-400" />;
+      case 3:
+        return <Award className="w-5 h-5 text-amber-600" />;
+      default:
+        return <div className="w-5 h-5 rounded-full bg-slate-300 flex items-center justify-center text-xs font-bold text-slate-700">{rank}</div>;
     }
   };
 
   return (
-    <div className="relative">
-      {/* Collapsed State */}
-      <div 
-        className={`transition-all duration-300 cursor-pointer ${
-          isExpanded ? 'opacity-0 h-0 overflow-hidden' : 'opacity-100 h-auto'
-        }`}
-        onClick={onToggle}
-      >
-        <div className="flex items-center justify-center py-16">
+    <Card className="group bg-gradient-to-br from-slate-900/90 to-blue-900/90 backdrop-blur-sm border-blue-200/30 text-white transition-all duration-500 transform hover:scale-105 hover:shadow-2xl overflow-hidden">
+      <CardHeader>
+        <CardTitle className="flex items-center gap-3 text-white">
+          <Trophy className="w-6 h-6 text-yellow-400" />
+          National Athletes Rankings
+        </CardTitle>
+        <p className="text-blue-100">
+          Official rankings following WKF competition categories and scoring system
+        </p>
+      </CardHeader>
+      
+      <CardContent className="transition-all duration-500">
+        {/* Condensed View - Category Pills Only */}
+        <div className="group-hover:hidden transition-all duration-300">
+          <div className="flex flex-wrap justify-center gap-3 mb-6">
+            {rankingCards.map((card, index) => (
+              <Badge 
+                key={index} 
+                variant="secondary" 
+                className="bg-white/20 text-white border-white/30 hover:bg-white/30 px-4 py-2 text-sm"
+              >
+                {card.category}
+              </Badge>
+            ))}
+          </div>
+          
+          {/* Hover Indicator */}
           <div className="text-center">
-            <Trophy className="w-12 h-12 text-yellow-500 mx-auto mb-4" />
-            <h3 className="text-xl font-semibold text-slate-800 mb-2">National Athletes Rankings</h3>
-            <p className="text-slate-600 text-sm max-w-md">
-              Official rankings following WKF competition categories and scoring system
-            </p>
-            <div className="mt-6 flex flex-wrap justify-center gap-3">
-              {rankingCards.map((card, index) => (
-                <Badge key={index} variant="outline" className={`${card.bgColor} ${card.color} border`}>
-                  {card.displayName.replace(' Division', '')}
-                </Badge>
-              ))}
-            </div>
-            <p className="text-xs text-slate-500 mt-4 italic">Hover to access full rankings system with filters</p>
+            <p className="text-sm text-blue-200 italic">Hover to view detailed rankings with rotating carousel</p>
           </div>
         </div>
-      </div>
 
-      {/* Expanded State - Carousel */}
-      <div 
-        className={`transition-all duration-300 ${
-          isExpanded ? 'opacity-100 h-auto' : 'opacity-0 h-0 overflow-hidden'
-        }`}
-      >
-        <div className="py-16 relative">
-          {/* Header */}
-          <div className="text-center mb-8">
-            <Trophy className="w-12 h-12 text-yellow-500 mx-auto mb-4" />
-            <h3 className="text-2xl font-bold text-slate-800 mb-2">Current Rankings Available</h3>
-            <p className="text-slate-600">View rankings across all official WKF competition categories</p>
-          </div>
-
-          {/* Carousel Container */}
-          <div className="relative max-w-4xl mx-auto">
-            {/* Navigation Buttons */}
+        {/* Expanded View - Full Rankings Carousel on Hover */}
+        <div className="hidden group-hover:block animate-in fade-in duration-500 transition-all duration-500">
+          <div className="relative">
+            {/* Navigation Controls */}
             <Button
               variant="outline"
-              size="icon"
-              className="absolute left-0 top-1/2 -translate-y-1/2 z-10 bg-white/90 hover:bg-white shadow-lg"
-              onClick={prevCard}
+              size="sm"
+              className="absolute left-0 top-1/2 -translate-y-1/2 z-10 bg-white/10 border-white/20 text-white hover:bg-white/20"
+              onClick={(e) => {
+                e.stopPropagation();
+                setCurrentCardIndex(prev => prev === 0 ? rankingCards.length - 1 : prev - 1);
+              }}
             >
               <ChevronLeft className="w-4 h-4" />
             </Button>
+
             <Button
               variant="outline"
-              size="icon"
-              className="absolute right-0 top-1/2 -translate-y-1/2 z-10 bg-white/90 hover:bg-white shadow-lg"
-              onClick={nextCard}
+              size="sm" 
+              className="absolute right-0 top-1/2 -translate-y-1/2 z-10 bg-white/10 border-white/20 text-white hover:bg-white/20"
+              onClick={(e) => {
+                e.stopPropagation();
+                setCurrentCardIndex(prev => (prev + 1) % rankingCards.length);
+              }}
             >
               <ChevronRight className="w-4 h-4" />
             </Button>
@@ -252,40 +247,40 @@ export default function NationalRankingsSection({ isExpanded, onToggle }: Nation
                     <CardHeader>
                       <CardTitle className="flex items-center gap-3">
                         <IconComponent className={`w-8 h-8 ${currentCard.color}`} />
-                        <span className="text-2xl font-bold">{currentCard.displayName}</span>
+                        <span className="text-2xl font-bold text-slate-900">{currentCard.displayName}</span>
                       </CardTitle>
                     </CardHeader>
                     <CardContent>
                       <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
                         {currentCard.divisions.map((division, divisionIndex) => (
-                      <div key={divisionIndex} className="space-y-4">
-                        <h4 className="text-lg font-semibold text-slate-800 border-b pb-2">
-                          {division.name}
-                        </h4>
-                        <div className="space-y-3">
-                          {division.athletes.map((athlete, athleteIndex) => (
-                            <div key={athleteIndex} className="flex items-center justify-between bg-white/70 rounded-lg p-3 shadow-sm">
-                              <div className="flex items-center gap-3">
-                                {getRankIcon(athlete.rank)}
-                                <div>
-                                  <div className="font-semibold text-slate-800">{athlete.name}</div>
-                                  <div className="text-sm text-slate-600">{athlete.club}</div>
+                          <div key={divisionIndex} className="space-y-4">
+                            <h4 className="text-lg font-semibold text-slate-800 border-b pb-2">
+                              {division.name}
+                            </h4>
+                            <div className="space-y-3">
+                              {division.athletes.map((athlete, athleteIndex) => (
+                                <div key={athleteIndex} className="flex items-center justify-between bg-white/70 rounded-lg p-3 shadow-sm">
+                                  <div className="flex items-center gap-3">
+                                    {getRankIcon(athlete.rank)}
+                                    <div>
+                                      <div className="font-semibold text-slate-800">{athlete.name}</div>
+                                      <div className="text-sm text-slate-600">{athlete.club}</div>
+                                    </div>
+                                  </div>
+                                  <div className="text-right">
+                                    <div className="font-semibold text-slate-800">{athlete.points}</div>
+                                    <div className="text-xs text-slate-500">points</div>
+                                  </div>
                                 </div>
-                              </div>
-                              <div className="text-right">
-                                <div className="font-semibold text-slate-800">{athlete.points}</div>
-                                <div className="text-xs text-slate-500">points</div>
-                              </div>
+                              ))}
                             </div>
-                            ))}
                           </div>
-                        </div>
-                      ))}
-                    </div>
-                  </CardContent>
-                </Card>
-              );
-            })()}
+                        ))}
+                      </div>
+                    </CardContent>
+                  </Card>
+                );
+              })()}
             </div>
 
             {/* Carousel Indicators */}
@@ -298,24 +293,16 @@ export default function NationalRankingsSection({ isExpanded, onToggle }: Nation
                       ? `${rankingCards[index].color.replace('text-', 'bg-')}`
                       : 'bg-gray-300 hover:bg-gray-400'
                   }`}
-                  onClick={() => setCurrentCardIndex(index)}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setCurrentCardIndex(index);
+                  }}
                 />
               ))}
             </div>
           </div>
-
-          {/* Close button */}
-          <div className="text-center mt-8">
-            <Button
-              variant="outline"
-              onClick={onToggle}
-              className="px-6"
-            >
-              Close Rankings
-            </Button>
-          </div>
         </div>
-      </div>
-    </div>
+      </CardContent>
+    </Card>
   );
 }
