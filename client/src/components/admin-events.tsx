@@ -25,6 +25,8 @@ export default function AdminEvents({ isAdminMode }: AdminEventsProps) {
   const [isCreateDialogOpen, setIsCreateDialogOpen] = useState(false);
   const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
   const [isImageDialogOpen, setIsImageDialogOpen] = useState(false);
+  const [selectedImageFile, setSelectedImageFile] = useState<File | null>(null);
+  const [imagePreview, setImagePreview] = useState<string | null>(null);
   const { toast } = useToast();
   const queryClient = useQueryClient();
 
@@ -126,6 +128,62 @@ export default function AdminEvents({ isAdminMode }: AdminEventsProps) {
     }
   };
 
+  const handleFileSelect = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (file) {
+      // Validate file type
+      if (!file.type.startsWith('image/')) {
+        toast({
+          title: "Invalid File",
+          description: "Please select an image file",
+          variant: "destructive"
+        });
+        return;
+      }
+
+      // Validate file size (max 5MB)
+      if (file.size > 5 * 1024 * 1024) {
+        toast({
+          title: "File Too Large",
+          description: "Please select an image smaller than 5MB",
+          variant: "destructive"
+        });
+        return;
+      }
+      
+      setSelectedImageFile(file);
+      
+      // Create preview
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        setImagePreview(e.target?.result as string);
+      };
+      reader.readAsDataURL(file);
+    }
+  };
+
+  const handleImageUpload = () => {
+    if (selectedImageFile && selectedEvent) {
+      // Convert file to base64 data URL
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const dataUrl = e.target?.result as string;
+        updateMutation.mutate({ 
+          id: selectedEvent.id, 
+          data: { customImageUrl: dataUrl, aiGenerated: false } 
+        });
+        setIsImageDialogOpen(false);
+        setSelectedImageFile(null);
+        setImagePreview(null);
+        toast({
+          title: "Image Updated",
+          description: "Event image has been successfully updated"
+        });
+      };
+      reader.readAsDataURL(selectedImageFile);
+    }
+  };
+
   const handleImageUpdate = (eventId: string, imageUrl: string) => {
     updateMutation.mutate({ 
       id: eventId, 
@@ -157,6 +215,13 @@ export default function AdminEvents({ isAdminMode }: AdminEventsProps) {
       maxParticipants: event.maxParticipants || undefined
     });
     setIsEditDialogOpen(true);
+  };
+
+  const openImageDialog = (event: Event) => {
+    setSelectedEvent(event);
+    setSelectedImageFile(null);
+    setImagePreview(null);
+    setIsImageDialogOpen(true);
   };
 
   if (isLoading) {
@@ -295,10 +360,7 @@ export default function AdminEvents({ isAdminMode }: AdminEventsProps) {
                     <Button
                       size="sm"
                       variant="secondary"
-                      onClick={() => {
-                        setSelectedEvent(event);
-                        setIsImageDialogOpen(true);
-                      }}
+                      onClick={() => openImageDialog(event)}
                     >
                       <Image className="w-4 h-4" />
                     </Button>
@@ -483,7 +545,44 @@ export default function AdminEvents({ isAdminMode }: AdminEventsProps) {
             </DialogHeader>
             <div className="space-y-4">
               <div>
-                <Label htmlFor="imageUrl">Image URL</Label>
+                <Label htmlFor="imageFile">Select Image from Device</Label>
+                <Input 
+                  id="imageFile"
+                  type="file"
+                  accept="image/*"
+                  onChange={handleFileSelect}
+                  className="mt-1"
+                />
+                <p className="text-xs text-gray-500 mt-1">
+                  Maximum file size: 5MB. Supported formats: JPG, PNG, GIF, WebP
+                </p>
+              </div>
+
+              {selectedImageFile && (
+                <div className="p-3 bg-gray-50 rounded border">
+                  <p className="text-sm font-medium">Selected file:</p>
+                  <p className="text-xs text-gray-600">{selectedImageFile.name}</p>
+                  <p className="text-xs text-gray-500">
+                    {(selectedImageFile.size / 1024 / 1024).toFixed(2)} MB
+                  </p>
+                </div>
+              )}
+
+              {imagePreview && (
+                <div className="space-y-2">
+                  <Label>Preview:</Label>
+                  <div className="border rounded-lg p-2 bg-gray-50">
+                    <img 
+                      src={imagePreview} 
+                      alt="Preview" 
+                      className="w-full h-48 object-cover rounded"
+                    />
+                  </div>
+                </div>
+              )}
+
+              <div className="border-t pt-4">
+                <p className="text-sm text-gray-600 mb-2">Or enter image URL:</p>
                 <Input 
                   id="imageUrl" 
                   placeholder="https://example.com/image.jpg or data:image/..." 
@@ -497,25 +596,22 @@ export default function AdminEvents({ isAdminMode }: AdminEventsProps) {
                   }}
                 />
               </div>
-              <div className="text-sm text-gray-500">
-                <p>You can use:</p>
-                <ul className="list-disc list-inside mt-1 space-y-1">
-                  <li>Direct image URLs (jpg, png, webp)</li>
-                  <li>Data URLs for uploaded images</li>
-                  <li>SVG data URLs for custom graphics</li>
-                </ul>
-              </div>
-              <div className="flex justify-end gap-2">
-                <Button variant="outline" onClick={() => setIsImageDialogOpen(false)}>
+
+              <div className="flex justify-end gap-2 pt-4 border-t">
+                <Button variant="outline" onClick={() => {
+                  setIsImageDialogOpen(false);
+                  setSelectedImageFile(null);
+                  setImagePreview(null);
+                }}>
                   Cancel
                 </Button>
-                <Button onClick={() => {
+                <Button onClick={selectedImageFile ? handleImageUpload : () => {
                   const input = document.getElementById('imageUrl') as HTMLInputElement;
                   if (input.value.trim() && selectedEvent) {
                     handleImageUpdate(selectedEvent.id, input.value.trim());
                   }
-                }}>
-                  Update Image
+                }} disabled={!selectedImageFile && !(document.getElementById('imageUrl') as HTMLInputElement)?.value?.trim()}>
+                  {selectedImageFile ? 'Upload Image' : 'Update from URL'}
                 </Button>
               </div>
             </div>
