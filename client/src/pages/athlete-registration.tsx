@@ -28,7 +28,7 @@ export default function AthleteRegistration() {
       secondName: '',
       surname: '',
       dateOfBirth: '',
-      gender: '',
+      gender: 'male' as const,
       style: '',
       dojo: '',
     }
@@ -230,7 +230,7 @@ export default function AthleteRegistration() {
 
                 <div>
                   <Label htmlFor="gender">Gender *</Label>
-                  <Select onValueChange={(value) => form.setValue('gender', value)}>
+                  <Select onValueChange={(value) => form.setValue('gender', value as 'male' | 'female')}>
                     <SelectTrigger className={form.formState.errors.gender ? 'border-red-500' : ''}>
                       <SelectValue placeholder="Select gender" />
                     </SelectTrigger>

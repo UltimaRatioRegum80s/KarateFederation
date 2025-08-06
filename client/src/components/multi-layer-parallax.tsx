@@ -1,13 +1,14 @@
 import { useParallax } from '@/hooks/use-parallax';
 
 interface ParallaxLayerProps {
-  children: React.ReactNode;
+  children?: React.ReactNode;
   speed: number;
   className?: string;
   offset?: number;
+  style?: React.CSSProperties;
 }
 
-export function ParallaxLayer({ children, speed, className = "", offset = 0 }: ParallaxLayerProps) {
+export function ParallaxLayer({ children, speed, className = "", offset = 0, style }: ParallaxLayerProps) {
   const parallaxOffset = useParallax(speed);
   
   return (
@@ -15,7 +16,8 @@ export function ParallaxLayer({ children, speed, className = "", offset = 0 }: P
       className={className}
       style={{
         transform: `translateY(${parallaxOffset + offset}px)`,
-        willChange: 'transform'
+        willChange: 'transform',
+        ...style
       }}
     >
       {children}
