@@ -17,6 +17,7 @@ This project is a modern, full-stack web application for the Namibia Karate Fede
 - Renamed "Event Calendar" section to "Upcoming Events"
 - **Enhanced hero banner with stats overlay and social media icons**: Integrated statistics display directly into hero section (invisible card, visible text), added Facebook/Twitter/Instagram social media icons, implemented admin editing capabilities for hero content with database persistence
 - **Removed separate stats section**: Consolidated stats display into hero banner overlay, updated page layout and section numbering
+- **Implemented hover expand functionality for National Athletes Rankings and Featured Athletes sections** (February 6, 2025): Both sections now use the same interaction pattern as Development Programs, Executive Committee, and Official Affiliations - displaying minimal information when collapsed and full details on hover with smooth transitions
 
 ## User Preferences
 

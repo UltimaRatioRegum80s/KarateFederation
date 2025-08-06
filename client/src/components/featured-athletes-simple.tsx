@@ -36,7 +36,7 @@ interface FeaturedAthletesProps {
 }
 
 export default function FeaturedAthletes({ isAdminMode = false }: FeaturedAthletesProps) {
-  const [currentIndex, setCurrentIndex] = useState(0);
+
   const [selectedAthlete, setSelectedAthlete] = useState<FeaturedAthlete | null>(null);
   const [isDetailViewOpen, setIsDetailViewOpen] = useState(false);
   const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
@@ -95,22 +95,7 @@ export default function FeaturedAthletes({ isAdminMode = false }: FeaturedAthlet
   // Use data from API, fallback to loading state or empty array
   const displayAthletes = featuredAthletes.length > 0 ? featuredAthletes : [];
 
-  // Carousel navigation
-  const nextAthlete = () => {
-    setCurrentIndex((prev) => (prev + 1) % displayAthletes.length);
-  };
 
-  const prevAthlete = () => {
-    setCurrentIndex((prev) => (prev - 1 + displayAthletes.length) % displayAthletes.length);
-  };
-
-  // Auto-play functionality
-  useEffect(() => {
-    if (displayAthletes.length > 1) {
-      const interval = setInterval(nextAthlete, 5000); // Change every 5 seconds
-      return () => clearInterval(interval);
-    }
-  }, [displayAthletes.length]);
 
   const handleEditAthlete = (athlete: FeaturedAthlete) => {
     setEditForm(athlete);
@@ -144,9 +129,6 @@ export default function FeaturedAthletes({ isAdminMode = false }: FeaturedAthlet
   const handleDeleteAthlete = (athleteId: string, athleteName: string) => {
     if (confirm(`Are you sure you want to delete ${athleteName}?`)) {
       deleteMutation.mutate(athleteId);
-      if (currentIndex >= displayAthletes.length - 1) {
-        setCurrentIndex(0);
-      }
     }
   };
 
@@ -214,8 +196,6 @@ export default function FeaturedAthletes({ isAdminMode = false }: FeaturedAthlet
       </section>
     );
   }
-
-  const currentAthlete = displayAthletes[currentIndex];
 
   return (
     <section className="py-16 bg-slate-900 min-h-[600px] flex items-center">
