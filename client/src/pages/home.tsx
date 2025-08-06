@@ -13,7 +13,7 @@ import HeroSection from '@/components/hero-section';
 import EventsSection from '@/components/events-section';
 import CalendarSection from '@/components/calendar-section';
 import AthletesSection from '@/components/athletes-section';
-import CollapsibleRankings from '@/components/collapsible-rankings';
+
 import ExecutiveCommitteeSection from '@/components/executive-committee-section';
 import OfficialAffiliationsSection from '@/components/official-affiliations-section';
 import RegionalStructureSection from '@/components/regional-structure-section';
@@ -193,7 +193,7 @@ export default function Home() {
       />
       
       {/* Section 5: Rankings - Deep Navy Blue */}
-      <CollapsibleRankings />
+
       
       {/* Spacer 5 */}
       <SectionSpacer 
