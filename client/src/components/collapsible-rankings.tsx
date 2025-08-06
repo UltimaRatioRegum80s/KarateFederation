@@ -139,19 +139,57 @@ export default function CollapsibleRankings() {
           </p>
         </div>
 
-        <Collapsible open={isOpen} onOpenChange={setIsOpen}>
-          <CollapsibleTrigger asChild>
-            <Button 
-              variant="outline" 
-              className="w-full justify-between py-6 text-lg font-semibold mb-6 hover:bg-gray-50"
-            >
-              <div className="flex items-center gap-3">
-                <Filter className="w-5 h-5" />
-                View Athletes Rankings & Filters
+        {/* Hover Expandable Rankings Card */}
+        <Card className="group bg-gradient-to-br from-white/95 to-blue-50/90 backdrop-blur-sm border-blue-200/50 transition-all duration-500 transform hover:scale-105 hover:shadow-2xl overflow-hidden">
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2 text-2xl text-slate-800">
+              <Award className="w-6 h-6 text-blue-600" />
+              National Athletes Rankings
+            </CardTitle>
+            <CardDescription className="text-slate-600">
+              Official rankings following WKF competition categories and scoring system
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="transition-all duration-500">
+            {/* Condensed View - Show simplified rankings preview */}
+            <div className="group-hover:hidden">
+              <div className="bg-white rounded-lg border border-gray-200 p-6">
+                <div className="flex items-center justify-center mb-4">
+                  <Trophy className="w-12 h-12 text-yellow-500" />
+                </div>
+                <div className="text-center">
+                  <h3 className="font-bold text-lg text-gray-900 mb-2">Current Rankings Available</h3>
+                  <p className="text-sm text-gray-600 mb-4">
+                    View rankings across all official WKF competition categories
+                  </p>
+                  <div className="grid grid-cols-2 md:grid-cols-4 gap-3 text-xs">
+                    <Badge variant="secondary" className="bg-yellow-100 text-yellow-800">Senior</Badge>
+                    <Badge variant="secondary" className="bg-green-100 text-green-800">Junior</Badge>
+                    <Badge variant="secondary" className="bg-blue-100 text-blue-800">Under 21</Badge>
+                    <Badge variant="secondary" className="bg-purple-100 text-purple-800">Cadet</Badge>
+                  </div>
+                </div>
               </div>
-              {isOpen ? <ChevronUp className="w-5 h-5" /> : <ChevronDown className="w-5 h-5" />}
-            </Button>
-          </CollapsibleTrigger>
+              <div className="mt-4 text-center">
+                <p className="text-sm text-slate-600 italic">Hover to access full rankings system with filters</p>
+              </div>
+            </div>
+
+            {/* Expanded View - Full Rankings Interface */}
+            <div className="hidden group-hover:block animate-in fade-in duration-500">
+              <Collapsible open={isOpen} onOpenChange={setIsOpen}>
+                <CollapsibleTrigger asChild>
+                  <Button 
+                    variant="outline" 
+                    className="w-full justify-between py-6 text-lg font-semibold mb-6 hover:bg-gray-50"
+                  >
+                    <div className="flex items-center gap-3">
+                      <Filter className="w-5 h-5" />
+                      View Athletes Rankings & Filters
+                    </div>
+                    {isOpen ? <ChevronUp className="w-5 h-5" /> : <ChevronDown className="w-5 h-5" />}
+                  </Button>
+                </CollapsibleTrigger>
 
           <CollapsibleContent className="space-y-6">
             {/* Filter Section */}
@@ -307,6 +345,9 @@ export default function CollapsibleRankings() {
             </Card>
           </CollapsibleContent>
         </Collapsible>
+            </div>
+          </CardContent>
+        </Card>
       </div>
     </section>
   );
