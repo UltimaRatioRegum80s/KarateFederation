@@ -1,608 +1,552 @@
 import { useState, useEffect } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import { useToast } from '@/hooks/use-toast';
-import { ChevronLeft, ChevronRight, Star, Trophy, Medal, Edit3, Plus, Settings, User, Trash2 } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
+import { ChevronLeft, ChevronRight, Trophy, Edit3, Plus, Trash2, Upload } from 'lucide-react';
+import { useToast } from '@/hooks/use-toast';
 import { apiRequest } from '@/lib/queryClient';
-
-
-
-interface FeaturedAthlete {
-  id: string;
-  name: string;
-  achievement: string;
-  discipline: string;
-  initials?: string;
-  profileImage?: string;
-  fullBio?: string;
-  region?: string;
-  club?: string;
-  rank?: string;
-  displayOrder: number;
-  isActive: boolean;
-  createdAt?: Date;
-  updatedAt?: Date;
-}
+import type { FeaturedAthlete, InsertFeaturedAthlete } from '@shared/schema';
 
 interface FeaturedAthletesProps {
   isAdminMode?: boolean;
 }
 
 export default function FeaturedAthletes({ isAdminMode = false }: FeaturedAthletesProps) {
-
-  const [selectedAthlete, setSelectedAthlete] = useState<FeaturedAthlete | null>(null);
-  const [isDetailViewOpen, setIsDetailViewOpen] = useState(false);
+  const [currentIndex, setCurrentIndex] = useState(0);
   const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
-  const [isCreateDialogOpen, setIsCreateDialogOpen] = useState(false);
-  const [editForm, setEditForm] = useState<Partial<FeaturedAthlete>>({});
+  const [isAddDialogOpen, setIsAddDialogOpen] = useState(false);
+  const [selectedAthlete, setSelectedAthlete] = useState<FeaturedAthlete | null>(null);
+  const [selectedImageFile, setSelectedImageFile] = useState<File | null>(null);
+  const [imagePreview, setImagePreview] = useState<string | null>(null);
+  const [formData, setFormData] = useState({
+    name: '',
+    discipline: '',
+    achievements: '',
+    description: '',
+    imageUrl: ''
+  });
+  
   const { toast } = useToast();
   const queryClient = useQueryClient();
 
-
-  // Fetch featured athletes from API
-  const { data: featuredAthletes = [], isLoading, error } = useQuery({
+  // Fetch featured athletes (limit to 5)
+  const { data: athletes = [], isLoading } = useQuery<FeaturedAthlete[]>({
     queryKey: ['/api/featured-athletes'],
-    select: (data: FeaturedAthlete[]) => data.filter(athlete => athlete.isActive).sort((a, b) => a.displayOrder - b.displayOrder)
+    retry: false,
   });
 
-  // Create mutation
-  const createMutation = useMutation({
-    mutationFn: (data: Partial<FeaturedAthlete>) => apiRequest('/api/featured-athletes', 'POST', data),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['/api/featured-athletes'] });
-      setIsCreateDialogOpen(false);
-      setEditForm({});
-      toast({ title: "Success", description: "Featured athlete created successfully" });
-    },
-    onError: (error: any) => {
-      toast({ title: "Error", description: "Failed to create featured athlete", variant: "destructive" });
+  // Limit to maximum 5 athletes
+  const displayAthletes = athletes.slice(0, 5);
+
+  // Auto-rotation every 4 seconds
+  useEffect(() => {
+    if (displayAthletes.length > 1) {
+      const interval = setInterval(() => {
+        setCurrentIndex(prev => (prev + 1) % displayAthletes.length);
+      }, 4000);
+      return () => clearInterval(interval);
     }
-  });
+  }, [displayAthletes.length]);
 
-  // Update mutation
+  // Mutations
   const updateMutation = useMutation({
-    mutationFn: ({ id, ...data }: { id: string } & Partial<FeaturedAthlete>) => apiRequest(`/api/featured-athletes/${id}`, 'PATCH', data),
+    mutationFn: async ({ id, data }: { id: string; data: Partial<InsertFeaturedAthlete> }) => {
+      return apiRequest(`/api/featured-athletes/${id}`, {
+        method: 'PUT',
+        body: JSON.stringify(data),
+      });
+    },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['/api/featured-athletes'] });
+      toast({ title: "Success", description: "Athlete updated successfully" });
       setIsEditDialogOpen(false);
-      setEditForm({});
-      toast({ title: "Success", description: "Featured athlete updated successfully" });
+      resetForm();
     },
-    onError: (error: any) => {
-      toast({ title: "Error", description: "Failed to update featured athlete", variant: "destructive" });
-    }
+    onError: (error) => {
+      toast({ title: "Error", description: `Failed to update athlete: ${error.message}`, variant: "destructive" });
+    },
   });
 
-  // Delete mutation
-  const deleteMutation = useMutation({
-    mutationFn: (id: string) => apiRequest(`/api/featured-athletes/${id}`, 'DELETE'),
+  const addMutation = useMutation({
+    mutationFn: async (data: InsertFeaturedAthlete) => {
+      return apiRequest('/api/featured-athletes', {
+        method: 'POST',
+        body: JSON.stringify(data),
+      });
+    },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['/api/featured-athletes'] });
-      toast({ title: "Success", description: "Featured athlete deleted successfully" });
+      toast({ title: "Success", description: "Athlete added successfully" });
+      setIsAddDialogOpen(false);
+      resetForm();
     },
-    onError: (error: any) => {
-      toast({ title: "Error", description: "Failed to delete featured athlete", variant: "destructive" });
-    }
+    onError: (error) => {
+      toast({ title: "Error", description: `Failed to add athlete: ${error.message}`, variant: "destructive" });
+    },
   });
 
-  // Use data from API, fallback to loading state or empty array
-  const displayAthletes = featuredAthletes.length > 0 ? featuredAthletes : [];
+  const deleteMutation = useMutation({
+    mutationFn: async (id: string) => {
+      return apiRequest(`/api/featured-athletes/${id}`, { method: 'DELETE' });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/featured-athletes'] });
+      toast({ title: "Success", description: "Athlete deleted successfully" });
+    },
+    onError: (error) => {
+      toast({ title: "Error", description: `Failed to delete athlete: ${error.message}`, variant: "destructive" });
+    },
+  });
 
+  const resetForm = () => {
+    setFormData({ name: '', discipline: '', achievements: '', description: '', imageUrl: '' });
+    setSelectedImageFile(null);
+    setImagePreview(null);
+    setSelectedAthlete(null);
+  };
 
+  const handleFileSelect = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (file) {
+      if (!file.type.startsWith('image/')) {
+        toast({ title: "Invalid File", description: "Please select an image file", variant: "destructive" });
+        return;
+      }
+      if (file.size > 5 * 1024 * 1024) {
+        toast({ title: "File Too Large", description: "Please select an image smaller than 5MB", variant: "destructive" });
+        return;
+      }
+      
+      setSelectedImageFile(file);
+      const reader = new FileReader();
+      reader.onload = (e) => setImagePreview(e.target?.result as string);
+      reader.readAsDataURL(file);
+    }
+  };
 
-  const handleEditAthlete = (athlete: FeaturedAthlete) => {
-    setEditForm(athlete);
+  const openEditDialog = (athlete: FeaturedAthlete) => {
     setSelectedAthlete(athlete);
+    setFormData({
+      name: athlete.name,
+      discipline: athlete.discipline,
+      achievements: athlete.achievements,
+      description: athlete.description || '',
+      imageUrl: athlete.imageUrl || ''
+    });
     setIsEditDialogOpen(true);
   };
 
-  const handleSaveEdit = () => {
-    if (selectedAthlete && editForm.name) {
-      updateMutation.mutate({ id: selectedAthlete.id, ...editForm });
-    }
+  const openAddDialog = () => {
+    resetForm();
+    setIsAddDialogOpen(true);
   };
 
-  const handleCreateAthlete = () => {
-    if (editForm.name && editForm.achievement && editForm.discipline) {
-      const newAthleteData = {
-        name: editForm.name,
-        achievement: editForm.achievement,
-        discipline: editForm.discipline,
-        initials: editForm.name.split(' ').map(n => n[0]).join('').toUpperCase(),
-        fullBio: editForm.fullBio || '',
-        region: editForm.region || '',
-        club: editForm.club || '',
-        rank: editForm.rank || '',
-        displayOrder: displayAthletes.length
-      };
-      createMutation.mutate(newAthleteData);
-    }
-  };
-
-  const handleDeleteAthlete = (athleteId: string, athleteName: string) => {
-    if (confirm(`Are you sure you want to delete ${athleteName}?`)) {
-      deleteMutation.mutate(athleteId);
-    }
-  };
-
-  const handleAthleteClick = (athlete: FeaturedAthlete) => {
-    setSelectedAthlete(athlete);
-    setIsDetailViewOpen(true);
-  };
-
-  const getBeltColor = (rank?: string) => {
-    if (!rank) return 'bg-gray-100 text-gray-800';
-    const colors: { [key: string]: string } = {
-      'White': 'bg-gray-100 text-gray-800',
-      'Yellow': 'bg-yellow-100 text-yellow-800',
-      'Orange': 'bg-orange-100 text-orange-800',
-      'Green': 'bg-green-100 text-green-800',
-      'Blue': 'bg-blue-100 text-blue-800',
-      'Brown': 'bg-amber-100 text-amber-800',
-      'Sankyu': 'bg-amber-100 text-amber-800',
-      'Ikkyu': 'bg-amber-200 text-amber-900',
-      'Shodan': 'bg-black text-white',
-      'Nidan': 'bg-black text-white',
-      'Sandan': 'bg-black text-white'
-    };
+  const handleSubmit = (isEdit: boolean) => {
+    let imageUrl = formData.imageUrl;
     
-    for (const [key, value] of Object.entries(colors)) {
-      if (rank.includes(key)) return value;
+    if (selectedImageFile) {
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const dataUrl = e.target?.result as string;
+        const submitData = { ...formData, imageUrl: dataUrl };
+        
+        if (isEdit && selectedAthlete) {
+          updateMutation.mutate({ id: selectedAthlete.id, data: submitData });
+        } else {
+          addMutation.mutate(submitData as InsertFeaturedAthlete);
+        }
+      };
+      reader.readAsDataURL(selectedImageFile);
+    } else {
+      const submitData = { ...formData, imageUrl };
+      if (isEdit && selectedAthlete) {
+        updateMutation.mutate({ id: selectedAthlete.id, data: submitData });
+      } else {
+        addMutation.mutate(submitData as InsertFeaturedAthlete);
+      }
     }
-    return 'bg-gray-100 text-gray-800';
+  };
+
+  const nextAthlete = () => {
+    setCurrentIndex(prev => (prev + 1) % displayAthletes.length);
+  };
+
+  const prevAthlete = () => {
+    setCurrentIndex(prev => prev === 0 ? displayAthletes.length - 1 : prev - 1);
   };
 
   if (isLoading) {
     return (
-      <section className="py-16 bg-slate-900 min-h-[600px] flex items-center">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
+      <Card className="group bg-gradient-to-br from-white to-blue-50 border-blue-200 transition-all duration-500 transform hover:scale-105 hover:shadow-2xl overflow-hidden">
+        <CardContent className="p-8">
           <div className="text-center">
-            <h2 className="text-3xl font-bold text-white mb-4">Featured Athletes</h2>
-            <p className="text-gray-300">Loading athletes...</p>
+            <div className="animate-pulse">
+              <div className="h-8 bg-gray-200 rounded w-48 mx-auto mb-4"></div>
+              <div className="h-4 bg-gray-200 rounded w-64 mx-auto"></div>
+            </div>
           </div>
-        </div>
-      </section>
-    );
-  }
-
-  if (displayAthletes.length === 0) {
-    return (
-      <section className="py-16 bg-slate-900 min-h-[600px] flex items-center">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
-          <div className="text-center mb-12">
-            <h2 className="text-3xl font-bold text-white mb-4">Featured Athletes</h2>
-            <p className="text-lg text-gray-300">Celebrating our outstanding karate champions</p>
-            {isAdminMode && (
-              <div className="flex justify-center mt-6">
-                <Badge variant="secondary" className="bg-orange-100 text-orange-800 px-4 py-2">
-                  <Settings className="w-4 h-4 mr-2" />
-                  Admin Mode - No Featured Athletes
-                </Badge>
-              </div>
-            )}
-          </div>
-          <div className="text-center py-8">
-            <User className="w-16 h-16 mx-auto mb-4 text-gray-400" />
-            <p className="text-gray-300 mb-4">No featured athletes available</p>
-          </div>
-        </div>
-      </section>
+        </CardContent>
+      </Card>
     );
   }
 
   return (
-    <section className="py-16 bg-slate-900 min-h-[600px] flex items-center">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
-        <div className="text-center mb-12">
-          <h2 className="text-3xl font-bold text-white mb-4">Featured Athletes</h2>
-          <p className="text-lg text-gray-300 max-w-3xl mx-auto">
+    <>
+      <Card className="group bg-gradient-to-br from-white to-blue-50 border-blue-200 transition-all duration-500 transform hover:scale-105 hover:shadow-2xl overflow-hidden">
+        <CardHeader className="text-center">
+          <CardTitle className="flex items-center justify-center gap-3 text-2xl">
+            <Trophy className="w-6 h-6 text-yellow-500" />
+            Featured Athletes
+          </CardTitle>
+          <p className="text-slate-600">
             Celebrating our outstanding karate champions who represent the spirit and excellence of Namibian martial arts
           </p>
-          {isAdminMode && (
-            <div className="flex justify-center mt-6 gap-4">
-              <Badge variant="secondary" className="bg-orange-100 text-orange-800 px-4 py-2">
-                <Settings className="w-4 h-4 mr-2" />
-                Admin Mode - Featured Athletes Management
-              </Badge>
-              <Button
-                onClick={() => {
-                  setEditForm({});
-                  setIsCreateDialogOpen(true);
-                }}
-                size="sm"
-                className="bg-green-600 hover:bg-green-700"
+        </CardHeader>
+        
+        <CardContent className="transition-all duration-500 p-8">
+          {/* Condensed View - Summary */}
+          <div className="group-hover:hidden transition-all duration-300">
+            <div className="text-center">
+              <Trophy className="w-12 h-12 text-yellow-500 mx-auto mb-4" />
+              <h3 className="text-xl font-semibold text-slate-800 mb-2">Champion Athletes</h3>
+              <p className="text-slate-600 text-sm mb-4">
+                {displayAthletes.length} featured athletes representing excellence in Namibian karate
+              </p>
+              
+              {/* Preview badges */}
+              <div className="flex flex-wrap justify-center gap-2 mb-4">
+                {displayAthletes.slice(0, 4).map((athlete, index) => (
+                  <Badge key={index} variant="outline" className="text-xs">
+                    {athlete.name.split(' ')[0]}
+                  </Badge>
+                ))}
+                {displayAthletes.length > 4 && (
+                  <Badge variant="outline" className="text-xs">
+                    +{displayAthletes.length - 4} more
+                  </Badge>
+                )}
+              </div>
+              
+              <p className="text-xs text-slate-500 italic">Hover to view all featured athletes</p>
+            </div>
+          </div>
+
+          {/* Expanded View - Carousel */}
+          <div className="hidden group-hover:block animate-in fade-in duration-500">
+            {displayAthletes.length > 0 ? (
+              <div className="relative">
+                {/* Admin Controls */}
+                {isAdminMode && (
+                  <div className="absolute top-0 right-0 z-20 flex gap-2">
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      onClick={openAddDialog}
+                      disabled={displayAthletes.length >= 5}
+                      className="bg-white/90 hover:bg-white"
+                    >
+                      <Plus className="w-4 h-4" />
+                    </Button>
+                  </div>
+                )}
+
+                {/* Navigation Controls */}
+                {displayAthletes.length > 1 && (
+                  <>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      className="absolute left-0 top-1/2 -translate-y-1/2 z-10 bg-white/90 hover:bg-white shadow-lg"
+                      onClick={prevAthlete}
+                    >
+                      <ChevronLeft className="w-4 h-4" />
+                    </Button>
+
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      className="absolute right-0 top-1/2 -translate-y-1/2 z-10 bg-white/90 hover:bg-white shadow-lg"
+                      onClick={nextAthlete}
+                    >
+                      <ChevronRight className="w-4 h-4" />
+                    </Button>
+                  </>
+                )}
+
+                {/* Current Athlete Card */}
+                <div className="px-12">
+                  {(() => {
+                    const athlete = displayAthletes[currentIndex];
+                    return (
+                      <Card className="bg-white shadow-lg border-2 border-blue-100 relative overflow-hidden">
+                        {isAdminMode && (
+                          <div className="absolute top-2 right-2 flex gap-2 z-10">
+                            <Button
+                              size="sm"
+                              variant="secondary"
+                              onClick={() => openEditDialog(athlete)}
+                            >
+                              <Edit3 className="w-4 h-4" />
+                            </Button>
+                            <Button
+                              size="sm"
+                              variant="destructive"
+                              onClick={() => deleteMutation.mutate(athlete.id)}
+                              disabled={deleteMutation.isPending}
+                            >
+                              <Trash2 className="w-4 h-4" />
+                            </Button>
+                          </div>
+                        )}
+
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                          {/* Image Section */}
+                          <div className="relative">
+                            {athlete.imageUrl ? (
+                              <img 
+                                src={athlete.imageUrl} 
+                                alt={athlete.name}
+                                className="w-full h-64 object-cover rounded-lg"
+                              />
+                            ) : (
+                              <div className="w-full h-64 bg-gradient-to-br from-blue-100 to-blue-200 rounded-lg flex items-center justify-center">
+                                <Trophy className="w-16 h-16 text-blue-400" />
+                              </div>
+                            )}
+                          </div>
+
+                          {/* Details Section */}
+                          <div className="p-6 space-y-4">
+                            <div>
+                              <h3 className="text-2xl font-bold text-slate-800 mb-2">{athlete.name}</h3>
+                              <Badge variant="outline" className="mb-4">{athlete.discipline}</Badge>
+                            </div>
+                            
+                            <div>
+                              <h4 className="font-semibold text-slate-700 mb-2">Achievements</h4>
+                              <p className="text-slate-600 text-sm">{athlete.achievements}</p>
+                            </div>
+                            
+                            {athlete.description && (
+                              <div>
+                                <h4 className="font-semibold text-slate-700 mb-2">About</h4>
+                                <p className="text-slate-600 text-sm">{athlete.description}</p>
+                              </div>
+                            )}
+                          </div>
+                        </div>
+                      </Card>
+                    );
+                  })()}
+                </div>
+
+                {/* Carousel Indicators */}
+                {displayAthletes.length > 1 && (
+                  <div className="flex justify-center mt-6 gap-2">
+                    {displayAthletes.map((_, index) => (
+                      <button
+                        key={index}
+                        className={`w-3 h-3 rounded-full transition-all duration-200 ${
+                          index === currentIndex ? 'bg-blue-500' : 'bg-gray-300 hover:bg-gray-400'
+                        }`}
+                        onClick={() => setCurrentIndex(index)}
+                      />
+                    ))}
+                  </div>
+                )}
+              </div>
+            ) : (
+              <div className="text-center py-12">
+                <Trophy className="w-16 h-16 text-gray-300 mx-auto mb-4" />
+                <p className="text-gray-500">No featured athletes available</p>
+                {isAdminMode && (
+                  <Button onClick={openAddDialog} className="mt-4">
+                    <Plus className="w-4 h-4 mr-2" />
+                    Add Featured Athlete
+                  </Button>
+                )}
+              </div>
+            )}
+          </div>
+        </CardContent>
+      </Card>
+
+      {/* Edit Dialog */}
+      <Dialog open={isEditDialogOpen} onOpenChange={setIsEditDialogOpen}>
+        <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle>Edit Featured Athlete</DialogTitle>
+            <DialogDescription>Update athlete information and image</DialogDescription>
+          </DialogHeader>
+          
+          <div className="space-y-4">
+            <div className="grid grid-cols-2 gap-4">
+              <div>
+                <Label htmlFor="name">Name</Label>
+                <Input
+                  id="name"
+                  value={formData.name}
+                  onChange={(e) => setFormData(prev => ({ ...prev, name: e.target.value }))}
+                />
+              </div>
+              <div>
+                <Label htmlFor="discipline">Discipline</Label>
+                <Input
+                  id="discipline"
+                  value={formData.discipline}
+                  onChange={(e) => setFormData(prev => ({ ...prev, discipline: e.target.value }))}
+                />
+              </div>
+            </div>
+            
+            <div>
+              <Label htmlFor="achievements">Achievements</Label>
+              <Textarea
+                id="achievements"
+                value={formData.achievements}
+                onChange={(e) => setFormData(prev => ({ ...prev, achievements: e.target.value }))}
+              />
+            </div>
+            
+            <div>
+              <Label htmlFor="description">Description (Optional)</Label>
+              <Textarea
+                id="description"
+                value={formData.description}
+                onChange={(e) => setFormData(prev => ({ ...prev, description: e.target.value }))}
+              />
+            </div>
+            
+            <div>
+              <Label htmlFor="imageFile">Upload Image</Label>
+              <Input
+                id="imageFile"
+                type="file"
+                accept="image/*"
+                onChange={handleFileSelect}
+              />
+              <p className="text-xs text-gray-500 mt-1">Max 5MB. JPG, PNG, GIF, WebP supported</p>
+            </div>
+            
+            {imagePreview && (
+              <div>
+                <Label>Preview</Label>
+                <img src={imagePreview} alt="Preview" className="w-full h-32 object-cover rounded border" />
+              </div>
+            )}
+            
+            <div>
+              <Label htmlFor="imageUrl">Or Image URL</Label>
+              <Input
+                id="imageUrl"
+                value={formData.imageUrl}
+                onChange={(e) => setFormData(prev => ({ ...prev, imageUrl: e.target.value }))}
+              />
+            </div>
+            
+            <div className="flex justify-end gap-2 pt-4">
+              <Button variant="outline" onClick={() => setIsEditDialogOpen(false)}>Cancel</Button>
+              <Button 
+                onClick={() => handleSubmit(true)}
+                disabled={updateMutation.isPending}
               >
-                <Plus className="w-4 h-4 mr-2" />
-                Add Athlete
+                {updateMutation.isPending ? 'Updating...' : 'Update Athlete'}
               </Button>
             </div>
-          )}
-        </div>
+          </div>
+        </DialogContent>
+      </Dialog>
 
-        {/* Featured Athletes - Hover Expandable Card */}
-        <Card className="group bg-gradient-to-br from-white/95 to-blue-50/90 backdrop-blur-sm border-blue-200/50 transition-all duration-500 transform hover:scale-105 hover:shadow-2xl overflow-hidden">
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2 text-2xl text-slate-800">
-              <Star className="w-6 h-6 text-yellow-500" />
-              Featured Athletes
-            </CardTitle>
-            <CardDescription className="text-slate-600">
-              Celebrating our outstanding karate champions who represent the spirit and excellence of Namibian martial arts
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="transition-all duration-500">
-            {/* Condensed View - Show athlete count and highlight */}
-            <div className="group-hover:hidden">
-              <div className="bg-white rounded-lg border border-gray-200 p-6">
-                <div className="flex items-center justify-center mb-4">
-                  <Trophy className="w-12 h-12 text-yellow-500" />
-                </div>
-                <div className="text-center">
-                  <h3 className="font-bold text-lg text-gray-900 mb-2">Champion Athletes</h3>
-                  <p className="text-sm text-gray-600 mb-4">
-                    {featuredAthletes.length} featured athletes representing excellence in Namibian karate
-                  </p>
-                  <div className="flex flex-wrap justify-center gap-2 text-xs">
-                    {featuredAthletes.slice(0, 4).map((athlete, index) => (
-                      <Badge key={athlete.id} variant="secondary" className="bg-blue-100 text-blue-800">
-                        {athlete.name.split(' ')[0]}
-                      </Badge>
-                    ))}
-                    {featuredAthletes.length > 4 && (
-                      <Badge variant="secondary" className="bg-gray-100 text-gray-800">
-                        +{featuredAthletes.length - 4} more
-                      </Badge>
-                    )}
-                  </div>
-                </div>
+      {/* Add Dialog */}
+      <Dialog open={isAddDialogOpen} onOpenChange={setIsAddDialogOpen}>
+        <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle>Add Featured Athlete</DialogTitle>
+            <DialogDescription>Add a new featured athlete (Maximum 5 total)</DialogDescription>
+          </DialogHeader>
+          
+          <div className="space-y-4">
+            <div className="grid grid-cols-2 gap-4">
+              <div>
+                <Label htmlFor="add-name">Name</Label>
+                <Input
+                  id="add-name"
+                  value={formData.name}
+                  onChange={(e) => setFormData(prev => ({ ...prev, name: e.target.value }))}
+                />
               </div>
-              <div className="mt-4 text-center">
-                <p className="text-sm text-slate-600 italic">Hover to view all featured athletes</p>
+              <div>
+                <Label htmlFor="add-discipline">Discipline</Label>
+                <Input
+                  id="add-discipline"
+                  value={formData.discipline}
+                  onChange={(e) => setFormData(prev => ({ ...prev, discipline: e.target.value }))}
+                />
               </div>
             </div>
-
-            {/* Expanded View - Show all athletes in cards */}
-            <div className="hidden group-hover:block animate-in fade-in duration-500">
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                {featuredAthletes.map((athlete) => (
-                  <div 
-                    key={athlete.id}
-                    className="relative group/athlete bg-white rounded-lg border border-gray-200 p-4 hover:shadow-lg transition-all duration-200 cursor-pointer"
-                    onClick={() => handleAthleteClick(athlete)}
-                    data-testid={`athlete-card-${athlete.id}`}
-                  >
-                    {isAdminMode && (
-                      <div className="absolute -top-2 -right-2 flex gap-1 opacity-0 group-hover/athlete:opacity-100 transition-opacity">
-                        <Button
-                          size="sm"
-                          variant="secondary"
-                          className="rounded-full p-2 shadow-lg"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            handleEditAthlete(athlete);
-                          }}
-                          data-testid={`edit-athlete-${athlete.id}`}
-                        >
-                          <Edit3 className="w-3 h-3" />
-                        </Button>
-                        <Button
-                          size="sm"
-                          variant="destructive"
-                          className="rounded-full p-2 shadow-lg"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            handleDeleteAthlete(athlete.id, athlete.name);
-                          }}
-                          data-testid={`delete-athlete-${athlete.id}`}
-                        >
-                          <Trash2 className="w-3 h-3" />
-                        </Button>
-                      </div>
-                    )}
-
-                    {/* Athlete Avatar */}
-                    <div className="flex justify-center mb-3">
-                      <div className="w-16 h-16 rounded-full bg-gradient-to-br from-blue-500 to-blue-600 flex items-center justify-center text-white text-lg font-bold border-2 border-blue-300">
-                        {athlete.initials}
-                      </div>
-                    </div>
-
-                    {/* Athlete Details */}
-                    <div className="text-center">
-                      <h3 className="font-bold text-lg text-gray-900 mb-2">{athlete.name}</h3>
-                      <p className="text-sm text-gray-600 mb-3">{athlete.achievement}</p>
-                      <div className="flex flex-wrap justify-center gap-1 mb-3">
-                        <Badge variant="outline" className="text-xs px-2 py-1">
-                          {athlete.discipline}
-                        </Badge>
-                        {athlete.rank && (
-                          <Badge variant="outline" className={`text-xs px-2 py-1 ${getBeltColor(athlete.rank)}`}>
-                            {athlete.rank}
-                          </Badge>
-                        )}
-                      </div>
-                      <div className="text-xs text-gray-500 space-y-1">
-                        {athlete.club && (
-                          <div><strong>Club:</strong> {athlete.club}</div>
-                        )}
-                        {athlete.region && (
-                          <div><strong>Region:</strong> {athlete.region}</div>
-                        )}
-                      </div>
-                      <div className="mt-3 px-2 py-1 bg-blue-50 rounded text-xs text-blue-700">
-                        Click for full profile
-                      </div>
-                    </div>
-                  </div>
-                ))}
-              </div>
+            
+            <div>
+              <Label htmlFor="add-achievements">Achievements</Label>
+              <Textarea
+                id="add-achievements"
+                value={formData.achievements}
+                onChange={(e) => setFormData(prev => ({ ...prev, achievements: e.target.value }))}
+              />
             </div>
-          </CardContent>
-        </Card>
-
-
-        {/* Athlete Detail Modal */}
-        <Dialog open={isDetailViewOpen} onOpenChange={setIsDetailViewOpen}>
-          <DialogContent className="max-w-2xl">
-            {selectedAthlete && (
-              <>
-                <DialogHeader>
-                  <div className="flex items-center gap-4">
-                    <div className="w-20 h-20 rounded-full bg-gradient-to-br from-blue-500 to-blue-600 flex items-center justify-center text-white text-2xl font-bold border-4 border-blue-300">
-                      {selectedAthlete.initials}
-                    </div>
-                    <div>
-                      <DialogTitle className="text-2xl">{selectedAthlete.name}</DialogTitle>
-                      <DialogDescription className="text-lg text-gray-600">
-                        Featured Athlete Profile
-                      </DialogDescription>
-                    </div>
-                  </div>
-                </DialogHeader>
-                
-                <div className="space-y-6">
-                  {/* Achievement Badges */}
-                  <div className="flex flex-wrap gap-2">
-                    <Badge variant="outline" className="px-3 py-1">{selectedAthlete.discipline}</Badge>
-                    {selectedAthlete.rank && (
-                      <Badge variant="outline" className={`px-3 py-1 ${getBeltColor(selectedAthlete.rank)}`}>
-                        {selectedAthlete.rank}
-                      </Badge>
-                    )}
-                    <Badge variant="secondary" className="px-3 py-1 bg-yellow-100 text-yellow-800">
-                      {selectedAthlete.achievement}
-                    </Badge>
-                  </div>
-
-                  {/* Athlete Details */}
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    {selectedAthlete.club && (
-                      <div className="p-3 bg-green-50 rounded-lg border border-green-100">
-                        <div className="text-sm text-green-700 font-medium">Club/Team</div>
-                        <div className="text-gray-900">{selectedAthlete.club}</div>
-                      </div>
-                    )}
-                    {selectedAthlete.region && (
-                      <div className="p-3 bg-amber-50 rounded-lg border border-amber-100">
-                        <div className="text-sm text-amber-700 font-medium">Region</div>
-                        <div className="text-gray-900">{selectedAthlete.region}</div>
-                      </div>
-                    )}
-                    <div className="p-3 bg-green-50 rounded-lg border border-green-100">
-                      <div className="text-sm text-green-700 font-medium">Discipline</div>
-                      <div className="text-gray-900">{selectedAthlete.discipline}</div>
-                    </div>
-                    <div className="p-3 bg-amber-50 rounded-lg border border-amber-100">
-                      <div className="text-sm text-amber-700 font-medium">Achievement</div>
-                      <div className="text-gray-900">{selectedAthlete.achievement}</div>
-                    </div>
-                  </div>
-
-                  {/* Biography */}
-                  {selectedAthlete.fullBio && (
-                    <div>
-                      <h4 className="font-semibold text-gray-900 mb-3 flex items-center gap-2">
-                        <Star className="w-5 h-5 text-yellow-500" />
-                        Athlete Biography
-                      </h4>
-                      <p className="text-gray-700 leading-relaxed text-justify">
-                        {selectedAthlete.fullBio}
-                      </p>
-                    </div>
-                  )}
-                </div>
-              </>
+            
+            <div>
+              <Label htmlFor="add-description">Description (Optional)</Label>
+              <Textarea
+                id="add-description"
+                value={formData.description}
+                onChange={(e) => setFormData(prev => ({ ...prev, description: e.target.value }))}
+              />
+            </div>
+            
+            <div>
+              <Label htmlFor="add-imageFile">Upload Image</Label>
+              <Input
+                id="add-imageFile"
+                type="file"
+                accept="image/*"
+                onChange={handleFileSelect}
+              />
+              <p className="text-xs text-gray-500 mt-1">Max 5MB. JPG, PNG, GIF, WebP supported</p>
+            </div>
+            
+            {imagePreview && (
+              <div>
+                <Label>Preview</Label>
+                <img src={imagePreview} alt="Preview" className="w-full h-32 object-cover rounded border" />
+              </div>
             )}
-          </DialogContent>
-        </Dialog>
-
-        {/* Edit Athlete Dialog */}
-        <Dialog open={isEditDialogOpen} onOpenChange={setIsEditDialogOpen}>
-          <DialogContent className="max-w-2xl">
-            <DialogHeader>
-              <DialogTitle>Edit Athlete: {selectedAthlete?.name}</DialogTitle>
-              <DialogDescription>
-                Update athlete information and achievements.
-              </DialogDescription>
-            </DialogHeader>
-            <div className="space-y-4 py-4">
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div>
-                  <Label htmlFor="name">Name *</Label>
-                  <Input
-                    id="name"
-                    value={editForm.name || ''}
-                    onChange={(e) => setEditForm(prev => ({ ...prev, name: e.target.value }))}
-                    placeholder="Full name"
-                  />
-                </div>
-                <div>
-                  <Label htmlFor="discipline">Discipline *</Label>
-                  <Input
-                    id="discipline"
-                    value={editForm.discipline || ''}
-                    onChange={(e) => setEditForm(prev => ({ ...prev, discipline: e.target.value }))}
-                    placeholder="e.g., Kumite +84kg"
-                  />
-                </div>
-              </div>
-              <div>
-                <Label htmlFor="achievement">Achievement *</Label>
-                <Input
-                  id="achievement"
-                  value={editForm.achievement || ''}
-                  onChange={(e) => setEditForm(prev => ({ ...prev, achievement: e.target.value }))}
-                  placeholder="e.g., National Champion 2024"
-                />
-              </div>
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                <div>
-                  <Label htmlFor="region">Region</Label>
-                  <Input
-                    id="region"
-                    value={editForm.region || ''}
-                    onChange={(e) => setEditForm(prev => ({ ...prev, region: e.target.value }))}
-                    placeholder="e.g., Khomas"
-                  />
-                </div>
-                <div>
-                  <Label htmlFor="club">Club</Label>
-                  <Input
-                    id="club"
-                    value={editForm.club || ''}
-                    onChange={(e) => setEditForm(prev => ({ ...prev, club: e.target.value }))}
-                    placeholder="e.g., Windhoek Karate Club"
-                  />
-                </div>
-                <div>
-                  <Label htmlFor="rank">Rank</Label>
-                  <Input
-                    id="rank"
-                    value={editForm.rank || ''}
-                    onChange={(e) => setEditForm(prev => ({ ...prev, rank: e.target.value }))}
-                    placeholder="e.g., Shodan (1st Dan)"
-                  />
-                </div>
-              </div>
-              <div>
-                <Label htmlFor="fullBio">Biography</Label>
-                <Textarea
-                  id="fullBio"
-                  value={editForm.fullBio || ''}
-                  onChange={(e) => setEditForm(prev => ({ ...prev, fullBio: e.target.value }))}
-                  placeholder="Full biography and background"
-                  rows={3}
-                />
-              </div>
-              <div className="flex justify-end gap-2 pt-4">
-                <Button variant="outline" onClick={() => setIsEditDialogOpen(false)}>
-                  Cancel
-                </Button>
-                <Button onClick={handleSaveEdit}>
-                  Save Changes
-                </Button>
-              </div>
+            
+            <div>
+              <Label htmlFor="add-imageUrl">Or Image URL</Label>
+              <Input
+                id="add-imageUrl"
+                value={formData.imageUrl}
+                onChange={(e) => setFormData(prev => ({ ...prev, imageUrl: e.target.value }))}
+              />
             </div>
-          </DialogContent>
-        </Dialog>
-
-        {/* Create Athlete Dialog */}
-        <Dialog open={isCreateDialogOpen} onOpenChange={setIsCreateDialogOpen}>
-          <DialogContent className="max-w-2xl">
-            <DialogHeader>
-              <DialogTitle>Add New Featured Athlete</DialogTitle>
-              <DialogDescription>
-                Add a new athlete to the featured athletes carousel.
-              </DialogDescription>
-            </DialogHeader>
-            <div className="space-y-4 py-4">
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div>
-                  <Label htmlFor="new-name">Name *</Label>
-                  <Input
-                    id="new-name"
-                    value={editForm.name || ''}
-                    onChange={(e) => setEditForm(prev => ({ ...prev, name: e.target.value }))}
-                    placeholder="Full name"
-                  />
-                </div>
-                <div>
-                  <Label htmlFor="new-discipline">Discipline *</Label>
-                  <Input
-                    id="new-discipline"
-                    value={editForm.discipline || ''}
-                    onChange={(e) => setEditForm(prev => ({ ...prev, discipline: e.target.value }))}
-                    placeholder="e.g., Kumite +84kg"
-                  />
-                </div>
-              </div>
-              <div>
-                <Label htmlFor="new-achievement">Achievement *</Label>
-                <Input
-                  id="new-achievement"
-                  value={editForm.achievement || ''}
-                  onChange={(e) => setEditForm(prev => ({ ...prev, achievement: e.target.value }))}
-                  placeholder="e.g., National Champion 2024"
-                />
-              </div>
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                <div>
-                  <Label htmlFor="new-region">Region</Label>
-                  <Input
-                    id="new-region"
-                    value={editForm.region || ''}
-                    onChange={(e) => setEditForm(prev => ({ ...prev, region: e.target.value }))}
-                    placeholder="e.g., Khomas"
-                  />
-                </div>
-                <div>
-                  <Label htmlFor="new-club">Club</Label>
-                  <Input
-                    id="new-club"
-                    value={editForm.club || ''}
-                    onChange={(e) => setEditForm(prev => ({ ...prev, club: e.target.value }))}
-                    placeholder="e.g., Windhoek Karate Club"
-                  />
-                </div>
-                <div>
-                  <Label htmlFor="new-rank">Rank</Label>
-                  <Input
-                    id="new-rank"
-                    value={editForm.rank || ''}
-                    onChange={(e) => setEditForm(prev => ({ ...prev, rank: e.target.value }))}
-                    placeholder="e.g., Shodan (1st Dan)"
-                  />
-                </div>
-              </div>
-              <div>
-                <Label htmlFor="new-fullBio">Biography</Label>
-                <Textarea
-                  id="new-fullBio"
-                  value={editForm.fullBio || ''}
-                  onChange={(e) => setEditForm(prev => ({ ...prev, fullBio: e.target.value }))}
-                  placeholder="Full biography and background"
-                  rows={3}
-                />
-              </div>
-              <div className="flex justify-end gap-2 pt-4">
-                <Button variant="outline" onClick={() => setIsCreateDialogOpen(false)}>
-                  Cancel
-                </Button>
-                <Button onClick={handleCreateAthlete}>
-                  Add Athlete
-                </Button>
-              </div>
+            
+            <div className="flex justify-end gap-2 pt-4">
+              <Button variant="outline" onClick={() => setIsAddDialogOpen(false)}>Cancel</Button>
+              <Button 
+                onClick={() => handleSubmit(false)}
+                disabled={addMutation.isPending || displayAthletes.length >= 5}
+              >
+                {addMutation.isPending ? 'Adding...' : 'Add Athlete'}
+              </Button>
             </div>
-          </DialogContent>
-        </Dialog>
-      </div>
-    </section>
+          </div>
+        </DialogContent>
+      </Dialog>
+    </>
   );
 }
