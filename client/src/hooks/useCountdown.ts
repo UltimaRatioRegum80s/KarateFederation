@@ -69,7 +69,7 @@ export function useCountdown(targetDate: string): CountdownResult {
           target = new Date(dateToProcess);
         }
         
-        console.log('Processing date:', targetDate, '-> parsed as:', target);
+        // console.log('Processing date:', targetDate, '-> parsed as:', target);
       } catch (error) {
         // Fallback to direct parsing
         console.error('Date parsing error:', error);

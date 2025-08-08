@@ -343,6 +343,7 @@ export default function AdminEvents({ isAdminMode }: AdminEventsProps) {
                           <SelectItem value="Training">Training</SelectItem>
                           <SelectItem value="International">International</SelectItem>
                           <SelectItem value="Seminar">Seminar</SelectItem>
+                          <SelectItem value="N.A.">N.A.</SelectItem>
                         </SelectContent>
                       </Select>
                       {createEventForm.formState.errors.type && (
@@ -536,6 +537,7 @@ export default function AdminEvents({ isAdminMode }: AdminEventsProps) {
                           <SelectItem value="Training">Training</SelectItem>
                           <SelectItem value="International">International</SelectItem>
                           <SelectItem value="Seminar">Seminar</SelectItem>
+                          <SelectItem value="N.A.">N.A.</SelectItem>
                         </SelectContent>
                       </Select>
                     </div>
