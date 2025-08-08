@@ -127,12 +127,49 @@ export default function AdminEvents({ isAdminMode }: AdminEventsProps) {
   const handleCreateEvent = (data: InsertEvent) => {
     console.log('Form data before mutation:', data);
     console.log('Form errors:', createEventForm.formState.errors);
-    createMutation.mutate(data);
+    
+    // Fix date format to ensure it uses current year if no year is specified
+    const processedData = {
+      ...data,
+      date: formatEventDate(data.date)
+    };
+    console.log('Processed event data:', processedData);
+    
+    createMutation.mutate(processedData);
+  };
+
+  // Helper function to fix date format
+  const formatEventDate = (dateStr: string): string => {
+    // If date already has a year (4 digits), return as is
+    if (/\b(20\d{2}|19\d{2})\b/.test(dateStr)) {
+      return dateStr;
+    }
+    
+    // If date is like "November 22" or "Nov 22", add current year
+    const currentYear = new Date().getFullYear();
+    
+    // Handle formats like "November 22", "Nov 22", "22 November", etc.
+    const monthDayPattern = /^(\w+)\s+(\d{1,2})$/; // "November 22"
+    const dayMonthPattern = /^(\d{1,2})\s+(\w+)$/; // "22 November"
+    
+    if (monthDayPattern.test(dateStr.trim())) {
+      return `${dateStr.trim()}, ${currentYear}`;
+    } else if (dayMonthPattern.test(dateStr.trim())) {
+      return `${dateStr.trim()} ${currentYear}`;
+    }
+    
+    // For other formats, try to append current year
+    return `${dateStr.trim()}, ${currentYear}`;
   };
 
   const handleEditEvent = (data: InsertEvent) => {
     if (selectedEvent) {
-      updateMutation.mutate({ id: selectedEvent.id, data });
+      // Fix date format for edit as well
+      const processedData = {
+        ...data,
+        date: formatEventDate(data.date)
+      };
+      updateMutation.mutate({ id: selectedEvent.id, data: processedData });
     }
   };
 
