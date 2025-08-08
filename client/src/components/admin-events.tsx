@@ -472,6 +472,7 @@ export default function AdminEvents({ isAdminMode }: AdminEventsProps) {
                   )}
                 </div>
                 {/* Show register button for all event types except N.A. */}
+                {console.log('Event debug:', event.title, 'Type:', event.type, 'Show button:', event.type !== 'N.A.')}
                 {event.type !== 'N.A.' && (
                   <Button className={`w-full ${event.buttonColor || 'bg-blue-600 hover:bg-blue-700 text-white'}`}>
                     Register Now
