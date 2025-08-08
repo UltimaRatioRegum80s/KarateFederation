@@ -62,12 +62,17 @@ export default function AdminEvents({ isAdminMode }: AdminEventsProps) {
 
   const createMutation = useMutation({
     mutationFn: async (data: InsertEvent) => {
+      console.log('Sending event data:', data);
       const response = await fetch('/api/events', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(data)
       });
-      if (!response.ok) throw new Error('Failed to create event');
+      if (!response.ok) {
+        const errorData = await response.text();
+        console.error('Server error response:', errorData);
+        throw new Error(`Failed to create event: ${response.status} - ${errorData}`);
+      }
       return response.json();
     },
     onSuccess: () => {
@@ -77,6 +82,7 @@ export default function AdminEvents({ isAdminMode }: AdminEventsProps) {
       toast({ title: 'Success', description: 'Event created successfully' });
     },
     onError: (error: Error) => {
+      console.error('Create event error:', error);
       toast({ title: 'Error', description: error.message, variant: 'destructive' });
     }
   });
@@ -119,6 +125,8 @@ export default function AdminEvents({ isAdminMode }: AdminEventsProps) {
   });
 
   const handleCreateEvent = (data: InsertEvent) => {
+    console.log('Form data before mutation:', data);
+    console.log('Form errors:', createEventForm.formState.errors);
     createMutation.mutate(data);
   };
 
@@ -270,17 +278,26 @@ export default function AdminEvents({ isAdminMode }: AdminEventsProps) {
                     <div>
                       <Label htmlFor="title">Event Title *</Label>
                       <Input {...createEventForm.register('title')} placeholder="Event name" />
+                      {createEventForm.formState.errors.title && (
+                        <p className="text-sm text-red-500 mt-1">{createEventForm.formState.errors.title.message}</p>
+                      )}
                     </div>
                     <div>
                       <Label htmlFor="date">Date *</Label>
                       <Input {...createEventForm.register('date')} placeholder="July 2-6, 2025" />
+                      {createEventForm.formState.errors.date && (
+                        <p className="text-sm text-red-500 mt-1">{createEventForm.formState.errors.date.message}</p>
+                      )}
                     </div>
                   </div>
                   
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div>
                       <Label htmlFor="type">Event Type *</Label>
-                      <Select onValueChange={(value) => createEventForm.setValue('type', value)}>
+                      <Select 
+                        value={createEventForm.watch('type')}
+                        onValueChange={(value) => createEventForm.setValue('type', value)}
+                      >
                         <SelectTrigger>
                           <SelectValue placeholder="Select type" />
                         </SelectTrigger>
@@ -291,6 +308,9 @@ export default function AdminEvents({ isAdminMode }: AdminEventsProps) {
                           <SelectItem value="Seminar">Seminar</SelectItem>
                         </SelectContent>
                       </Select>
+                      {createEventForm.formState.errors.type && (
+                        <p className="text-sm text-red-500 mt-1">{createEventForm.formState.errors.type.message}</p>
+                      )}
                     </div>
                     <div>
                       <Label htmlFor="venue">Venue</Label>
@@ -301,6 +321,9 @@ export default function AdminEvents({ isAdminMode }: AdminEventsProps) {
                   <div>
                     <Label htmlFor="description">Description *</Label>
                     <Textarea {...createEventForm.register('description')} rows={3} placeholder="Event description" />
+                    {createEventForm.formState.errors.description && (
+                      <p className="text-sm text-red-500 mt-1">{createEventForm.formState.errors.description.message}</p>
+                    )}
                   </div>
 
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
