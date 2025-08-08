@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import React from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -30,7 +31,7 @@ export default function AdminEvents({ isAdminMode }: AdminEventsProps) {
   const { toast } = useToast();
   const queryClient = useQueryClient();
 
-  const { data: events, isLoading } = useQuery({
+  const { data: eventsData, isLoading } = useQuery({
     queryKey: ['/api/events'],
     queryFn: async (): Promise<Event[]> => {
       const response = await fetch('/api/events');
@@ -38,6 +39,16 @@ export default function AdminEvents({ isAdminMode }: AdminEventsProps) {
       return response.json();
     }
   });
+
+  // Sort events chronologically (nearest events first) as frontend backup
+  const events = React.useMemo(() => {
+    if (!eventsData) return [];
+    return [...eventsData].sort((a, b) => {
+      const dateA = new Date(a.date);
+      const dateB = new Date(b.date);
+      return dateA.getTime() - dateB.getTime();
+    });
+  }, [eventsData]);
 
   const createEventForm = useForm<InsertEvent>({
     resolver: zodResolver(insertEventSchema),

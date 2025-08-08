@@ -594,7 +594,13 @@ export class MemStorage implements IStorage {
   }
 
   async getAllEvents(): Promise<Event[]> {
-    return Array.from(this.events.values());
+    const events = Array.from(this.events.values());
+    // Sort events chronologically by date
+    return events.sort((a, b) => {
+      const dateA = new Date(a.date);
+      const dateB = new Date(b.date);
+      return dateA.getTime() - dateB.getTime();
+    });
   }
 
   async getEvent(id: string): Promise<Event | undefined> {
