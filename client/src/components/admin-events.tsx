@@ -471,10 +471,10 @@ export default function AdminEvents({ isAdminMode }: AdminEventsProps) {
                     </div>
                   )}
                 </div>
-                {/* Only show button if event type is not N.A. */}
+                {/* Show register button for all event types except N.A. */}
                 {event.type !== 'N.A.' && (
-                  <Button className={`w-full ${event.buttonColor}`}>
-                    {event.registrationOpen ? 'Register Now' : 'Learn More'}
+                  <Button className={`w-full ${event.buttonColor || 'bg-blue-600 hover:bg-blue-700 text-white'}`}>
+                    Register Now
                   </Button>
                 )}
               </CardContent>
