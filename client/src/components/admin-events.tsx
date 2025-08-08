@@ -471,9 +471,12 @@ export default function AdminEvents({ isAdminMode }: AdminEventsProps) {
                     </div>
                   )}
                 </div>
-                <Button className={`w-full ${event.buttonColor}`}>
-                  {event.registrationOpen ? 'Register Now' : 'Learn More'}
-                </Button>
+                {/* Only show button if event type is not N.A. */}
+                {event.type !== 'N.A.' && (
+                  <Button className={`w-full ${event.buttonColor}`}>
+                    {event.registrationOpen ? 'Register Now' : 'Learn More'}
+                  </Button>
+                )}
               </CardContent>
             </Card>
           ))}
