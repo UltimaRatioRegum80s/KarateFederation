@@ -472,11 +472,19 @@ export default function AdminEvents({ isAdminMode }: AdminEventsProps) {
                   )}
                 </div>
                 {/* Show register button for all event types except N.A. */}
-                {console.log('Event debug:', event.title, 'Type:', event.type, 'Show button:', event.type !== 'N.A.')}
                 {event.type !== 'N.A.' && (
-                  <Button className={`w-full ${event.buttonColor || 'bg-blue-600 hover:bg-blue-700 text-white'}`}>
-                    Register Now
-                  </Button>
+                  <div className="mt-4">
+                    <Button 
+                      className="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-3 px-6 rounded-lg shadow-md hover:shadow-lg transition-all duration-200"
+                      data-testid={`button-register-${event.id}`}
+                      onClick={() => {
+                        console.log('Register button clicked for:', event.title);
+                        // TODO: Implement registration logic
+                      }}
+                    >
+                      Register Now
+                    </Button>
+                  </div>
                 )}
               </CardContent>
             </Card>
