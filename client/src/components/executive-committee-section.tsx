@@ -34,7 +34,7 @@ export default function ExecutiveCommitteeSection({ isAdminMode, backgroundImage
   const [executiveCommittee, setExecutiveCommittee] = useState<ExecutiveMember[]>([
     {
       id: '1',
-      name: 'Darrius Mostert',
+      name: 'De Wet Moolman',
       position: 'President',
       term: '2022-2026',
       initials: 'DM'
