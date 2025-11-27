@@ -9,13 +9,26 @@ import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { Badge } from '@/components/ui/badge';
+import { Checkbox } from '@/components/ui/checkbox';
 import { useToast } from '@/hooks/use-toast';
 
 import { Event, InsertEvent, insertEventSchema } from '@shared/schema';
-import { Calendar, MapPin, Users, Plus, Edit3, Image, Settings, Clock, FileText, Globe, Trash2, ChevronLeft, ChevronRight } from 'lucide-react';
+import { Calendar, MapPin, Users, Plus, Edit3, Image, Settings, Clock, FileText, Globe, Trash2, ChevronLeft, ChevronRight, User, Mail, Phone, Award } from 'lucide-react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { CountdownTimer } from '@/components/countdown-timer';
+import { z } from 'zod';
+
+const quickRegistrationSchema = z.object({
+  firstName: z.string().min(1, "First name is required"),
+  lastName: z.string().min(1, "Last name is required"),
+  email: z.string().email("Valid email is required"),
+  phone: z.string().optional(),
+  categories: z.array(z.string()).min(1, "Please select at least one category"),
+  notes: z.string().optional(),
+});
+
+type QuickRegistration = z.infer<typeof quickRegistrationSchema>;
 
 interface MonthGroup {
   monthKey: string;
@@ -32,6 +45,9 @@ export default function AdminEvents({ isAdminMode }: AdminEventsProps) {
   const [isCreateDialogOpen, setIsCreateDialogOpen] = useState(false);
   const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
   const [isImageDialogOpen, setIsImageDialogOpen] = useState(false);
+  const [isRegistrationDialogOpen, setIsRegistrationDialogOpen] = useState(false);
+  const [registrationEvent, setRegistrationEvent] = useState<Event | null>(null);
+  const [selectedCategories, setSelectedCategories] = useState<string[]>([]);
   const [selectedImageFile, setSelectedImageFile] = useState<File | null>(null);
   const [imagePreview, setImagePreview] = useState<string | null>(null);
   const [viewMode, setViewMode] = useState<'year' | 'month'>('year');
@@ -238,6 +254,77 @@ export default function AdminEvents({ isAdminMode }: AdminEventsProps) {
   const editEventForm = useForm<InsertEvent>({
     resolver: zodResolver(insertEventSchema)
   });
+
+  const registrationForm = useForm<QuickRegistration>({
+    resolver: zodResolver(quickRegistrationSchema),
+    defaultValues: {
+      firstName: '',
+      lastName: '',
+      email: '',
+      phone: '',
+      categories: [],
+      notes: '',
+    }
+  });
+
+  const registrationMutation = useMutation({
+    mutationFn: async (data: QuickRegistration & { eventId: string; eventTitle: string }) => {
+      const response = await fetch('/api/event-registrations/quick', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data)
+      });
+      if (!response.ok) {
+        const errorData = await response.text();
+        throw new Error(`Failed to register: ${errorData}`);
+      }
+      return response.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/events'] });
+      setIsRegistrationDialogOpen(false);
+      setRegistrationEvent(null);
+      setSelectedCategories([]);
+      registrationForm.reset();
+      toast({ 
+        title: 'Registration Successful!', 
+        description: 'You have been registered for this event. A confirmation email will be sent shortly.' 
+      });
+    },
+    onError: (error: Error) => {
+      toast({ 
+        title: 'Registration Failed', 
+        description: error.message, 
+        variant: 'destructive' 
+      });
+    }
+  });
+
+  const handleRegistration = (data: QuickRegistration) => {
+    if (registrationEvent) {
+      registrationMutation.mutate({
+        ...data,
+        categories: selectedCategories,
+        eventId: registrationEvent.id,
+        eventTitle: registrationEvent.title
+      });
+    }
+  };
+
+  const openRegistrationDialog = (event: Event) => {
+    setRegistrationEvent(event);
+    setSelectedCategories([]);
+    registrationForm.reset();
+    setIsRegistrationDialogOpen(true);
+  };
+
+  const toggleCategory = (category: string) => {
+    setSelectedCategories(prev => 
+      prev.includes(category) 
+        ? prev.filter(c => c !== category)
+        : [...prev, category]
+    );
+  };
 
   const createMutation = useMutation({
     mutationFn: async (data: InsertEvent) => {
@@ -746,16 +833,24 @@ export default function AdminEvents({ isAdminMode }: AdminEventsProps) {
                         </div>
                       )}
                     </div>
-                    {event.type !== 'N.A.' && (
+                    {event.type !== 'N.A.' && event.registrationOpen && (
                       <div className="mt-4">
                         <Button 
                           className="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-3 px-6 rounded-lg shadow-md hover:shadow-lg transition-all duration-200"
                           data-testid={`button-register-${event.id}`}
-                          onClick={() => {
-                            console.log('Register button clicked for:', event.title);
-                          }}
+                          onClick={() => openRegistrationDialog(event)}
                         >
                           Register Now
+                        </Button>
+                      </div>
+                    )}
+                    {event.type !== 'N.A.' && !event.registrationOpen && (
+                      <div className="mt-4">
+                        <Button 
+                          className="w-full bg-gray-400 text-white font-semibold py-3 px-6 rounded-lg cursor-not-allowed"
+                          disabled
+                        >
+                          Registration Closed
                         </Button>
                       </div>
                     )}
@@ -839,16 +934,24 @@ export default function AdminEvents({ isAdminMode }: AdminEventsProps) {
                       </div>
                     )}
                   </div>
-                  {event.type !== 'N.A.' && (
+                  {event.type !== 'N.A.' && event.registrationOpen && (
                     <div className="mt-4">
                       <Button 
                         className="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-3 px-6 rounded-lg shadow-md hover:shadow-lg transition-all duration-200"
                         data-testid={`button-register-${event.id}`}
-                        onClick={() => {
-                          console.log('Register button clicked for:', event.title);
-                        }}
+                        onClick={() => openRegistrationDialog(event)}
                       >
                         Register Now
+                      </Button>
+                    </div>
+                  )}
+                  {event.type !== 'N.A.' && !event.registrationOpen && (
+                    <div className="mt-4">
+                      <Button 
+                        className="w-full bg-gray-400 text-white font-semibold py-3 px-6 rounded-lg cursor-not-allowed"
+                        disabled
+                      >
+                        Registration Closed
                       </Button>
                     </div>
                   )}
@@ -1084,6 +1187,201 @@ export default function AdminEvents({ isAdminMode }: AdminEventsProps) {
                 </Button>
               </div>
             </div>
+          </DialogContent>
+        </Dialog>
+
+        {/* Event Registration Dialog */}
+        <Dialog open={isRegistrationDialogOpen} onOpenChange={setIsRegistrationDialogOpen}>
+          <DialogContent className="max-w-lg max-h-[90vh] overflow-y-auto" data-testid="registration-dialog">
+            <DialogHeader>
+              <DialogTitle className="flex items-center gap-2">
+                <Award className="w-5 h-5 text-blue-600" />
+                Event Registration
+              </DialogTitle>
+              <DialogDescription>
+                Register for this event by filling out the form below.
+              </DialogDescription>
+            </DialogHeader>
+
+            {registrationEvent && (
+              <div className="space-y-6">
+                {/* Event Summary Card */}
+                <div className="bg-gradient-to-br from-blue-50 to-indigo-50 rounded-lg p-4 border border-blue-100">
+                  <h3 className="font-bold text-lg text-blue-900" data-testid="registration-event-title">
+                    {registrationEvent.title}
+                  </h3>
+                  <div className="mt-2 space-y-1 text-sm text-gray-600">
+                    <div className="flex items-center gap-2">
+                      <Calendar className="w-4 h-4" />
+                      <span>{registrationEvent.date}</span>
+                    </div>
+                    {registrationEvent.venue && (
+                      <div className="flex items-center gap-2">
+                        <MapPin className="w-4 h-4" />
+                        <span>{registrationEvent.venue}</span>
+                      </div>
+                    )}
+                    <Badge variant="outline" className="mt-2">
+                      {registrationEvent.type}
+                    </Badge>
+                  </div>
+                </div>
+
+                {/* Registration Form */}
+                <div className="space-y-4">
+                  <div className="grid grid-cols-2 gap-4">
+                    <div>
+                      <Label htmlFor="firstName" className="flex items-center gap-1">
+                        <User className="w-3 h-3" />
+                        First Name *
+                      </Label>
+                      <Input 
+                        id="firstName"
+                        {...registrationForm.register('firstName')} 
+                        placeholder="Enter first name"
+                        data-testid="input-first-name"
+                      />
+                      {registrationForm.formState.errors.firstName && (
+                        <p className="text-sm text-red-500 mt-1">{registrationForm.formState.errors.firstName.message}</p>
+                      )}
+                    </div>
+                    <div>
+                      <Label htmlFor="lastName" className="flex items-center gap-1">
+                        <User className="w-3 h-3" />
+                        Last Name *
+                      </Label>
+                      <Input 
+                        id="lastName"
+                        {...registrationForm.register('lastName')} 
+                        placeholder="Enter last name"
+                        data-testid="input-last-name"
+                      />
+                      {registrationForm.formState.errors.lastName && (
+                        <p className="text-sm text-red-500 mt-1">{registrationForm.formState.errors.lastName.message}</p>
+                      )}
+                    </div>
+                  </div>
+
+                  <div>
+                    <Label htmlFor="email" className="flex items-center gap-1">
+                      <Mail className="w-3 h-3" />
+                      Email Address *
+                    </Label>
+                    <Input 
+                      id="email"
+                      type="email"
+                      {...registrationForm.register('email')} 
+                      placeholder="Enter your email"
+                      data-testid="input-email"
+                    />
+                    {registrationForm.formState.errors.email && (
+                      <p className="text-sm text-red-500 mt-1">{registrationForm.formState.errors.email.message}</p>
+                    )}
+                  </div>
+
+                  <div>
+                    <Label htmlFor="phone" className="flex items-center gap-1">
+                      <Phone className="w-3 h-3" />
+                      Phone Number (Optional)
+                    </Label>
+                    <Input 
+                      id="phone"
+                      {...registrationForm.register('phone')} 
+                      placeholder="Enter phone number"
+                      data-testid="input-phone"
+                    />
+                  </div>
+
+                  {/* Category Selection */}
+                  <div>
+                    <Label className="flex items-center gap-1 mb-3">
+                      <Award className="w-3 h-3" />
+                      Select Categories * (choose at least one)
+                    </Label>
+                    <div className="grid grid-cols-2 gap-3">
+                      {['Kata', 'Kumite', 'Team Kata', 'Team Kumite'].map((category) => {
+                        const categoryKey = category.toLowerCase().replace(' ', '_');
+                        const isSelected = selectedCategories.includes(categoryKey);
+                        return (
+                          <div 
+                            key={category}
+                            className={`flex items-center gap-2 p-3 rounded-lg border cursor-pointer transition-all ${
+                              isSelected
+                                ? 'bg-blue-50 border-blue-500 text-blue-700'
+                                : 'bg-white border-gray-200 hover:border-blue-300'
+                            }`}
+                            onClick={() => toggleCategory(categoryKey)}
+                            data-testid={`checkbox-category-${category.toLowerCase().replace(' ', '-')}`}
+                          >
+                            <div className="w-4 h-4 rounded border flex items-center justify-center" style={{
+                              backgroundColor: isSelected ? '#3b82f6' : 'white',
+                              borderColor: isSelected ? '#3b82f6' : '#d1d5db'
+                            }}>
+                              {isSelected && (
+                                <svg className="w-3 h-3 text-white" fill="none" strokeWidth="2" stroke="currentColor" viewBox="0 0 24 24">
+                                  <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
+                                </svg>
+                              )}
+                            </div>
+                            <span className="font-medium">{category}</span>
+                          </div>
+                        );
+                      })}
+                    </div>
+                    {selectedCategories.length === 0 && registrationForm.formState.isSubmitted && (
+                      <p className="text-sm text-red-500 mt-2">Please select at least one category</p>
+                    )}
+                  </div>
+
+                  <div>
+                    <Label htmlFor="notes">Additional Notes (Optional)</Label>
+                    <Textarea 
+                      id="notes"
+                      {...registrationForm.register('notes')} 
+                      placeholder="Any additional information or special requirements..."
+                      rows={3}
+                      data-testid="input-notes"
+                    />
+                  </div>
+
+                  <div className="flex justify-end gap-3 pt-4 border-t">
+                    <Button 
+                      type="button" 
+                      variant="outline" 
+                      onClick={() => {
+                        setIsRegistrationDialogOpen(false);
+                        setRegistrationEvent(null);
+                        setSelectedCategories([]);
+                        registrationForm.reset();
+                      }}
+                      data-testid="button-cancel-registration"
+                    >
+                      Cancel
+                    </Button>
+                    <Button 
+                      type="button" 
+                      className="bg-blue-600 hover:bg-blue-700"
+                      disabled={registrationMutation.isPending || selectedCategories.length === 0}
+                      onClick={async () => {
+                        const isValid = await registrationForm.trigger();
+                        if (isValid && registrationEvent) {
+                          const data = registrationForm.getValues();
+                          registrationMutation.mutate({
+                            ...data,
+                            categories: selectedCategories,
+                            eventId: registrationEvent.id,
+                            eventTitle: registrationEvent.title
+                          });
+                        }
+                      }}
+                      data-testid="button-submit-registration"
+                    >
+                      {registrationMutation.isPending ? 'Submitting...' : 'Complete Registration'}
+                    </Button>
+                  </div>
+                </div>
+              </div>
+            )}
           </DialogContent>
         </Dialog>
     </div>

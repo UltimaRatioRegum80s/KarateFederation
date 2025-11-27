@@ -67,6 +67,20 @@ export const eventRegistrations = pgTable("event_registrations", {
   uniqueRegistration: unique().on(table.eventId, table.athleteId),
 }));
 
+export const quickEventRegistrations = pgTable("quick_event_registrations", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  eventId: varchar("event_id").notNull().references(() => events.id),
+  eventTitle: varchar("event_title").notNull(),
+  firstName: varchar("first_name").notNull(),
+  lastName: varchar("last_name").notNull(),
+  email: varchar("email").notNull(),
+  phone: varchar("phone"),
+  categories: text("categories").array().notNull(),
+  notes: text("notes"),
+  status: varchar("status").default("pending"),
+  registrationDate: timestamp("registration_date").defaultNow(),
+});
+
 export const featuredAthletes = pgTable("featured_athletes", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
   name: text("name").notNull(),
@@ -183,6 +197,17 @@ export type InsertAthlete = z.infer<typeof insertAthleteSchema>;
 export type Athlete = typeof athletes.$inferSelect;
 export type InsertEventRegistration = z.infer<typeof insertEventRegistrationSchema>;
 export type EventRegistration = typeof eventRegistrations.$inferSelect;
+export type QuickEventRegistration = typeof quickEventRegistrations.$inferSelect;
+export type InsertQuickEventRegistration = {
+  eventId: string;
+  eventTitle: string;
+  firstName: string;
+  lastName: string;
+  email: string;
+  phone?: string | null;
+  categories: string[];
+  notes?: string | null;
+};
 export type InsertFeaturedAthlete = z.infer<typeof insertFeaturedAthleteSchema>;
 export type FeaturedAthlete = typeof featuredAthletes.$inferSelect;
 export type InsertSectionBackground = z.infer<typeof insertSectionBackgroundSchema>;

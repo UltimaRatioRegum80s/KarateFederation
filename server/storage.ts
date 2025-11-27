@@ -6,12 +6,13 @@ import {
   type FeaturedAthlete, type InsertFeaturedAthlete,
   type SectionBackground, type InsertSectionBackground,
   type HeroContent, type InsertHeroContent,
-  type WkfRanking, type InsertWkfRanking
+  type WkfRanking, type InsertWkfRanking,
+  type QuickEventRegistration, type InsertQuickEventRegistration
 } from "@shared/schema";
 import { randomUUID } from "crypto";
 import { db } from "./db";
 import { eq, asc, ne } from "drizzle-orm";
-import { events, featuredAthletes, athletes, eventRegistrations, users, sectionBackgrounds, heroContent, wkfRankings } from "@shared/schema";
+import { events, featuredAthletes, athletes, eventRegistrations, users, sectionBackgrounds, heroContent, wkfRankings, quickEventRegistrations } from "@shared/schema";
 
 export interface IStorage {
   getUser(id: string): Promise<User | undefined>;
@@ -68,6 +69,13 @@ export interface IStorage {
 
   // Contact form
   saveContactFormSubmission(submission: any): Promise<void>;
+
+  // Quick Event Registrations
+  createQuickEventRegistration(registration: InsertQuickEventRegistration): Promise<QuickEventRegistration>;
+  getQuickEventRegistrationsByEvent(eventId: string): Promise<QuickEventRegistration[]>;
+  
+  // Update event participant count
+  updateEventParticipantCount(eventId: string, count: number): Promise<void>;
 }
 
 export class MemStorage implements IStorage {
@@ -77,6 +85,7 @@ export class MemStorage implements IStorage {
   private eventRegistrations: Map<string, EventRegistration>;
   private featuredAthletes: Map<string, FeaturedAthlete>;
   private sectionBackgrounds: Map<string, SectionBackground>;
+  private quickEventRegistrations: Map<string, QuickEventRegistration>;
   private heroContent: HeroContent | undefined;
 
   constructor() {
@@ -86,6 +95,7 @@ export class MemStorage implements IStorage {
     this.eventRegistrations = new Map();
     this.featuredAthletes = new Map();
     this.sectionBackgrounds = new Map();
+    this.quickEventRegistrations = new Map();
     this.heroContent = {
       id: '1',
       affiliatedStyles: '15+',
@@ -850,6 +860,38 @@ export class MemStorage implements IStorage {
     }
     return this.heroContent;
   }
+
+  // Quick Event Registration methods
+  async createQuickEventRegistration(registration: InsertQuickEventRegistration): Promise<QuickEventRegistration> {
+    const id = randomUUID();
+    const quickRegistration: QuickEventRegistration = {
+      id,
+      eventId: registration.eventId,
+      eventTitle: registration.eventTitle,
+      firstName: registration.firstName,
+      lastName: registration.lastName,
+      email: registration.email,
+      phone: registration.phone || null,
+      categories: registration.categories,
+      notes: registration.notes || null,
+      status: 'pending',
+      registrationDate: new Date()
+    };
+    this.quickEventRegistrations.set(id, quickRegistration);
+    return quickRegistration;
+  }
+
+  async getQuickEventRegistrationsByEvent(eventId: string): Promise<QuickEventRegistration[]> {
+    return Array.from(this.quickEventRegistrations.values()).filter(r => r.eventId === eventId);
+  }
+
+  async updateEventParticipantCount(eventId: string, count: number): Promise<void> {
+    const event = this.events.get(eventId);
+    if (event) {
+      event.currentParticipants = count;
+      this.events.set(eventId, event);
+    }
+  }
 }
 
 // Database storage implementation
@@ -1058,6 +1100,34 @@ export class DatabaseStorage implements IStorage {
         .returning();
       return created;
     }
+  }
+
+  // Quick Event Registration methods
+  async createQuickEventRegistration(registration: InsertQuickEventRegistration): Promise<QuickEventRegistration> {
+    const [created] = await db
+      .insert(quickEventRegistrations)
+      .values({
+        eventId: registration.eventId,
+        eventTitle: registration.eventTitle,
+        firstName: registration.firstName,
+        lastName: registration.lastName,
+        email: registration.email,
+        phone: registration.phone,
+        categories: registration.categories,
+        notes: registration.notes,
+      })
+      .returning();
+    return created;
+  }
+
+  async getQuickEventRegistrationsByEvent(eventId: string): Promise<QuickEventRegistration[]> {
+    return await db.select().from(quickEventRegistrations).where(eq(quickEventRegistrations.eventId, eventId));
+  }
+
+  async updateEventParticipantCount(eventId: string, count: number): Promise<void> {
+    await db.update(events)
+      .set({ currentParticipants: count })
+      .where(eq(events.id, eventId));
   }
 }
 

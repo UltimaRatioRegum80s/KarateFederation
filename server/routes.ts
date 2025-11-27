@@ -452,6 +452,62 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Quick Event Registration (for users without athlete profiles)
+  app.post("/api/event-registrations/quick", async (req, res) => {
+    try {
+      const { firstName, lastName, email, phone, categories, notes, eventId, eventTitle } = req.body;
+      
+      // Basic validation
+      if (!firstName || !lastName || !email || !eventId) {
+        return res.status(400).json({ error: "Missing required fields: firstName, lastName, email, eventId" });
+      }
+      
+      if (!categories || !Array.isArray(categories) || categories.length === 0) {
+        return res.status(400).json({ error: "Please select at least one category" });
+      }
+      
+      // Check if event exists
+      const event = await storage.getEvent(eventId);
+      if (!event) {
+        return res.status(404).json({ error: "Event not found" });
+      }
+
+      // Check if registration is still open
+      if (!event.registrationOpen) {
+        return res.status(400).json({ error: "Registration for this event is closed" });
+      }
+
+      // Check capacity
+      if (event.maxParticipants && (event.currentParticipants || 0) >= event.maxParticipants) {
+        return res.status(400).json({ error: "Event is at full capacity" });
+      }
+
+      // Create a quick registration record
+      const quickRegistration = await storage.createQuickEventRegistration({
+        firstName,
+        lastName,
+        email,
+        phone: phone || null,
+        categories,
+        notes: notes || null,
+        eventId,
+        eventTitle: eventTitle || event.title,
+      });
+      
+      // Update event participant count
+      await storage.updateEventParticipantCount(eventId, (event.currentParticipants || 0) + 1);
+      
+      res.status(201).json({ 
+        success: true, 
+        registration: quickRegistration,
+        message: "Registration successful! You will receive a confirmation email shortly."
+      });
+    } catch (error) {
+      console.error("Quick registration error:", error);
+      res.status(500).json({ error: "Failed to complete registration" });
+    }
+  });
+
   // Featured Athletes API routes
   app.get("/api/featured-athletes", async (req, res) => {
     try {
