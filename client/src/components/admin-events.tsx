@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useCallback, useEffect } from 'react';
 import React from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -10,12 +10,19 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { Badge } from '@/components/ui/badge';
 import { useToast } from '@/hooks/use-toast';
+import useEmblaCarousel from 'embla-carousel-react';
 
 import { Event, InsertEvent, insertEventSchema } from '@shared/schema';
-import { Calendar, MapPin, Users, Plus, Edit3, Image, Settings, Clock, FileText, Globe, Trash2 } from 'lucide-react';
+import { Calendar, MapPin, Users, Plus, Edit3, Image, Settings, Clock, FileText, Globe, Trash2, ChevronLeft, ChevronRight } from 'lucide-react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { CountdownTimer } from '@/components/countdown-timer';
+
+interface MonthGroup {
+  monthKey: string;
+  monthLabel: string;
+  events: Event[];
+}
 
 interface AdminEventsProps {
   isAdminMode: boolean;
@@ -49,6 +56,130 @@ export default function AdminEvents({ isAdminMode }: AdminEventsProps) {
       return dateA.getTime() - dateB.getTime();
     });
   }, [eventsData]);
+
+  // Helper function to parse free-form date strings like "July 2-6, 2025" or "November 22, 2025"
+  const parseDateString = (dateStr: string): Date | null => {
+    if (!dateStr) return null;
+    
+    // Try direct parsing first (for ISO dates)
+    const directParse = new Date(dateStr);
+    if (!isNaN(directParse.getTime())) {
+      return directParse;
+    }
+    
+    // Month name mapping
+    const monthNames: { [key: string]: number } = {
+      'january': 0, 'jan': 0,
+      'february': 1, 'feb': 1,
+      'march': 2, 'mar': 2,
+      'april': 3, 'apr': 3,
+      'may': 4,
+      'june': 5, 'jun': 5,
+      'july': 6, 'jul': 6,
+      'august': 7, 'aug': 7,
+      'september': 8, 'sep': 8, 'sept': 8,
+      'october': 9, 'oct': 9,
+      'november': 10, 'nov': 10,
+      'december': 11, 'dec': 11
+    };
+    
+    // Try to extract month and year from various formats
+    // Pattern: "Month Day-Day, Year" (e.g., "July 2-6, 2025")
+    // Pattern: "Month Day, Year" (e.g., "November 22, 2025")
+    // Pattern: "Day Month Year" (e.g., "22 November 2025")
+    const normalizedStr = dateStr.toLowerCase().trim();
+    
+    // Extract year (4 digits)
+    const yearMatch = normalizedStr.match(/\b(20\d{2}|19\d{2})\b/);
+    const year = yearMatch ? parseInt(yearMatch[1]) : new Date().getFullYear();
+    
+    // Try to find month name
+    for (const [monthName, monthIndex] of Object.entries(monthNames)) {
+      if (normalizedStr.includes(monthName)) {
+        return new Date(year, monthIndex, 1);
+      }
+    }
+    
+    // Last resort: try numeric date patterns like "2025-07-02"
+    const numericMatch = normalizedStr.match(/(\d{4})-(\d{1,2})-(\d{1,2})/);
+    if (numericMatch) {
+      return new Date(parseInt(numericMatch[1]), parseInt(numericMatch[2]) - 1, parseInt(numericMatch[3]));
+    }
+    
+    // If all parsing fails, return null
+    return null;
+  };
+
+  // Group events by month
+  const eventsByMonth = React.useMemo((): MonthGroup[] => {
+    if (!events || events.length === 0) return [];
+    
+    const monthGroups = new Map<string, Event[]>();
+    
+    events.forEach((event) => {
+      const parsedDate = parseDateString(event.date);
+      
+      let monthKey: string;
+      if (parsedDate) {
+        monthKey = `${parsedDate.getFullYear()}-${String(parsedDate.getMonth() + 1).padStart(2, '0')}`;
+      } else {
+        // Fallback: put unrecognized dates in a special "Other" group at the end
+        monthKey = '9999-99';
+      }
+      
+      if (!monthGroups.has(monthKey)) {
+        monthGroups.set(monthKey, []);
+      }
+      monthGroups.get(monthKey)!.push(event);
+    });
+    
+    // Convert to array and sort by date
+    const sortedMonths = Array.from(monthGroups.entries())
+      .sort(([a], [b]) => a.localeCompare(b))
+      .map(([monthKey, monthEvents]) => {
+        if (monthKey === '9999-99') {
+          return {
+            monthKey,
+            monthLabel: 'Other Events',
+            events: monthEvents
+          };
+        }
+        const [year, month] = monthKey.split('-');
+        const date = new Date(parseInt(year), parseInt(month) - 1);
+        const monthLabel = date.toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+        return {
+          monthKey,
+          monthLabel,
+          events: monthEvents
+        };
+      });
+    
+    return sortedMonths;
+  }, [events]);
+
+  // Embla carousel setup
+  const [emblaRef, emblaApi] = useEmblaCarousel({ loop: false, align: 'start' });
+  const [prevBtnEnabled, setPrevBtnEnabled] = useState(false);
+  const [nextBtnEnabled, setNextBtnEnabled] = useState(false);
+  const [currentSlide, setCurrentSlide] = useState(0);
+
+  const scrollPrev = useCallback(() => emblaApi && emblaApi.scrollPrev(), [emblaApi]);
+  const scrollNext = useCallback(() => emblaApi && emblaApi.scrollNext(), [emblaApi]);
+  const scrollTo = useCallback((index: number) => emblaApi && emblaApi.scrollTo(index), [emblaApi]);
+
+  const onSelect = useCallback(() => {
+    if (!emblaApi) return;
+    setPrevBtnEnabled(emblaApi.canScrollPrev());
+    setNextBtnEnabled(emblaApi.canScrollNext());
+    setCurrentSlide(emblaApi.selectedScrollSnap());
+  }, [emblaApi]);
+
+  useEffect(() => {
+    if (!emblaApi) return;
+    onSelect();
+    emblaApi.on('select', onSelect);
+    emblaApi.on('reInit', onSelect);
+  }, [emblaApi, onSelect]);
 
   const createEventForm = useForm<InsertEvent>({
     resolver: zodResolver(insertEventSchema),
@@ -409,98 +540,201 @@ export default function AdminEvents({ isAdminMode }: AdminEventsProps) {
           </div>
         )}
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-          {events?.map((event) => (
-            <Card key={event.id} className="overflow-hidden hover:shadow-lg transition-all duration-300 transform hover:scale-105 hover:shadow-2xl cursor-pointer">
-              <div className={`h-48 bg-gradient-to-br ${event.gradientFrom} ${event.gradientTo} relative`}>
-                {event.customImageUrl && (
-                  <img 
-                    src={event.customImageUrl} 
-                    alt={event.title}
-                    className="w-full h-full object-cover"
-                  />
-                )}
-                {!event.customImageUrl && event.imageUrl && (
-                  <img 
-                    src={event.imageUrl} 
-                    alt={event.title}
-                    className="w-full h-full object-cover"
-                  />
-                )}
-                {isAdminMode && (
-                  <div className="absolute top-2 right-2 flex gap-2">
-                    <Button
-                      size="sm"
-                      variant="secondary"
-                      onClick={() => openImageDialog(event)}
-                    >
-                      <Image className="w-4 h-4" />
-                    </Button>
-                    <Button
-                      size="sm"
-                      variant="secondary"
-                      onClick={() => openEditDialog(event)}
-                    >
-                      <Edit3 className="w-4 h-4" />
-                    </Button>
-                    <Button
-                      size="sm"
-                      variant="destructive"
-                      onClick={() => handleDeleteEvent(event.id, event.title)}
-                      disabled={deleteMutation.isPending}
-                    >
-                      <Trash2 className="w-4 h-4" />
-                    </Button>
+        {/* Month Navigation Tabs */}
+        {eventsByMonth.length > 0 && (
+          <div className="flex flex-wrap justify-center gap-2 mb-6">
+            {eventsByMonth.map((monthGroup, index) => (
+              <Button
+                key={monthGroup.monthKey}
+                variant={currentSlide === index ? "default" : "outline"}
+                size="sm"
+                onClick={() => scrollTo(index)}
+                className={`transition-all duration-200 ${
+                  currentSlide === index 
+                    ? 'bg-blue-600 text-white shadow-md' 
+                    : 'bg-white text-gray-700 hover:bg-gray-100'
+                }`}
+                data-testid={`tab-month-${monthGroup.monthKey}`}
+              >
+                {monthGroup.monthLabel}
+              </Button>
+            ))}
+          </div>
+        )}
+
+        {/* Carousel Container */}
+        <div className="relative">
+          {/* Navigation Arrows */}
+          <Button
+            variant="outline"
+            size="icon"
+            onClick={scrollPrev}
+            disabled={!prevBtnEnabled}
+            className={`absolute left-0 top-1/2 -translate-y-1/2 z-10 bg-white shadow-lg hover:bg-gray-100 rounded-full w-12 h-12 ${
+              !prevBtnEnabled ? 'opacity-50 cursor-not-allowed' : ''
+            }`}
+            data-testid="button-carousel-prev"
+          >
+            <ChevronLeft className="w-6 h-6" />
+          </Button>
+
+          <Button
+            variant="outline"
+            size="icon"
+            onClick={scrollNext}
+            disabled={!nextBtnEnabled}
+            className={`absolute right-0 top-1/2 -translate-y-1/2 z-10 bg-white shadow-lg hover:bg-gray-100 rounded-full w-12 h-12 ${
+              !nextBtnEnabled ? 'opacity-50 cursor-not-allowed' : ''
+            }`}
+            data-testid="button-carousel-next"
+          >
+            <ChevronRight className="w-6 h-6" />
+          </Button>
+
+          {/* Carousel Viewport */}
+          <div className="overflow-hidden px-14" ref={emblaRef}>
+            <div className="flex">
+              {eventsByMonth.map((monthGroup) => (
+                <div key={monthGroup.monthKey} className="flex-[0_0_100%] min-w-0">
+                  {/* Month Header */}
+                  <div className="text-center mb-6">
+                    <h3 className="text-2xl font-bold text-blue-600 flex items-center justify-center gap-2">
+                      <Calendar className="w-6 h-6" />
+                      {monthGroup.monthLabel}
+                    </h3>
+                    <p className="text-gray-500 text-sm mt-1">
+                      {monthGroup.events.length} event{monthGroup.events.length !== 1 ? 's' : ''}
+                    </p>
                   </div>
-                )}
-              </div>
-              
-              <CardHeader>
-                <div className="flex justify-between items-start">
-                  <Badge variant="outline" className="mb-2">
-                    {event.type}
-                  </Badge>
-                  <span className="text-sm text-gray-500">{event.date}</span>
-                </div>
-                <CardTitle className="text-xl">{event.title}</CardTitle>
-                <CardDescription>{event.description}</CardDescription>
-              </CardHeader>
-              
-              <CardContent>
-                <div className="space-y-2 text-sm text-gray-600 mb-4">
-                  <CountdownTimer targetDate={event.date} className="mb-3" />
-                  {event.venue && (
-                    <div className="flex items-center gap-2">
-                      <MapPin className="w-4 h-4" />
-                      <span>{event.venue}</span>
-                    </div>
-                  )}
-                  {event.maxParticipants && (
-                    <div className="flex items-center gap-2">
-                      <Users className="w-4 h-4" />
-                      <span>{event.currentParticipants || 0}/{event.maxParticipants} registered</span>
-                    </div>
-                  )}
-                </div>
-                {/* Show register button for all event types except N.A. */}
-                {event.type !== 'N.A.' && (
-                  <div className="mt-4">
-                    <Button 
-                      className="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-3 px-6 rounded-lg shadow-md hover:shadow-lg transition-all duration-200"
-                      data-testid={`button-register-${event.id}`}
-                      onClick={() => {
-                        console.log('Register button clicked for:', event.title);
-                        // TODO: Implement registration logic
-                      }}
-                    >
-                      Register Now
-                    </Button>
+
+                  {/* Events Grid for this Month */}
+                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 px-4">
+                    {monthGroup.events.map((event) => (
+                      <Card key={event.id} className="overflow-hidden hover:shadow-lg transition-all duration-300 transform hover:scale-105 hover:shadow-2xl cursor-pointer">
+                        <div className={`h-48 bg-gradient-to-br ${event.gradientFrom} ${event.gradientTo} relative`}>
+                          {event.customImageUrl && (
+                            <img 
+                              src={event.customImageUrl} 
+                              alt={event.title}
+                              className="w-full h-full object-cover"
+                            />
+                          )}
+                          {!event.customImageUrl && event.imageUrl && (
+                            <img 
+                              src={event.imageUrl} 
+                              alt={event.title}
+                              className="w-full h-full object-cover"
+                            />
+                          )}
+                          {isAdminMode && (
+                            <div className="absolute top-2 right-2 flex gap-2">
+                              <Button
+                                size="sm"
+                                variant="secondary"
+                                onClick={() => openImageDialog(event)}
+                              >
+                                <Image className="w-4 h-4" />
+                              </Button>
+                              <Button
+                                size="sm"
+                                variant="secondary"
+                                onClick={() => openEditDialog(event)}
+                              >
+                                <Edit3 className="w-4 h-4" />
+                              </Button>
+                              <Button
+                                size="sm"
+                                variant="destructive"
+                                onClick={() => handleDeleteEvent(event.id, event.title)}
+                                disabled={deleteMutation.isPending}
+                              >
+                                <Trash2 className="w-4 h-4" />
+                              </Button>
+                            </div>
+                          )}
+                        </div>
+                        
+                        <CardHeader>
+                          <div className="flex justify-between items-start">
+                            <Badge variant="outline" className="mb-2">
+                              {event.type}
+                            </Badge>
+                            <span className="text-sm text-gray-500">{event.date}</span>
+                          </div>
+                          <CardTitle className="text-xl">{event.title}</CardTitle>
+                          <CardDescription>{event.description}</CardDescription>
+                        </CardHeader>
+                        
+                        <CardContent>
+                          <div className="space-y-2 text-sm text-gray-600 mb-4">
+                            <CountdownTimer targetDate={event.date} className="mb-3" />
+                            {event.venue && (
+                              <div className="flex items-center gap-2">
+                                <MapPin className="w-4 h-4" />
+                                <span>{event.venue}</span>
+                              </div>
+                            )}
+                            {event.maxParticipants && (
+                              <div className="flex items-center gap-2">
+                                <Users className="w-4 h-4" />
+                                <span>{event.currentParticipants || 0}/{event.maxParticipants} registered</span>
+                              </div>
+                            )}
+                          </div>
+                          {/* Show register button for all event types except N.A. */}
+                          {event.type !== 'N.A.' && (
+                            <div className="mt-4">
+                              <Button 
+                                className="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-3 px-6 rounded-lg shadow-md hover:shadow-lg transition-all duration-200"
+                                data-testid={`button-register-${event.id}`}
+                                onClick={() => {
+                                  console.log('Register button clicked for:', event.title);
+                                  // TODO: Implement registration logic
+                                }}
+                              >
+                                Register Now
+                              </Button>
+                            </div>
+                          )}
+                        </CardContent>
+                      </Card>
+                    ))}
                   </div>
-                )}
-              </CardContent>
-            </Card>
-          ))}
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* Dot Indicators */}
+          {eventsByMonth.length > 1 && (
+            <div className="flex justify-center gap-2 mt-6">
+              {eventsByMonth.map((_, index) => (
+                <button
+                  key={index}
+                  onClick={() => scrollTo(index)}
+                  className={`w-3 h-3 rounded-full transition-all duration-200 ${
+                    currentSlide === index 
+                      ? 'bg-blue-600 w-6' 
+                      : 'bg-gray-300 hover:bg-gray-400'
+                  }`}
+                  data-testid={`dot-indicator-${index}`}
+                  aria-label={`Go to month ${index + 1}`}
+                />
+              ))}
+            </div>
+          )}
         </div>
+
+        {/* Empty State */}
+        {eventsByMonth.length === 0 && (
+          <div className="text-center py-12 text-gray-500">
+            <Calendar className="w-16 h-16 mx-auto mb-4 opacity-50" />
+            <p className="text-lg">No upcoming events scheduled</p>
+            {isAdminMode && (
+              <p className="text-sm mt-2">Click "Create New Event" to add events</p>
+            )}
+          </div>
+        )}
 
         {/* Edit Event Dialog */}
         <Dialog open={isEditDialogOpen} onOpenChange={setIsEditDialogOpen}>
