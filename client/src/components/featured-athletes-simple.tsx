@@ -14,9 +14,11 @@ import type { FeaturedAthlete, InsertFeaturedAthlete } from '@shared/schema';
 
 interface FeaturedAthletesProps {
   isAdminMode?: boolean;
+  isLocked?: boolean;
+  onLock?: () => void;
 }
 
-export default function FeaturedAthletes({ isAdminMode = false }: FeaturedAthletesProps) {
+export default function FeaturedAthletes({ isAdminMode = false, isLocked = false, onLock }: FeaturedAthletesProps) {
   const [currentIndex, setCurrentIndex] = useState(0);
   const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
   const [isAddDialogOpen, setIsAddDialogOpen] = useState(false);
@@ -197,11 +199,16 @@ export default function FeaturedAthletes({ isAdminMode = false }: FeaturedAthlet
 
   return (
     <>
-      <Card className="group bg-gradient-to-br from-white to-blue-50 border-blue-200 transition-all duration-500 transform hover:scale-105 hover:shadow-2xl overflow-hidden">
+      <Card 
+        className={`group bg-gradient-to-br from-white to-blue-50 border-blue-200 transition-all duration-500 transform hover:scale-105 hover:shadow-2xl overflow-hidden cursor-pointer ${isLocked ? 'ring-2 ring-blue-500 scale-105 shadow-2xl' : ''}`}
+        onClick={onLock}
+        data-testid="featured-athletes-card"
+      >
         <CardHeader className="text-center">
           <CardTitle className="flex items-center justify-center gap-3 text-2xl">
             <Trophy className="w-6 h-6 text-yellow-500" />
             Featured Athletes
+            {isLocked && <span className="ml-2 text-xs bg-blue-500 text-white px-2 py-0.5 rounded-full">Pinned</span>}
           </CardTitle>
           <p className="text-slate-600">
             Celebrating our outstanding karate champions who represent the spirit and excellence of Namibian martial arts
@@ -210,7 +217,7 @@ export default function FeaturedAthletes({ isAdminMode = false }: FeaturedAthlet
         
         <CardContent className="transition-all duration-500 p-8">
           {/* Condensed View - Summary */}
-          <div className="group-hover:hidden transition-all duration-300">
+          <div className={`${isLocked ? 'hidden' : 'group-hover:hidden'} transition-all duration-300`}>
             <div className="text-center">
               <Trophy className="w-12 h-12 text-yellow-500 mx-auto mb-4" />
               <h3 className="text-xl font-semibold text-slate-800 mb-2">Champion Athletes</h3>
@@ -232,12 +239,12 @@ export default function FeaturedAthletes({ isAdminMode = false }: FeaturedAthlet
                 )}
               </div>
               
-              <p className="text-xs text-slate-500 italic">Hover to view all featured athletes</p>
+              <p className="text-xs text-slate-500 italic">Hover to view details, click to pin expanded view</p>
             </div>
           </div>
 
           {/* Expanded View - Carousel */}
-          <div className="hidden group-hover:block animate-in fade-in duration-500">
+          <div className={`${isLocked ? 'block' : 'hidden group-hover:block'} animate-in fade-in duration-500`}>
             {displayAthletes.length > 0 ? (
               <div className="relative">
                 {/* Admin Controls */}

@@ -21,7 +21,12 @@ interface RankingCard {
   }[];
 }
 
-export default function NationalRankingsSection() {
+interface NationalRankingsSectionProps {
+  isLocked?: boolean;
+  onLock?: () => void;
+}
+
+export default function NationalRankingsSection({ isLocked = false, onLock }: NationalRankingsSectionProps) {
   const [currentCardIndex, setCurrentCardIndex] = useState(0);
   
   // WKF Official Categories with mock top 4 data
@@ -177,11 +182,16 @@ export default function NationalRankingsSection() {
   };
 
   return (
-    <Card className="group bg-gradient-to-br from-slate-900/90 to-blue-900/90 backdrop-blur-sm border-blue-200/30 text-white transition-all duration-500 transform hover:scale-105 hover:shadow-2xl overflow-hidden">
+    <Card 
+      className={`group bg-gradient-to-br from-slate-900/90 to-blue-900/90 backdrop-blur-sm border-blue-200/30 text-white transition-all duration-500 transform hover:scale-105 hover:shadow-2xl overflow-hidden cursor-pointer ${isLocked ? 'ring-2 ring-blue-500 scale-105 shadow-2xl' : ''}`}
+      onClick={onLock}
+      data-testid="national-rankings-card"
+    >
       <CardHeader>
         <CardTitle className="flex items-center gap-3 text-white">
           <Trophy className="w-6 h-6 text-yellow-400" />
           National Athletes Rankings
+          {isLocked && <span className="ml-2 text-xs bg-blue-500 text-white px-2 py-0.5 rounded-full">Pinned</span>}
         </CardTitle>
         <p className="text-blue-100">
           Official rankings following WKF competition categories and scoring system
@@ -190,7 +200,7 @@ export default function NationalRankingsSection() {
       
       <CardContent className="transition-all duration-500">
         {/* Condensed View - Category Pills Only */}
-        <div className="group-hover:hidden transition-all duration-300">
+        <div className={`${isLocked ? 'hidden' : 'group-hover:hidden'} transition-all duration-300`}>
           <div className="flex flex-wrap justify-center gap-3 mb-6">
             {rankingCards.map((card, index) => (
               <Badge 
@@ -205,12 +215,12 @@ export default function NationalRankingsSection() {
           
           {/* Hover Indicator */}
           <div className="text-center">
-            <p className="text-sm text-blue-200 italic">Hover to view detailed rankings with rotating carousel</p>
+            <p className="text-sm text-blue-200 italic">Hover to view details, click to pin expanded view</p>
           </div>
         </div>
 
-        {/* Expanded View - Full Rankings Carousel on Hover */}
-        <div className="hidden group-hover:block animate-in fade-in duration-500 transition-all duration-500">
+        {/* Expanded View - Full Rankings Carousel on Hover or when locked */}
+        <div className={`${isLocked ? 'block' : 'hidden group-hover:block'} animate-in fade-in duration-500 transition-all duration-500`}>
           <div className="relative">
             {/* Navigation Controls */}
             <Button

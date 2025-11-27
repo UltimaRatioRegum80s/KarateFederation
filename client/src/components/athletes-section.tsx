@@ -15,9 +15,11 @@ interface AthletesSectionProps {
   isAdminMode?: boolean;
   backgroundImage?: string;
   onBackgroundImageUpload?: (imageFile: File) => void;
+  lockedSection?: string | null;
+  onSectionLock?: (sectionId: string) => void;
 }
 
-export default function AthletesSection({ isAdminMode = false, backgroundImage, onBackgroundImageUpload }: AthletesSectionProps) {
+export default function AthletesSection({ isAdminMode = false, backgroundImage, onBackgroundImageUpload, lockedSection, onSectionLock }: AthletesSectionProps) {
   const [isUploadDialogOpen, setIsUploadDialogOpen] = useState(false);
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const { toast } = useToast();
@@ -130,7 +132,11 @@ export default function AthletesSection({ isAdminMode = false, backgroundImage, 
   return (
     <div className="relative">
       {/* Featured Athletes Section */}
-      <FeaturedAthletes isAdminMode={isAdminMode} />
+      <FeaturedAthletes 
+        isAdminMode={isAdminMode}
+        isLocked={lockedSection === 'featured-athletes'}
+        onLock={() => onSectionLock?.('featured-athletes')}
+      />
 
       {/* Development Programs Section */}
       <section 
@@ -234,11 +240,16 @@ export default function AthletesSection({ isAdminMode = false, backgroundImage, 
           </div>
 
           {/* Development Programs - Hover Expandable Card */}
-          <Card className="group bg-gradient-to-br from-white/90 to-purple-50/90 backdrop-blur-sm border-purple-200/30 transition-all duration-500 transform hover:scale-105 hover:shadow-2xl overflow-hidden">
+          <Card 
+            className={`group bg-gradient-to-br from-white/90 to-purple-50/90 backdrop-blur-sm border-purple-200/30 transition-all duration-500 transform hover:scale-105 hover:shadow-2xl overflow-hidden cursor-pointer ${lockedSection === 'development-programs' ? 'ring-2 ring-blue-500 scale-105 shadow-2xl' : ''}`}
+            onClick={() => onSectionLock?.('development-programs')}
+            data-testid="development-programs-card"
+          >
             <CardHeader>
               <CardTitle className="flex items-center gap-2 text-2xl text-gray-900">
                 <BookOpen className="w-6 h-6 text-purple-600" />
                 Development Programs
+                {lockedSection === 'development-programs' && <span className="ml-2 text-xs bg-blue-500 text-white px-2 py-0.5 rounded-full">Pinned</span>}
               </CardTitle>
               <CardDescription className="text-gray-600">
                 Comprehensive training programs designed to nurture talent and build excellence at every level of karate practice
@@ -246,7 +257,7 @@ export default function AthletesSection({ isAdminMode = false, backgroundImage, 
             </CardHeader>
             <CardContent className="transition-all duration-500">
               {/* Condensed View - Show all 3 programs as icon/title-only cards */}
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4 group-hover:hidden">
+              <div className={`grid grid-cols-1 md:grid-cols-3 gap-4 ${lockedSection === 'development-programs' ? 'hidden' : 'group-hover:hidden'}`}>
                 {programs.map((program) => {
                   const IconComponent = program.icon;
                   return (
@@ -271,8 +282,8 @@ export default function AthletesSection({ isAdminMode = false, backgroundImage, 
                 })}
               </div>
 
-              {/* Expanded View - Show all programs on hover */}
-              <div className="hidden group-hover:grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 animate-in fade-in duration-500">
+              {/* Expanded View - Show all programs on hover or when locked */}
+              <div className={`${lockedSection === 'development-programs' ? 'grid' : 'hidden group-hover:grid'} grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 animate-in fade-in duration-500`}>
                 {programs.map((program) => {
                   const IconComponent = program.icon;
                   return (
@@ -326,8 +337,8 @@ export default function AthletesSection({ isAdminMode = false, backgroundImage, 
               </div>
               
               {/* Hover Indicator */}
-              <div className="group-hover:hidden mt-4 text-center">
-                <p className="text-sm text-gray-200 italic">Hover to view detailed information for all {programs.length} development programs</p>
+              <div className={`${lockedSection === 'development-programs' ? 'hidden' : 'group-hover:hidden'} mt-4 text-center`}>
+                <p className="text-sm text-gray-200 italic">Hover to view details, click to pin expanded view</p>
               </div>
             </CardContent>
           </Card>
@@ -337,7 +348,10 @@ export default function AthletesSection({ isAdminMode = false, backgroundImage, 
       {/* National Athletes Rankings Section */}
       <section className="py-8 bg-gradient-to-br from-slate-900 to-blue-900 text-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <NationalRankingsSection />
+          <NationalRankingsSection 
+            isLocked={lockedSection === 'national-rankings'}
+            onLock={() => onSectionLock?.('national-rankings')}
+          />
         </div>
       </section>
     </div>

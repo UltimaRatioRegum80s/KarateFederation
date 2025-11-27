@@ -20,9 +20,11 @@ interface RegionalStructureSectionProps {
   isAdminMode: boolean;
   backgroundImage?: string;
   onBackgroundImageUpload?: (imageFile: File) => void;
+  isLocked?: boolean;
+  onLock?: () => void;
 }
 
-export default function RegionalStructureSection({ isAdminMode, backgroundImage, onBackgroundImageUpload }: RegionalStructureSectionProps) {
+export default function RegionalStructureSection({ isAdminMode, backgroundImage, onBackgroundImageUpload, isLocked = false, onLock }: RegionalStructureSectionProps) {
   const { ref: sectionRef, offset: sectionOffset, isVisible: sectionVisible } = useIntersectionParallax(0.15, 0.3);
   const [isRegionEditOpen, setIsRegionEditOpen] = useState(false);
   const [regionToEdit, setRegionToEdit] = useState<Region | null>(null);
@@ -240,11 +242,16 @@ export default function RegionalStructureSection({ isAdminMode, backgroundImage,
         </div>
 
         {/* Regional Structure - Hover Expandable Card */}
-        <Card className="group bg-gradient-to-br from-green-50/90 to-teal-50/90 backdrop-blur-sm border-green-200/30 transition-all duration-500 transform hover:scale-105 hover:shadow-2xl overflow-hidden mb-8">
+        <Card 
+          className={`group bg-gradient-to-br from-green-50/90 to-teal-50/90 backdrop-blur-sm border-green-200/30 transition-all duration-500 transform hover:scale-105 hover:shadow-2xl overflow-hidden mb-8 cursor-pointer ${isLocked ? 'ring-2 ring-blue-500 scale-105 shadow-2xl' : ''}`}
+          onClick={onLock}
+          data-testid="regional-structure-card"
+        >
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-2xl text-slate-800">
               <MapPin className="w-6 h-6 text-orange-600" />
               Regional Structure
+              {isLocked && <span className="ml-2 text-xs bg-blue-500 text-white px-2 py-0.5 rounded-full">Pinned</span>}
             </CardTitle>
             <CardDescription>
               The NKF operates through regional associations across Namibia's 14 regions, ensuring grassroots development and national representation
@@ -252,7 +259,7 @@ export default function RegionalStructureSection({ isAdminMode, backgroundImage,
           </CardHeader>
           <CardContent className="transition-all duration-500">
             {/* Condensed View - Show all regions as name-only cards */}
-            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-7 gap-3 group-hover:hidden">
+            <div className={`grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-7 gap-3 ${isLocked ? 'hidden' : 'group-hover:hidden'}`}>
               {regions.map((region) => (
                 <div 
                   key={region.id}
@@ -279,8 +286,8 @@ export default function RegionalStructureSection({ isAdminMode, backgroundImage,
               ))}
             </div>
 
-            {/* Expanded View - Show all regions on hover */}
-            <div className="hidden group-hover:grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 animate-in fade-in duration-500">
+            {/* Expanded View - Show all regions on hover or when locked */}
+            <div className={`${isLocked ? 'grid' : 'hidden group-hover:grid'} grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 animate-in fade-in duration-500`}>
               {regions.map((region) => (
                 <div 
                   key={region.id}
@@ -329,8 +336,8 @@ export default function RegionalStructureSection({ isAdminMode, backgroundImage,
             </div>
             
             {/* Hover Indicator */}
-            <div className="group-hover:hidden mt-4 text-center">
-              <p className="text-sm text-gray-500 italic">Hover to view detailed information for all {regions.length} regional structures</p>
+            <div className={`${isLocked ? 'hidden' : 'group-hover:hidden'} mt-4 text-center`}>
+              <p className="text-sm text-gray-500 italic">Hover to view details, click to pin expanded view</p>
             </div>
           </CardContent>
         </Card>

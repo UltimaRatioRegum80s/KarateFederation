@@ -26,7 +26,12 @@ export default function Home() {
   const [isPasswordDialogOpen, setIsPasswordDialogOpen] = useState(false);
   const [password, setPassword] = useState('');
   const [backgroundImages, setBackgroundImages] = useState<{[key: string]: string}>({});
+  const [lockedSection, setLockedSection] = useState<string | null>(null);
   const { toast } = useToast();
+
+  const handleSectionLock = (sectionId: string) => {
+    setLockedSection(prev => prev === sectionId ? null : sectionId);
+  };
 
   // Fetch background images from database
   const backgroundSections = ['spacer-1', 'spacer-2', 'spacer-3', 'spacer-4', 'spacer-5', 'spacer-6', 'spacer-7', 'spacer-8', 'events', 'athletes', 'executive-committee', 'regional-structure'];
@@ -182,6 +187,8 @@ export default function Home() {
       {/* Section 4: Athletes - White */}
       <AthletesSection 
         isAdminMode={globalAdminMode}
+        lockedSection={lockedSection}
+        onSectionLock={handleSectionLock}
       />
       
       {/* Spacer 4 */}
@@ -206,6 +213,8 @@ export default function Home() {
       {/* Section 6: Executive Committee - White */}
       <ExecutiveCommitteeSection 
         isAdminMode={globalAdminMode}
+        isLocked={lockedSection === 'executive-committee'}
+        onLock={() => handleSectionLock('executive-committee')}
       />
       
       {/* Spacer 6 */}
@@ -217,7 +226,11 @@ export default function Home() {
       />
       
       {/* Section 7: Official Affiliations - Deep Navy Blue */}
-      <OfficialAffiliationsSection isAdminMode={globalAdminMode} />
+      <OfficialAffiliationsSection 
+        isAdminMode={globalAdminMode}
+        isLocked={lockedSection === 'official-affiliations'}
+        onLock={() => handleSectionLock('official-affiliations')}
+      />
       
       {/* Spacer 7 */}
       <SectionSpacer 
@@ -230,6 +243,8 @@ export default function Home() {
       {/* Section 8: Regional Structure - White */}
       <RegionalStructureSection 
         isAdminMode={globalAdminMode}
+        isLocked={lockedSection === 'regional-structure'}
+        onLock={() => handleSectionLock('regional-structure')}
       />
       
       {/* Spacer 8 */}

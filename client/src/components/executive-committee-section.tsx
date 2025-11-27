@@ -22,9 +22,11 @@ interface ExecutiveCommitteeSectionProps {
   isAdminMode: boolean;
   backgroundImage?: string;
   onBackgroundImageUpload?: (imageFile: File) => void;
+  isLocked?: boolean;
+  onLock?: () => void;
 }
 
-export default function ExecutiveCommitteeSection({ isAdminMode, backgroundImage, onBackgroundImageUpload }: ExecutiveCommitteeSectionProps) {
+export default function ExecutiveCommitteeSection({ isAdminMode, backgroundImage, onBackgroundImageUpload, isLocked = false, onLock }: ExecutiveCommitteeSectionProps) {
   const { ref: sectionRef, offset: sectionOffset, isVisible: sectionVisible } = useIntersectionParallax(0.15, 0.3);
   const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
   const [memberToEdit, setMemberToEdit] = useState<ExecutiveMember | null>(null);
@@ -300,11 +302,16 @@ export default function ExecutiveCommitteeSection({ isAdminMode, backgroundImage
         </div>
 
         {/* Executive Committee - Hover Expandable Card */}
-        <Card className="group bg-gradient-to-br from-green-50/90 to-emerald-50/90 backdrop-blur-sm border-green-200/30 transition-all duration-500 transform hover:scale-105 hover:shadow-2xl overflow-hidden mb-8">
+        <Card 
+          className={`group bg-gradient-to-br from-green-50/90 to-emerald-50/90 backdrop-blur-sm border-green-200/30 transition-all duration-500 transform hover:scale-105 hover:shadow-2xl overflow-hidden mb-8 cursor-pointer ${isLocked ? 'ring-2 ring-blue-500 scale-105 shadow-2xl' : ''}`}
+          onClick={onLock}
+          data-testid="executive-committee-card"
+        >
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-2xl text-slate-800">
               <Users className="w-6 h-6 text-blue-600" />
               Executive Committee
+              {isLocked && <span className="ml-2 text-xs bg-blue-500 text-white px-2 py-0.5 rounded-full">Pinned</span>}
             </CardTitle>
             <CardDescription>
               Current elected leadership serving the 2022-2026 term
@@ -312,7 +319,7 @@ export default function ExecutiveCommitteeSection({ isAdminMode, backgroundImage
           </CardHeader>
           <CardContent className="transition-all duration-500">
             {/* Condensed View - Show all 8 members as thin name-only cards */}
-            <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-2 group-hover:hidden">
+            <div className={`grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-2 ${isLocked ? 'hidden' : 'group-hover:hidden'}`}>
               {executiveCommittee.map((member) => (
                 <div 
                   key={member.id} 
@@ -346,8 +353,8 @@ export default function ExecutiveCommitteeSection({ isAdminMode, backgroundImage
               ))}
             </div>
 
-            {/* Expanded View - Show all members on hover */}
-            <div className="hidden group-hover:grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 animate-in fade-in duration-500">
+            {/* Expanded View - Show all members on hover or when locked */}
+            <div className={`${isLocked ? 'grid' : 'hidden group-hover:grid'} grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 animate-in fade-in duration-500`}>
               {executiveCommittee.map((member) => (
                 <div 
                   key={member.id} 
@@ -389,8 +396,8 @@ export default function ExecutiveCommitteeSection({ isAdminMode, backgroundImage
             </div>
             
             {/* Hover Indicator */}
-            <div className="group-hover:hidden mt-4 text-center">
-              <p className="text-sm text-gray-500 italic">Hover to view detailed information for all {executiveCommittee.length} committee members</p>
+            <div className={`${isLocked ? 'hidden' : 'group-hover:hidden'} mt-4 text-center`}>
+              <p className="text-sm text-gray-500 italic">Hover to view details, click to pin expanded view</p>
             </div>
           </CardContent>
         </Card>

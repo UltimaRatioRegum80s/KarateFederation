@@ -26,9 +26,11 @@ interface Affiliation {
 
 interface OfficialAffiliationsSectionProps {
   isAdminMode: boolean;
+  isLocked?: boolean;
+  onLock?: () => void;
 }
 
-export default function OfficialAffiliationsSection({ isAdminMode }: OfficialAffiliationsSectionProps) {
+export default function OfficialAffiliationsSection({ isAdminMode, isLocked = false, onLock }: OfficialAffiliationsSectionProps) {
   const { ref: sectionRef, offset: sectionOffset, isVisible: sectionVisible } = useIntersectionParallax(0.15, 0.3);
   const [isAffiliationEditOpen, setIsAffiliationEditOpen] = useState(false);
   const [affiliationToEdit, setAffiliationToEdit] = useState<Affiliation | null>(null);
@@ -140,11 +142,16 @@ export default function OfficialAffiliationsSection({ isAdminMode }: OfficialAff
         </div>
 
         {/* Official Affiliations - Hover Expandable Card */}
-        <Card className="group bg-gradient-to-br from-amber-50/90 to-orange-50/90 backdrop-blur-sm border-amber-200/30 transition-all duration-500 transform hover:scale-105 hover:shadow-2xl overflow-hidden mb-8">
+        <Card 
+          className={`group bg-gradient-to-br from-amber-50/90 to-orange-50/90 backdrop-blur-sm border-amber-200/30 transition-all duration-500 transform hover:scale-105 hover:shadow-2xl overflow-hidden mb-8 cursor-pointer ${isLocked ? 'ring-2 ring-blue-500 scale-105 shadow-2xl' : ''}`}
+          onClick={onLock}
+          data-testid="official-affiliations-card"
+        >
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-2xl text-slate-800">
               <Globe className="w-6 h-6 text-green-600" />
               Official Affiliations
+              {isLocked && <span className="ml-2 text-xs bg-blue-500 text-white px-2 py-0.5 rounded-full">Pinned</span>}
             </CardTitle>
             <CardDescription>
               NKF maintains official membership and recognition with national, regional, and international karate organizations
@@ -152,7 +159,7 @@ export default function OfficialAffiliationsSection({ isAdminMode }: OfficialAff
           </CardHeader>
           <CardContent className="transition-all duration-500">
             {/* Condensed View - Show all affiliations as logo-only cards */}
-            <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-8 gap-3 group-hover:hidden">
+            <div className={`grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-8 gap-3 ${isLocked ? 'hidden' : 'group-hover:hidden'}`}>
               {affiliations.map((affiliation) => (
                 <div 
                   key={affiliation.id}
@@ -194,8 +201,8 @@ export default function OfficialAffiliationsSection({ isAdminMode }: OfficialAff
               ))}
             </div>
 
-            {/* Expanded View - Show all affiliations on hover */}
-            <div className="hidden group-hover:grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 animate-in fade-in duration-500">
+            {/* Expanded View - Show all affiliations on hover or when locked */}
+            <div className={`${isLocked ? 'grid' : 'hidden group-hover:grid'} grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 animate-in fade-in duration-500`}>
               {affiliations.map((affiliation) => (
                 <div 
                   key={affiliation.id}
@@ -252,8 +259,8 @@ export default function OfficialAffiliationsSection({ isAdminMode }: OfficialAff
             </div>
             
             {/* Hover Indicator */}
-            <div className="group-hover:hidden mt-4 text-center">
-              <p className="text-sm text-gray-500 italic">Hover to view detailed information for all {affiliations.length} official affiliations</p>
+            <div className={`${isLocked ? 'hidden' : 'group-hover:hidden'} mt-4 text-center`}>
+              <p className="text-sm text-gray-500 italic">Hover to view details, click to pin expanded view</p>
             </div>
           </CardContent>
         </Card>
