@@ -10,7 +10,6 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { Badge } from '@/components/ui/badge';
 import { useToast } from '@/hooks/use-toast';
-import useEmblaCarousel from 'embla-carousel-react';
 
 import { Event, InsertEvent, insertEventSchema } from '@shared/schema';
 import { Calendar, MapPin, Users, Plus, Edit3, Image, Settings, Clock, FileText, Globe, Trash2, ChevronLeft, ChevronRight } from 'lucide-react';
@@ -35,8 +34,9 @@ export default function AdminEvents({ isAdminMode }: AdminEventsProps) {
   const [isImageDialogOpen, setIsImageDialogOpen] = useState(false);
   const [selectedImageFile, setSelectedImageFile] = useState<File | null>(null);
   const [imagePreview, setImagePreview] = useState<string | null>(null);
-  const [selectedYear, setSelectedYear] = useState<string>('');
-  const [selectedMonth, setSelectedMonth] = useState<string>('all'); // 'all' or '01'-'12'
+  const [viewMode, setViewMode] = useState<'year' | 'month'>('year');
+  const [yearIndex, setYearIndex] = useState<number>(0);
+  const [monthIndex, setMonthIndex] = useState<number>(0);
   const { toast } = useToast();
   const queryClient = useQueryClient();
 
@@ -171,77 +171,52 @@ export default function AdminEvents({ isAdminMode }: AdminEventsProps) {
     return Array.from(years).sort();
   }, [eventsByMonth]);
 
-  // Set default year when events load
-  useEffect(() => {
-    if (availableYears.length > 0 && !selectedYear) {
-      setSelectedYear(availableYears[0]);
+  // Current year and month based on indices
+  const currentYear = availableYears[yearIndex] || '';
+  const currentMonthGroup = eventsByMonth[monthIndex];
+
+  // Navigation handlers for Year View
+  const goToPrevYear = useCallback(() => {
+    if (yearIndex > 0) {
+      setYearIndex(yearIndex - 1);
     }
-  }, [availableYears, selectedYear]);
+  }, [yearIndex]);
 
-  // Get available months for the selected year
-  const availableMonthsForYear = React.useMemo(() => {
-    if (!selectedYear) return [];
-    return eventsByMonth
-      .filter((mg) => mg.monthKey.startsWith(selectedYear))
-      .map((mg) => {
-        const month = mg.monthKey.split('-')[1];
-        const monthName = new Date(parseInt(selectedYear), parseInt(month) - 1).toLocaleDateString('en-US', { month: 'long' });
-        return { value: month, label: monthName, eventCount: mg.events.length };
-      });
-  }, [eventsByMonth, selectedYear]);
-
-  // Filter events based on year and month selection
-  const filteredEventGroups = React.useMemo((): MonthGroup[] => {
-    if (!selectedYear) return [];
-    
-    const yearFiltered = eventsByMonth.filter((mg) => mg.monthKey.startsWith(selectedYear));
-    
-    if (selectedMonth === 'all') {
-      return yearFiltered;
+  const goToNextYear = useCallback(() => {
+    if (yearIndex < availableYears.length - 1) {
+      setYearIndex(yearIndex + 1);
     }
-    
-    return yearFiltered.filter((mg) => mg.monthKey === `${selectedYear}-${selectedMonth}`);
-  }, [eventsByMonth, selectedYear, selectedMonth]);
+  }, [yearIndex, availableYears.length]);
 
-  // Month names for dropdown
-  const monthOptions = [
-    { value: '01', label: 'January' },
-    { value: '02', label: 'February' },
-    { value: '03', label: 'March' },
-    { value: '04', label: 'April' },
-    { value: '05', label: 'May' },
-    { value: '06', label: 'June' },
-    { value: '07', label: 'July' },
-    { value: '08', label: 'August' },
-    { value: '09', label: 'September' },
-    { value: '10', label: 'October' },
-    { value: '11', label: 'November' },
-    { value: '12', label: 'December' },
-  ];
+  // Navigation handlers for Month View
+  const goToPrevMonth = useCallback(() => {
+    if (monthIndex > 0) {
+      setMonthIndex(monthIndex - 1);
+    }
+  }, [monthIndex]);
 
-  // Embla carousel setup
-  const [emblaRef, emblaApi] = useEmblaCarousel({ loop: false, align: 'start' });
-  const [prevBtnEnabled, setPrevBtnEnabled] = useState(false);
-  const [nextBtnEnabled, setNextBtnEnabled] = useState(false);
-  const [currentSlide, setCurrentSlide] = useState(0);
+  const goToNextMonth = useCallback(() => {
+    if (monthIndex < eventsByMonth.length - 1) {
+      setMonthIndex(monthIndex + 1);
+    }
+  }, [monthIndex, eventsByMonth.length]);
 
-  const scrollPrev = useCallback(() => emblaApi && emblaApi.scrollPrev(), [emblaApi]);
-  const scrollNext = useCallback(() => emblaApi && emblaApi.scrollNext(), [emblaApi]);
-  const scrollTo = useCallback((index: number) => emblaApi && emblaApi.scrollTo(index), [emblaApi]);
+  // Get events for year view (all events for the selected year)
+  const eventsForYear = React.useMemo((): MonthGroup[] => {
+    if (!currentYear) return [];
+    return eventsByMonth.filter((mg) => mg.monthKey.startsWith(currentYear) && mg.monthKey !== '9999-99');
+  }, [eventsByMonth, currentYear]);
 
-  const onSelect = useCallback(() => {
-    if (!emblaApi) return;
-    setPrevBtnEnabled(emblaApi.canScrollPrev());
-    setNextBtnEnabled(emblaApi.canScrollNext());
-    setCurrentSlide(emblaApi.selectedScrollSnap());
-  }, [emblaApi]);
+  // Get events for current month view
+  const eventsForMonth = React.useMemo((): Event[] => {
+    if (!currentMonthGroup) return [];
+    return currentMonthGroup.events;
+  }, [currentMonthGroup]);
 
-  useEffect(() => {
-    if (!emblaApi) return;
-    onSelect();
-    emblaApi.on('select', onSelect);
-    emblaApi.on('reInit', onSelect);
-  }, [emblaApi, onSelect]);
+  // Total event count for year view
+  const yearEventCount = React.useMemo(() => {
+    return eventsForYear.reduce((acc, mg) => acc + mg.events.length, 0);
+  }, [eventsForYear]);
 
   const createEventForm = useForm<InsertEvent>({
     resolver: zodResolver(insertEventSchema),
@@ -602,323 +577,284 @@ export default function AdminEvents({ isAdminMode }: AdminEventsProps) {
           </div>
         )}
 
-        {/* Year and Month Selectors */}
+        {/* View Mode Toggle and Navigation */}
         {eventsByMonth.length > 0 && (
-          <div className="flex flex-wrap justify-center items-center gap-4 mb-8">
-            {/* Year Selector */}
-            <div className="flex items-center gap-2">
-              <Label className="text-gray-700 font-medium">Year:</Label>
-              <Select value={selectedYear} onValueChange={(value) => {
-                setSelectedYear(value);
-                setSelectedMonth('all');
-              }}>
-                <SelectTrigger className="w-32 bg-white" data-testid="select-year">
-                  <SelectValue placeholder="Select Year" />
-                </SelectTrigger>
-                <SelectContent>
-                  {availableYears.map((year) => (
-                    <SelectItem key={year} value={year}>
-                      {year}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+          <div className="flex flex-col items-center gap-4 mb-8">
+            {/* Toggle Buttons */}
+            <div className="flex gap-2">
+              <Button
+                variant={viewMode === 'year' ? 'default' : 'outline'}
+                onClick={() => setViewMode('year')}
+                className={viewMode === 'year' ? 'bg-blue-600 hover:bg-blue-700' : ''}
+                data-testid="button-year-view"
+              >
+                <Calendar className="w-4 h-4 mr-2" />
+                Year View
+              </Button>
+              <Button
+                variant={viewMode === 'month' ? 'default' : 'outline'}
+                onClick={() => setViewMode('month')}
+                className={viewMode === 'month' ? 'bg-blue-600 hover:bg-blue-700' : ''}
+                data-testid="button-month-view"
+              >
+                <Calendar className="w-4 h-4 mr-2" />
+                Month
+              </Button>
             </div>
 
-            {/* Month Selector */}
-            <div className="flex items-center gap-2">
-              <Label className="text-gray-700 font-medium">Month:</Label>
-              <Select value={selectedMonth} onValueChange={setSelectedMonth}>
-                <SelectTrigger className="w-40 bg-white" data-testid="select-month">
-                  <SelectValue placeholder="Select Month" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="all">All Months</SelectItem>
-                  {availableMonthsForYear.map((month) => (
-                    <SelectItem key={month.value} value={month.value}>
-                      {month.label} ({month.eventCount})
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-
-            {/* Event Count Summary */}
-            <div className="text-sm text-gray-500">
-              {filteredEventGroups.reduce((acc, mg) => acc + mg.events.length, 0)} event{filteredEventGroups.reduce((acc, mg) => acc + mg.events.length, 0) !== 1 ? 's' : ''}
+            {/* Navigation with Arrows */}
+            <div className="flex items-center gap-4">
+              {viewMode === 'year' ? (
+                /* Year Navigation */
+                <div className="flex items-center gap-3">
+                  <Button
+                    variant="outline"
+                    size="icon"
+                    onClick={goToPrevYear}
+                    disabled={yearIndex === 0}
+                    className="rounded-full"
+                    data-testid="button-prev-year"
+                  >
+                    <ChevronLeft className="w-5 h-5" />
+                  </Button>
+                  <div className="text-center min-w-[120px]">
+                    <span className="text-2xl font-bold text-blue-600" data-testid="current-year">
+                      {currentYear}
+                    </span>
+                    <p className="text-sm text-gray-500">{yearEventCount} event{yearEventCount !== 1 ? 's' : ''}</p>
+                  </div>
+                  <Button
+                    variant="outline"
+                    size="icon"
+                    onClick={goToNextYear}
+                    disabled={yearIndex >= availableYears.length - 1}
+                    className="rounded-full"
+                    data-testid="button-next-year"
+                  >
+                    <ChevronRight className="w-5 h-5" />
+                  </Button>
+                </div>
+              ) : (
+                /* Month Navigation */
+                <div className="flex items-center gap-3">
+                  <Button
+                    variant="outline"
+                    size="icon"
+                    onClick={goToPrevMonth}
+                    disabled={monthIndex === 0}
+                    className="rounded-full"
+                    data-testid="button-prev-month"
+                  >
+                    <ChevronLeft className="w-5 h-5" />
+                  </Button>
+                  <div className="text-center min-w-[180px]">
+                    <span className="text-2xl font-bold text-blue-600" data-testid="current-month">
+                      {currentMonthGroup?.monthLabel || 'No Events'}
+                    </span>
+                    <p className="text-sm text-gray-500">{eventsForMonth.length} event{eventsForMonth.length !== 1 ? 's' : ''}</p>
+                  </div>
+                  <Button
+                    variant="outline"
+                    size="icon"
+                    onClick={goToNextMonth}
+                    disabled={monthIndex >= eventsByMonth.length - 1}
+                    className="rounded-full"
+                    data-testid="button-next-month"
+                  >
+                    <ChevronRight className="w-5 h-5" />
+                  </Button>
+                </div>
+              )}
             </div>
           </div>
         )}
 
-        {/* Events Display - Carousel for month cycling, Grid for "All Months" */}
-        {selectedMonth === 'all' ? (
-          /* All Months View - Single Grid with all events for the year */
-          <div className="relative">
-            {/* Year Header */}
-            <div className="text-center mb-6">
-              <h3 className="text-2xl font-bold text-blue-600 flex items-center justify-center gap-2">
-                <Calendar className="w-6 h-6" />
-                All Events for {selectedYear}
-              </h3>
-              <p className="text-gray-500 text-sm mt-1">
-                {filteredEventGroups.reduce((acc, mg) => acc + mg.events.length, 0)} event{filteredEventGroups.reduce((acc, mg) => acc + mg.events.length, 0) !== 1 ? 's' : ''} across {filteredEventGroups.length} month{filteredEventGroups.length !== 1 ? 's' : ''}
-              </p>
-            </div>
-
-            {/* All Events Grid */}
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 px-4">
-              {filteredEventGroups.flatMap((monthGroup) =>
-                monthGroup.events.map((event) => (
-                  <Card key={event.id} className="overflow-hidden hover:shadow-lg transition-all duration-300 transform hover:scale-105 hover:shadow-2xl cursor-pointer">
-                    <div className={`h-48 bg-gradient-to-br ${event.gradientFrom} ${event.gradientTo} relative`}>
-                      {event.customImageUrl && (
-                        <img 
-                          src={event.customImageUrl} 
-                          alt={event.title}
-                          className="w-full h-full object-cover"
-                        />
+        {/* Events Display - Year View or Month View */}
+        {viewMode === 'year' ? (
+          /* Year View - All events for the selected year */
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 px-4">
+            {eventsForYear.flatMap((monthGroup) =>
+              monthGroup.events.map((event) => (
+                <Card key={event.id} className="overflow-hidden hover:shadow-lg transition-all duration-300 transform hover:scale-105 hover:shadow-2xl cursor-pointer">
+                  <div className={`h-48 bg-gradient-to-br ${event.gradientFrom} ${event.gradientTo} relative`}>
+                    {event.customImageUrl && (
+                      <img 
+                        src={event.customImageUrl} 
+                        alt={event.title}
+                        className="w-full h-full object-cover"
+                      />
+                    )}
+                    {!event.customImageUrl && event.imageUrl && (
+                      <img 
+                        src={event.imageUrl} 
+                        alt={event.title}
+                        className="w-full h-full object-cover"
+                      />
+                    )}
+                    {isAdminMode && (
+                      <div className="absolute top-2 right-2 flex gap-2">
+                        <Button
+                          size="sm"
+                          variant="secondary"
+                          onClick={() => openImageDialog(event)}
+                        >
+                          <Image className="w-4 h-4" />
+                        </Button>
+                        <Button
+                          size="sm"
+                          variant="secondary"
+                          onClick={() => openEditDialog(event)}
+                        >
+                          <Edit3 className="w-4 h-4" />
+                        </Button>
+                        <Button
+                          size="sm"
+                          variant="destructive"
+                          onClick={() => handleDeleteEvent(event.id, event.title)}
+                          disabled={deleteMutation.isPending}
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </Button>
+                      </div>
+                    )}
+                  </div>
+                  
+                  <CardHeader>
+                    <div className="flex justify-between items-start">
+                      <Badge variant="outline" className="mb-2">
+                        {event.type}
+                      </Badge>
+                      <span className="text-sm text-gray-500">{event.date}</span>
+                    </div>
+                    <CardTitle className="text-xl">{event.title}</CardTitle>
+                    <CardDescription>{event.description}</CardDescription>
+                  </CardHeader>
+                  
+                  <CardContent>
+                    <div className="space-y-2 text-sm text-gray-600 mb-4">
+                      <CountdownTimer targetDate={event.date} className="mb-3" />
+                      {event.venue && (
+                        <div className="flex items-center gap-2">
+                          <MapPin className="w-4 h-4" />
+                          <span>{event.venue}</span>
+                        </div>
                       )}
-                      {!event.customImageUrl && event.imageUrl && (
-                        <img 
-                          src={event.imageUrl} 
-                          alt={event.title}
-                          className="w-full h-full object-cover"
-                        />
-                      )}
-                      {isAdminMode && (
-                        <div className="absolute top-2 right-2 flex gap-2">
-                          <Button
-                            size="sm"
-                            variant="secondary"
-                            onClick={() => openImageDialog(event)}
-                          >
-                            <Image className="w-4 h-4" />
-                          </Button>
-                          <Button
-                            size="sm"
-                            variant="secondary"
-                            onClick={() => openEditDialog(event)}
-                          >
-                            <Edit3 className="w-4 h-4" />
-                          </Button>
-                          <Button
-                            size="sm"
-                            variant="destructive"
-                            onClick={() => handleDeleteEvent(event.id, event.title)}
-                            disabled={deleteMutation.isPending}
-                          >
-                            <Trash2 className="w-4 h-4" />
-                          </Button>
+                      {event.maxParticipants && (
+                        <div className="flex items-center gap-2">
+                          <Users className="w-4 h-4" />
+                          <span>{event.currentParticipants || 0}/{event.maxParticipants} registered</span>
                         </div>
                       )}
                     </div>
-                    
-                    <CardHeader>
-                      <div className="flex justify-between items-start">
-                        <Badge variant="outline" className="mb-2">
-                          {event.type}
-                        </Badge>
-                        <span className="text-sm text-gray-500">{event.date}</span>
+                    {event.type !== 'N.A.' && (
+                      <div className="mt-4">
+                        <Button 
+                          className="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-3 px-6 rounded-lg shadow-md hover:shadow-lg transition-all duration-200"
+                          data-testid={`button-register-${event.id}`}
+                          onClick={() => {
+                            console.log('Register button clicked for:', event.title);
+                          }}
+                        >
+                          Register Now
+                        </Button>
                       </div>
-                      <CardTitle className="text-xl">{event.title}</CardTitle>
-                      <CardDescription>{event.description}</CardDescription>
-                    </CardHeader>
-                    
-                    <CardContent>
-                      <div className="space-y-2 text-sm text-gray-600 mb-4">
-                        <CountdownTimer targetDate={event.date} className="mb-3" />
-                        {event.venue && (
-                          <div className="flex items-center gap-2">
-                            <MapPin className="w-4 h-4" />
-                            <span>{event.venue}</span>
-                          </div>
-                        )}
-                        {event.maxParticipants && (
-                          <div className="flex items-center gap-2">
-                            <Users className="w-4 h-4" />
-                            <span>{event.currentParticipants || 0}/{event.maxParticipants} registered</span>
-                          </div>
-                        )}
-                      </div>
-                      {event.type !== 'N.A.' && (
-                        <div className="mt-4">
-                          <Button 
-                            className="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-3 px-6 rounded-lg shadow-md hover:shadow-lg transition-all duration-200"
-                            data-testid={`button-register-${event.id}`}
-                            onClick={() => {
-                              console.log('Register button clicked for:', event.title);
-                            }}
-                          >
-                            Register Now
-                          </Button>
-                        </div>
-                      )}
-                    </CardContent>
-                  </Card>
-                ))
-              )}
-            </div>
+                    )}
+                  </CardContent>
+                </Card>
+              ))
+            )}
           </div>
         ) : (
-          /* Specific Month View - Carousel for cycling through months */
-          <div className="relative">
-            {/* Navigation Arrows */}
-            <Button
-              variant="outline"
-              size="icon"
-              onClick={scrollPrev}
-              disabled={!prevBtnEnabled}
-              className={`absolute left-0 top-1/2 -translate-y-1/2 z-10 bg-white shadow-lg hover:bg-gray-100 rounded-full w-12 h-12 ${
-                !prevBtnEnabled ? 'opacity-50 cursor-not-allowed' : ''
-              }`}
-              data-testid="button-carousel-prev"
-            >
-              <ChevronLeft className="w-6 h-6" />
-            </Button>
-
-            <Button
-              variant="outline"
-              size="icon"
-              onClick={scrollNext}
-              disabled={!nextBtnEnabled}
-              className={`absolute right-0 top-1/2 -translate-y-1/2 z-10 bg-white shadow-lg hover:bg-gray-100 rounded-full w-12 h-12 ${
-                !nextBtnEnabled ? 'opacity-50 cursor-not-allowed' : ''
-              }`}
-              data-testid="button-carousel-next"
-            >
-              <ChevronRight className="w-6 h-6" />
-            </Button>
-
-            {/* Carousel Viewport */}
-            <div className="overflow-hidden px-14" ref={emblaRef}>
-              <div className="flex">
-                {filteredEventGroups.map((monthGroup) => (
-                  <div key={monthGroup.monthKey} className="flex-[0_0_100%] min-w-0">
-                    {/* Month Header */}
-                    <div className="text-center mb-6">
-                      <h3 className="text-2xl font-bold text-blue-600 flex items-center justify-center gap-2">
-                        <Calendar className="w-6 h-6" />
-                        {monthGroup.monthLabel}
-                      </h3>
-                      <p className="text-gray-500 text-sm mt-1">
-                        {monthGroup.events.length} event{monthGroup.events.length !== 1 ? 's' : ''}
-                      </p>
+          /* Month View - Events for the selected month */
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 px-4">
+            {eventsForMonth.map((event) => (
+              <Card key={event.id} className="overflow-hidden hover:shadow-lg transition-all duration-300 transform hover:scale-105 hover:shadow-2xl cursor-pointer">
+                <div className={`h-48 bg-gradient-to-br ${event.gradientFrom} ${event.gradientTo} relative`}>
+                  {event.customImageUrl && (
+                    <img 
+                      src={event.customImageUrl} 
+                      alt={event.title}
+                      className="w-full h-full object-cover"
+                    />
+                  )}
+                  {!event.customImageUrl && event.imageUrl && (
+                    <img 
+                      src={event.imageUrl} 
+                      alt={event.title}
+                      className="w-full h-full object-cover"
+                    />
+                  )}
+                  {isAdminMode && (
+                    <div className="absolute top-2 right-2 flex gap-2">
+                      <Button
+                        size="sm"
+                        variant="secondary"
+                        onClick={() => openImageDialog(event)}
+                      >
+                        <Image className="w-4 h-4" />
+                      </Button>
+                      <Button
+                        size="sm"
+                        variant="secondary"
+                        onClick={() => openEditDialog(event)}
+                      >
+                        <Edit3 className="w-4 h-4" />
+                      </Button>
+                      <Button
+                        size="sm"
+                        variant="destructive"
+                        onClick={() => handleDeleteEvent(event.id, event.title)}
+                        disabled={deleteMutation.isPending}
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </Button>
                     </div>
-
-                    {/* Events Grid for this Month */}
-                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 px-4">
-                      {monthGroup.events.map((event) => (
-                        <Card key={event.id} className="overflow-hidden hover:shadow-lg transition-all duration-300 transform hover:scale-105 hover:shadow-2xl cursor-pointer">
-                          <div className={`h-48 bg-gradient-to-br ${event.gradientFrom} ${event.gradientTo} relative`}>
-                            {event.customImageUrl && (
-                              <img 
-                                src={event.customImageUrl} 
-                                alt={event.title}
-                                className="w-full h-full object-cover"
-                              />
-                            )}
-                            {!event.customImageUrl && event.imageUrl && (
-                              <img 
-                                src={event.imageUrl} 
-                                alt={event.title}
-                                className="w-full h-full object-cover"
-                              />
-                            )}
-                            {isAdminMode && (
-                              <div className="absolute top-2 right-2 flex gap-2">
-                                <Button
-                                  size="sm"
-                                  variant="secondary"
-                                  onClick={() => openImageDialog(event)}
-                                >
-                                  <Image className="w-4 h-4" />
-                                </Button>
-                                <Button
-                                  size="sm"
-                                  variant="secondary"
-                                  onClick={() => openEditDialog(event)}
-                                >
-                                  <Edit3 className="w-4 h-4" />
-                                </Button>
-                                <Button
-                                  size="sm"
-                                  variant="destructive"
-                                  onClick={() => handleDeleteEvent(event.id, event.title)}
-                                  disabled={deleteMutation.isPending}
-                                >
-                                  <Trash2 className="w-4 h-4" />
-                                </Button>
-                              </div>
-                            )}
-                          </div>
-                          
-                          <CardHeader>
-                            <div className="flex justify-between items-start">
-                              <Badge variant="outline" className="mb-2">
-                                {event.type}
-                              </Badge>
-                              <span className="text-sm text-gray-500">{event.date}</span>
-                            </div>
-                            <CardTitle className="text-xl">{event.title}</CardTitle>
-                            <CardDescription>{event.description}</CardDescription>
-                          </CardHeader>
-                          
-                          <CardContent>
-                            <div className="space-y-2 text-sm text-gray-600 mb-4">
-                              <CountdownTimer targetDate={event.date} className="mb-3" />
-                              {event.venue && (
-                                <div className="flex items-center gap-2">
-                                  <MapPin className="w-4 h-4" />
-                                  <span>{event.venue}</span>
-                                </div>
-                              )}
-                              {event.maxParticipants && (
-                                <div className="flex items-center gap-2">
-                                  <Users className="w-4 h-4" />
-                                  <span>{event.currentParticipants || 0}/{event.maxParticipants} registered</span>
-                                </div>
-                              )}
-                            </div>
-                            {event.type !== 'N.A.' && (
-                              <div className="mt-4">
-                                <Button 
-                                  className="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-3 px-6 rounded-lg shadow-md hover:shadow-lg transition-all duration-200"
-                                  data-testid={`button-register-${event.id}`}
-                                  onClick={() => {
-                                    console.log('Register button clicked for:', event.title);
-                                  }}
-                                >
-                                  Register Now
-                                </Button>
-                              </div>
-                            )}
-                          </CardContent>
-                        </Card>
-                      ))}
-                    </div>
+                  )}
+                </div>
+                
+                <CardHeader>
+                  <div className="flex justify-between items-start">
+                    <Badge variant="outline" className="mb-2">
+                      {event.type}
+                    </Badge>
+                    <span className="text-sm text-gray-500">{event.date}</span>
                   </div>
-                ))}
-              </div>
-            </div>
-
-            {/* Dot Indicators */}
-            {filteredEventGroups.length > 1 && (
-              <div className="flex justify-center gap-2 mt-6">
-                {filteredEventGroups.map((_, index) => (
-                  <button
-                    key={index}
-                    onClick={() => scrollTo(index)}
-                    className={`w-3 h-3 rounded-full transition-all duration-200 ${
-                      currentSlide === index 
-                        ? 'bg-blue-600 w-6' 
-                        : 'bg-gray-300 hover:bg-gray-400'
-                    }`}
-                    data-testid={`dot-indicator-${index}`}
-                    aria-label={`Go to month ${index + 1}`}
-                  />
-                ))}
-              </div>
-            )}
+                  <CardTitle className="text-xl">{event.title}</CardTitle>
+                  <CardDescription>{event.description}</CardDescription>
+                </CardHeader>
+                
+                <CardContent>
+                  <div className="space-y-2 text-sm text-gray-600 mb-4">
+                    <CountdownTimer targetDate={event.date} className="mb-3" />
+                    {event.venue && (
+                      <div className="flex items-center gap-2">
+                        <MapPin className="w-4 h-4" />
+                        <span>{event.venue}</span>
+                      </div>
+                    )}
+                    {event.maxParticipants && (
+                      <div className="flex items-center gap-2">
+                        <Users className="w-4 h-4" />
+                        <span>{event.currentParticipants || 0}/{event.maxParticipants} registered</span>
+                      </div>
+                    )}
+                  </div>
+                  {event.type !== 'N.A.' && (
+                    <div className="mt-4">
+                      <Button 
+                        className="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-3 px-6 rounded-lg shadow-md hover:shadow-lg transition-all duration-200"
+                        data-testid={`button-register-${event.id}`}
+                        onClick={() => {
+                          console.log('Register button clicked for:', event.title);
+                        }}
+                      >
+                        Register Now
+                      </Button>
+                    </div>
+                  )}
+                </CardContent>
+              </Card>
+            ))}
           </div>
         )}
 
@@ -933,12 +869,20 @@ export default function AdminEvents({ isAdminMode }: AdminEventsProps) {
           </div>
         )}
 
-        {/* No Events for Selection */}
-        {eventsByMonth.length > 0 && filteredEventGroups.length === 0 && selectedYear && (
+        {/* No Events for Current Selection */}
+        {viewMode === 'year' && eventsForYear.length === 0 && eventsByMonth.length > 0 && (
           <div className="text-center py-12 text-gray-500">
             <Calendar className="w-16 h-16 mx-auto mb-4 opacity-50" />
-            <p className="text-lg">No events found for this selection</p>
-            <p className="text-sm mt-2">Try selecting a different month or year</p>
+            <p className="text-lg">No events found for {currentYear}</p>
+            <p className="text-sm mt-2">Use the arrows to navigate to a different year</p>
+          </div>
+        )}
+
+        {viewMode === 'month' && eventsForMonth.length === 0 && eventsByMonth.length > 0 && (
+          <div className="text-center py-12 text-gray-500">
+            <Calendar className="w-16 h-16 mx-auto mb-4 opacity-50" />
+            <p className="text-lg">No events found for this month</p>
+            <p className="text-sm mt-2">Use the arrows to navigate to a different month</p>
           </div>
         )}
 
