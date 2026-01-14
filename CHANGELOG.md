@@ -16,6 +16,11 @@
 | 2025-11-27 | Fixed event registration infinite loop bug | Category checkbox had duplicate event handlers causing re-render loop | Yes |
 | 2025-11-27 | Changed registration form from `<form>` to `<div>` | Prevented HTML form submission bypass of React handlers | Yes |
 | 2025-11-27 | Created `quick_event_registrations` database table | Enable event registration without requiring athlete account | Yes |
+| 2026-01-14 | **Phase 2.1: Athlete Registration Admin Workflow** | Admin approval/rejection system for athlete registrations | Yes |
+| 2026-01-14 | Added file upload support for athlete registration | Profile image, birth certificate, passport uploads with multer | Yes |
+| 2026-01-14 | Created Admin Athlete Database page | Full athlete list with status filter, file indicators, approve/reject actions | Yes |
+| 2026-01-14 | Added backend authentication for admin endpoints | `/api/admin/athletes/*` protected with X-Admin-Password header | Yes |
+| 2026-01-14 | Updated athletes schema with review fields | Added status, adminNotes, profileImageUrl, birthCertificateUrl, passportUrl | Yes |
 
 ---
 

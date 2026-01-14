@@ -21,6 +21,7 @@ import ContactSection from '@/components/contact-section';
 import Footer from '@/components/footer';
 import SectionSpacer from '@/components/section-spacer';
 import AdminAthletes from '@/components/admin-athletes';
+import AdminAthleteDatabase from '@/components/admin-athlete-database';
 
 export default function Home() {
   const [globalAdminMode, setGlobalAdminMode] = useState(false);
@@ -150,10 +151,11 @@ export default function Home() {
 
       <Navigation />
       
-      {/* Admin Athlete Registration Review Panel */}
+      {/* Admin Panels */}
       {globalAdminMode && (
-        <div className="container mx-auto px-4 pt-24 pb-4">
+        <div className="container mx-auto px-4 pt-24 pb-4 space-y-4">
           <AdminAthletes isAdminMode={globalAdminMode} />
+          <AdminAthleteDatabase isAdminMode={globalAdminMode} />
         </div>
       )}
       
