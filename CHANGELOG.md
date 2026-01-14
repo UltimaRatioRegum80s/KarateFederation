@@ -28,6 +28,13 @@
 | 2026-01-14 | **Phase 2.3: Known Technical Debt Cleanup (Safe Zone)** | Fix type mismatches in featured-athletes-simple.tsx | Yes |
 | 2026-01-14 | Fixed apiRequest signature mismatches | Changed from (url, options) to (method, url, data) format | Yes |
 | 2026-01-14 | Fixed schema field name mismatches | Updated achievements→achievement, description→fullBio, imageUrl→profileImageUrl | Yes |
+| 2026-01-14 | **Tournament Registration + Drawsheet Engine: Phase 1** | Style Admin Role Provisioning | Yes |
+| 2026-01-14 | Created `style_admins` table | Store style admin credentials with access codes | Yes |
+| 2026-01-14 | Defined 8 NKF affiliate organizations | Goju-Kai, OGKN, Karate-Zen, Ryushinkan, JSKA, IOGKF, Shitō-ryū, Tenshinkan | Yes |
+| 2026-01-14 | Implemented access code provisioning | Format: STYLE-RANDOM (e.g., GOJU-A1B2C3) | Yes |
+| 2026-01-14 | Created `/api/admin/style-admins` CRUD endpoints | Protected by admin password | Yes |
+| 2026-01-14 | Created `/api/style-admin/login` endpoint | Style admin access code redemption | Yes |
+| 2026-01-14 | Added AdminStyleAdmins component | Admin panel to manage style administrators | Yes |
 
 ---
 

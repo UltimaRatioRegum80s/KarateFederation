@@ -23,6 +23,7 @@ import SectionSpacer from '@/components/section-spacer';
 import AdminAthletes from '@/components/admin-athletes';
 import AdminAthleteDatabase from '@/components/admin-athlete-database';
 import AdminContactInbox from '@/components/admin-contact-inbox';
+import AdminStyleAdmins from '@/components/admin-style-admins';
 
 export default function Home() {
   const [globalAdminMode, setGlobalAdminMode] = useState(false);
@@ -158,6 +159,7 @@ export default function Home() {
           <AdminAthletes isAdminMode={globalAdminMode} />
           <AdminAthleteDatabase isAdminMode={globalAdminMode} />
           <AdminContactInbox isAdminMode={globalAdminMode} />
+          <AdminStyleAdmins isAdminMode={globalAdminMode} />
         </div>
       )}
       
