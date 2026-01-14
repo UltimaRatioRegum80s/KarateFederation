@@ -1,0 +1,75 @@
+NKF Website – Tournament Registration + Drawsheet Engine (Locked Spec)
+
+Constraints (v1.0 governance):
+
+Avoid route/schema/UX drift. Implement admin dashboards as admin-mode panels inside existing pages unless explicitly approved. 
+
+Founding _ Governing Doc
+
+Athlete registration requires admin approve/reject capability. 
+
+preliminary agenda
+
+Decisions locked by DM:
+
+Registration: both athletes + style admins can register, controlled by per-event admin toggles.
+
+Style admins provisioned by website admin (assign or access-code).
+
+Athlete not found: allow manual entry on event registration; create athlete record.
+
+Athlete identity: generate NKF Athlete ID.
+
+Indemnity: upload optional; if missing mark “indemnity pending”. Minors require guardian name + phone.
+
+Fees: admin can set flat fee OR per-division fees + admin fee + late penalty; cutoff date exists; late registration allowed with penalty.
+
+Categories: event-configurable Category Builder; includes max entries per category (admin-defined).
+
+Membership: allow registration even if not paid; mark “membership pending”.
+
+Conflicts: website admin final authority.
+
+Draw formats: single elimination, elimination+repechage, round robin.
+
+Seeding: admin-controlled 1–4 seeds (protected placement).
+
+Kata scoring: no scoring UI; placements only.
+
+Team events: pre-registered units (team name + athlete list).
+
+Draw export: WKF/KWF-style bracket PDF output; implement engine as match-graph then renderer.
+
+Build order:
+
+Roles + per-event toggles (AthleteRegistrationEnabled, StyleAdminRegistrationEnabled) + style admin provisioning.
+
+Athlete DB fields + membership-year status + NKF Athlete ID.
+
+Event model: event type A/B, dates, cutoff, fees (flat/per-division/admin/late), category max entries.
+
+Category Builder: format type, age/gender/weight/grade, discipline, max entries, seeding config.
+
+Smart registration: athlete lookup + manual-add if missing, age calc, category suggestion, late fee application, remove email.
+
+Indemnity download/upload + status + guardian fields for minors.
+
+Admin dashboard stats + invoice per style (invoice-only).
+
+Drawsheet engine + PDF renderer: elimination, repechage, round robin + seeding 1–4.
+
+Acceptance tests required:
+
+No desktop regression; mobile acceptable.
+
+Toggle athlete registration off but allow style admin registration.
+
+Late fee triggers after cutoff.
+
+Category max entries blocks/flags additional entries.
+
+Seeded bracket placement correct.
+
+Repechage A/B produces correct bronze path.
+
+Round robin generates all-vs-all schedule and final ranking table.
