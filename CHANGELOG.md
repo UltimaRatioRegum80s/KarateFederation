@@ -25,6 +25,9 @@
 | 2026-01-14 | Created `contact_submissions` table | Store contact form messages for admin review | Yes |
 | 2026-01-14 | Created Admin Contact Inbox component | View messages newest-first, mark as read, reply via email client | Yes |
 | 2026-01-14 | Protected admin contact endpoints | `/api/admin/contact-submissions` requires X-Admin-Password | Yes |
+| 2026-01-14 | **Phase 2.3: Known Technical Debt Cleanup (Safe Zone)** | Fix type mismatches in featured-athletes-simple.tsx | Yes |
+| 2026-01-14 | Fixed apiRequest signature mismatches | Changed from (url, options) to (method, url, data) format | Yes |
+| 2026-01-14 | Fixed schema field name mismatches | Updated achievements→achievement, description→fullBio, imageUrl→profileImageUrl | Yes |
 
 ---
 

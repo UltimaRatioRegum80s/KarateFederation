@@ -62,7 +62,6 @@ Approval required for any change affecting:
 - [ ] Mobile smoke test (home + events + registration)
 
 ### Known Issues (Acknowledged)
-- Type mismatches in `featured-athletes-simple.tsx`
 - Browserslist database warning (cosmetic)
 
 ---
