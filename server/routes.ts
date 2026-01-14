@@ -28,6 +28,21 @@ const upload = multer({
   }
 });
 
+// Configure multer for athlete registration file uploads (images + documents)
+const athleteUpload = multer({ 
+  dest: 'uploads/athletes/',
+  limits: { fileSize: 5 * 1024 * 1024 }, // 5MB limit
+  fileFilter: (req, file, cb) => {
+    const allowedTypes = ['.pdf', '.jpg', '.jpeg', '.png', '.gif'];
+    const ext = path.extname(file.originalname).toLowerCase();
+    if (allowedTypes.includes(ext)) {
+      cb(null, true);
+    } else {
+      cb(new Error('Invalid file type. Only PDF, JPG, PNG, and GIF files are allowed.'));
+    }
+  }
+});
+
 // Helper function to parse calendar document
 async function parseCalendarDocument(filePath: string, originalName: string): Promise<any[]> {
   const ext = path.extname(originalName).toLowerCase();
@@ -248,31 +263,85 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post("/api/athletes", async (req, res) => {
+  app.post("/api/athletes", athleteUpload.fields([
+    { name: 'profileImage', maxCount: 1 },
+    { name: 'birthCertificate', maxCount: 1 },
+    { name: 'passport', maxCount: 1 }
+  ]), async (req, res) => {
     try {
       const result = athleteRegistrationSchema.safeParse(req.body);
       if (!result.success) {
         return res.status(400).json({ error: "Invalid athlete data", details: result.error.errors });
       }
 
-      // For simplified registration, generate placeholder values for required database fields
+      const files = req.files as { [fieldname: string]: Express.Multer.File[] } | undefined;
+      
       const athleteData = {
         ...result.data,
-        email: '', // Optional for simplified registration
-        phone: '',
-        city: result.data.dojo, // Use dojo as city
-        region: '',
-        belt: '',
-        category: '',
-        emergencyContactName: '',
-        emergencyContactPhone: '',
-        medicalConditions: ''
+        profileImageUrl: files?.profileImage?.[0]?.path || null,
+        birthCertificateUrl: files?.birthCertificate?.[0]?.path || null,
+        passportUrl: files?.passport?.[0]?.path || null,
       };
 
       const athlete = await storage.createAthlete(athleteData);
-      res.status(201).json(athlete);
+      res.status(201).json({ 
+        success: true, 
+        athlete,
+        message: "Registration submitted successfully. Your registration is pending admin approval."
+      });
     } catch (error) {
+      console.error("Athlete registration error:", error);
       res.status(500).json({ error: "Failed to register athlete" });
+    }
+  });
+
+  // Admin authentication middleware
+  const adminAuthMiddleware = (req: any, res: any, next: any) => {
+    const adminPassword = req.headers['x-admin-password'];
+    if (adminPassword !== 'NKF2025!') {
+      return res.status(401).json({ error: "Unauthorized - Admin access required" });
+    }
+    next();
+  };
+
+  // Admin: Get pending athlete registrations
+  app.get("/api/admin/athletes/pending", adminAuthMiddleware, async (req, res) => {
+    try {
+      const athletes = await storage.getPendingAthletes();
+      res.json(athletes);
+    } catch (error) {
+      console.error("Failed to fetch pending athletes:", error);
+      res.status(500).json({ error: "Failed to fetch pending athletes" });
+    }
+  });
+
+  // Admin: Approve athlete registration
+  app.post("/api/admin/athletes/:id/approve", adminAuthMiddleware, async (req, res) => {
+    try {
+      const { adminNotes } = req.body || {};
+      const athlete = await storage.approveAthlete(req.params.id, adminNotes);
+      if (!athlete) {
+        return res.status(404).json({ error: "Athlete not found" });
+      }
+      res.json({ success: true, athlete, message: "Athlete registration approved" });
+    } catch (error) {
+      console.error("Failed to approve athlete:", error);
+      res.status(500).json({ error: "Failed to approve athlete" });
+    }
+  });
+
+  // Admin: Reject athlete registration
+  app.post("/api/admin/athletes/:id/reject", adminAuthMiddleware, async (req, res) => {
+    try {
+      const { adminNotes } = req.body || {};
+      const athlete = await storage.rejectAthlete(req.params.id, adminNotes);
+      if (!athlete) {
+        return res.status(404).json({ error: "Athlete not found" });
+      }
+      res.json({ success: true, athlete, message: "Athlete registration rejected" });
+    } catch (error) {
+      console.error("Failed to reject athlete:", error);
+      res.status(500).json({ error: "Failed to reject athlete" });
     }
   });
 

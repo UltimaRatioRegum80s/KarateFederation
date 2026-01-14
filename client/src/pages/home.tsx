@@ -20,6 +20,7 @@ import RegionalStructureSection from '@/components/regional-structure-section';
 import ContactSection from '@/components/contact-section';
 import Footer from '@/components/footer';
 import SectionSpacer from '@/components/section-spacer';
+import AdminAthletes from '@/components/admin-athletes';
 
 export default function Home() {
   const [globalAdminMode, setGlobalAdminMode] = useState(false);
@@ -67,7 +68,7 @@ export default function Home() {
   };
 
   const handlePasswordSubmit = () => {
-    if (password === '1234') {
+    if (password === 'NKF2025!') {
       setGlobalAdminMode(true);
       setIsPasswordDialogOpen(false);
       setPassword('');
@@ -148,6 +149,13 @@ export default function Home() {
       </div>
 
       <Navigation />
+      
+      {/* Admin Athlete Registration Review Panel */}
+      {globalAdminMode && (
+        <div className="container mx-auto px-4 pt-24 pb-4">
+          <AdminAthletes isAdminMode={globalAdminMode} />
+        </div>
+      )}
       
       {/* Section 1: Hero - Keep original styling */}
       <HeroSection isAdminMode={globalAdminMode} />

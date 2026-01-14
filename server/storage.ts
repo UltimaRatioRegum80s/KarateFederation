@@ -33,6 +33,9 @@ export interface IStorage {
   createAthlete(athlete: InsertAthlete): Promise<Athlete>;
   updateAthlete(id: string, athlete: Partial<InsertAthlete>): Promise<Athlete | undefined>;
   deleteAthlete(id: string): Promise<boolean>;
+  getPendingAthletes(): Promise<Athlete[]>;
+  approveAthlete(id: string, adminNotes?: string): Promise<Athlete | undefined>;
+  rejectAthlete(id: string, adminNotes?: string): Promise<Athlete | undefined>;
 
   // Event Registrations
   getAllEventRegistrations(): Promise<EventRegistration[]>;
@@ -691,6 +694,34 @@ export class MemStorage implements IStorage {
     return this.athletes.delete(id);
   }
 
+  async getPendingAthletes(): Promise<Athlete[]> {
+    return Array.from(this.athletes.values()).filter(athlete => athlete.status === 'pending');
+  }
+
+  async approveAthlete(id: string, adminNotes?: string): Promise<Athlete | undefined> {
+    const athlete = this.athletes.get(id);
+    if (!athlete) return undefined;
+    const updatedAthlete: Athlete = { 
+      ...athlete, 
+      status: 'approved',
+      adminNotes: adminNotes || athlete.adminNotes || null
+    };
+    this.athletes.set(id, updatedAthlete);
+    return updatedAthlete;
+  }
+
+  async rejectAthlete(id: string, adminNotes?: string): Promise<Athlete | undefined> {
+    const athlete = this.athletes.get(id);
+    if (!athlete) return undefined;
+    const updatedAthlete: Athlete = { 
+      ...athlete, 
+      status: 'rejected',
+      adminNotes: adminNotes || athlete.adminNotes || null
+    };
+    this.athletes.set(id, updatedAthlete);
+    return updatedAthlete;
+  }
+
   // Event Registrations
   async getAllEventRegistrations(): Promise<EventRegistration[]> {
     return Array.from(this.eventRegistrations.values());
@@ -967,6 +998,24 @@ export class DatabaseStorage implements IStorage {
   async deleteAthlete(id: string): Promise<boolean> {
     const result = await db.delete(athletes).where(eq(athletes.id, id));
     return (result.rowCount || 0) > 0;
+  }
+
+  async getPendingAthletes(): Promise<Athlete[]> {
+    return await db.select().from(athletes).where(eq(athletes.status, 'pending'));
+  }
+
+  async approveAthlete(id: string, adminNotes?: string): Promise<Athlete | undefined> {
+    const updateData: Partial<InsertAthlete> = { status: 'approved' };
+    if (adminNotes) updateData.adminNotes = adminNotes;
+    const [athlete] = await db.update(athletes).set(updateData).where(eq(athletes.id, id)).returning();
+    return athlete;
+  }
+
+  async rejectAthlete(id: string, adminNotes?: string): Promise<Athlete | undefined> {
+    const updateData: Partial<InsertAthlete> = { status: 'rejected' };
+    if (adminNotes) updateData.adminNotes = adminNotes;
+    const [athlete] = await db.update(athletes).set(updateData).where(eq(athletes.id, id)).returning();
+    return athlete;
   }
 
   // Event Registrations

@@ -33,22 +33,27 @@ export const events = pgTable("events", {
 export const athletes = pgTable("athletes", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
   firstName: varchar("first_name").notNull(),
-  secondName: varchar("second_name"),
-  surname: varchar("surname").notNull(),
+  lastName: varchar("last_name").notNull(),
+  legalFullName: varchar("legal_full_name"),
   email: varchar("email").unique().notNull(),
   phone: varchar("phone").notNull(),
   dateOfBirth: date("date_of_birth").notNull(),
   gender: varchar("gender").notNull(),
-  style: varchar("style").notNull(),
-  dojo: varchar("dojo").notNull(),
-  city: varchar("city").notNull(),
+  nationality: varchar("nationality").notNull(),
   region: varchar("region").notNull(),
+  club: varchar("club").notNull(),
   belt: varchar("belt").notNull(),
   category: varchar("category").notNull(),
-  emergencyContactName: varchar("emergency_contact_name").notNull(),
-  emergencyContactPhone: varchar("emergency_contact_phone").notNull(),
+  emergencyContact: varchar("emergency_contact").notNull(),
+  emergencyPhone: varchar("emergency_phone").notNull(),
   medicalConditions: text("medical_conditions"),
   profileImageUrl: text("profile_image_url"),
+  birthCertificateUrl: text("birth_certificate_url"),
+  passportUrl: text("passport_url"),
+  status: varchar("status").default("pending").notNull(),
+  adminNotes: text("admin_notes"),
+  reviewedAt: timestamp("reviewed_at"),
+  reviewedBy: varchar("reviewed_by"),
   isActive: boolean("is_active").default(true),
   registrationDate: timestamp("registration_date").defaultNow(),
 });
@@ -133,6 +138,10 @@ export const insertEventSchema = createInsertSchema(events).omit({
 
 export const insertAthleteSchema = createInsertSchema(athletes).omit({
   id: true,
+  status: true,
+  adminNotes: true,
+  reviewedAt: true,
+  reviewedBy: true,
   isActive: true,
   registrationDate: true,
 });
@@ -166,16 +175,24 @@ export const insertWkfRankingSchema = createInsertSchema(wkfRankings).omit({
 // Simplified athlete registration schema
 export const athleteRegistrationSchema = z.object({
   firstName: z.string().min(1, "First name is required"),
-  secondName: z.string().optional(),
-  surname: z.string().min(1, "Surname is required"),
+  lastName: z.string().min(1, "Last name is required"),
+  legalFullName: z.string().min(1, "Legal full name (as per birth certificate) is required"),
   dateOfBirth: z.string().refine((date) => {
     const birthDate = new Date(date);
     const age = new Date().getFullYear() - birthDate.getFullYear();
     return age >= 6 && age <= 100;
   }, "Age must be between 6 and 100 years"),
   gender: z.enum(["male", "female"], { required_error: "Please select gender" }),
-  style: z.string().min(1, "Karate style is required"),
-  dojo: z.string().min(1, "Dojo/City is required"),
+  email: z.string().email("Valid email is required"),
+  phone: z.string().min(1, "Phone number is required"),
+  nationality: z.string().min(1, "Nationality is required"),
+  region: z.string().min(1, "Region is required"),
+  club: z.string().min(1, "Club/Dojo is required"),
+  belt: z.string().min(1, "Belt level is required"),
+  category: z.string().min(1, "Category is required"),
+  emergencyContact: z.string().min(1, "Emergency contact name is required"),
+  emergencyPhone: z.string().min(1, "Emergency contact phone is required"),
+  medicalConditions: z.string().optional(),
 });
 
 export const eventRegistrationFormSchema = z.object({

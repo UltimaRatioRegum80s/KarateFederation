@@ -10,7 +10,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useToast } from '@/hooks/use-toast';
 import { AthleteRegistrationForm, athleteRegistrationSchema } from '@shared/schema';
-import { UserPlus, Award, Upload, Camera, FileText } from 'lucide-react';
+import { UserPlus, Award, Upload, Camera, FileText, Clock, AlertCircle } from 'lucide-react';
 import Navigation from '@/components/navigation';
 
 export default function AthleteRegistration() {
@@ -18,6 +18,7 @@ export default function AthleteRegistration() {
   const [selectedImage, setSelectedImage] = useState<File | null>(null);
   const [imagePreview, setImagePreview] = useState<string | null>(null);
   const [selectedBirthCertificate, setSelectedBirthCertificate] = useState<File | null>(null);
+  const [selectedPassport, setSelectedPassport] = useState<File | null>(null);
   const { toast } = useToast();
   const queryClient = useQueryClient();
 
@@ -25,12 +26,20 @@ export default function AthleteRegistration() {
     resolver: zodResolver(athleteRegistrationSchema),
     defaultValues: {
       firstName: '',
-      secondName: '',
-      surname: '',
+      lastName: '',
+      legalFullName: '',
       dateOfBirth: '',
       gender: 'male' as const,
-      style: '',
-      dojo: '',
+      email: '',
+      phone: '',
+      nationality: 'Namibian',
+      region: '',
+      club: '',
+      belt: '',
+      category: '',
+      emergencyContact: '',
+      emergencyPhone: '',
+      medicalConditions: '',
     }
   });
 
@@ -38,19 +47,20 @@ export default function AthleteRegistration() {
     mutationFn: async (data: AthleteRegistrationForm) => {
       const formData = new FormData();
       
-      // Add form fields
       Object.entries(data).forEach(([key, value]) => {
         if (value) formData.append(key, value);
       });
       
-      // Add image if selected
       if (selectedImage) {
         formData.append('profileImage', selectedImage);
       }
       
-      // Add birth certificate if selected
       if (selectedBirthCertificate) {
         formData.append('birthCertificate', selectedBirthCertificate);
+      }
+      
+      if (selectedPassport) {
+        formData.append('passport', selectedPassport);
       }
 
       const response = await fetch('/api/athletes', {
@@ -67,7 +77,7 @@ export default function AthleteRegistration() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['/api/athletes'] });
       setIsSubmitted(true);
-      toast({ title: 'Registration Successful!', description: 'Welcome to the Namibia Karate Federation!' });
+      toast({ title: 'Registration Submitted!', description: 'Your registration is pending admin approval.' });
     },
     onError: (error: Error) => {
       toast({ title: 'Registration Failed', description: error.message, variant: 'destructive' });
@@ -97,16 +107,22 @@ export default function AthleteRegistration() {
     }
   };
 
+  const handlePassportChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (file) {
+      setSelectedPassport(file);
+    }
+  };
+
   const regions = [
     'Erongo', 'Hardap', 'Karas', 'Kavango East', 'Kavango West', 
     'Khomas', 'Kunene', 'Ohangwena', 'Omaheke', 'Omusati', 
     'Oshana', 'Oshikoto', 'Otjozondjupa', 'Zambezi'
   ];
 
-  const styles = [
-    'Shotokan', 'Kyokushin', 'Goju-Ryu', 'Wado-Ryu', 'Shito-Ryu',
-    'Kyokushinkai', 'JKA', 'IOGKF', 'TOGKF', 'Ryushinkan', 
-    'Karate Zen', 'JSKA Namibia', 'Traditional Karate'
+  const nationalities = [
+    'Namibian', 'South African', 'Botswanan', 'Zimbabwean', 'Zambian', 
+    'Angolan', 'Other African', 'Other International'
   ];
 
   const belts = [
@@ -131,24 +147,42 @@ export default function AthleteRegistration() {
 
   if (isSubmitted) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-blue-50 to-green-50 flex items-center justify-center p-4">
-        <Card className="w-full max-w-2xl">
-          <CardHeader className="text-center">
-            <div className="mx-auto w-16 h-16 bg-green-500 rounded-full flex items-center justify-center mb-4">
-              <Award className="w-8 h-8 text-white" />
-            </div>
-            <CardTitle className="text-2xl">Registration Complete!</CardTitle>
-            <CardDescription>
-              Welcome to the Namibia Karate Federation family. You will receive a confirmation email shortly.
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="text-center">
-            <Button onClick={() => window.location.href = '/'} className="mt-4">
-              Return to Home
-            </Button>
-          </CardContent>
-        </Card>
-      </div>
+      <>
+        <Navigation />
+        <div className="min-h-screen bg-gradient-to-br from-blue-50 to-green-50 flex items-center justify-center p-4 pt-24">
+          <Card className="w-full max-w-2xl">
+            <CardHeader className="text-center">
+              <div className="mx-auto w-16 h-16 bg-amber-500 rounded-full flex items-center justify-center mb-4">
+                <Clock className="w-8 h-8 text-white" />
+              </div>
+              <CardTitle className="text-2xl">Registration Submitted!</CardTitle>
+              <CardDescription className="text-base mt-2">
+                Your registration is now <span className="font-semibold text-amber-600">pending approval</span>.
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <div className="bg-amber-50 border border-amber-200 rounded-lg p-4">
+                <div className="flex gap-3">
+                  <AlertCircle className="w-5 h-5 text-amber-600 flex-shrink-0 mt-0.5" />
+                  <div className="text-sm text-amber-800">
+                    <p className="font-medium mb-1">What happens next?</p>
+                    <ul className="list-disc list-inside space-y-1 text-amber-700">
+                      <li>An NKF administrator will review your registration</li>
+                      <li>Your documents (birth certificate, passport, photo) will be verified</li>
+                      <li>You will receive an email once your registration is approved or if additional information is needed</li>
+                    </ul>
+                  </div>
+                </div>
+              </div>
+              <div className="text-center pt-4">
+                <Button onClick={() => window.location.href = '/'} className="mt-4">
+                  Return to Home
+                </Button>
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+      </>
     );
   }
 
@@ -157,228 +191,377 @@ export default function AthleteRegistration() {
       <Navigation />
       <div className="min-h-screen bg-gradient-to-br from-blue-50 to-green-50 py-12 px-4 pt-24">
         <div className="max-w-4xl mx-auto">
-        <div className="text-center mb-8">
-          <div className="mx-auto w-16 h-16 bg-blue-600 rounded-full flex items-center justify-center mb-4">
-            <UserPlus className="w-8 h-8 text-white" />
+          <div className="text-center mb-8">
+            <div className="mx-auto w-16 h-16 bg-blue-600 rounded-full flex items-center justify-center mb-4">
+              <UserPlus className="w-8 h-8 text-white" />
+            </div>
+            <h1 className="text-3xl font-bold text-gray-900">Athlete Registration Portal</h1>
+            <p className="text-lg text-gray-600 mt-2">Join the Namibia Karate Federation</p>
           </div>
-          <h1 className="text-3xl font-bold text-gray-900">Athlete Registration Portal</h1>
-          <p className="text-lg text-gray-600 mt-2">Join the Namibia Karate Federation</p>
-        </div>
 
-        <Card>
-          <CardHeader>
-            <CardTitle>Athlete Registration Form</CardTitle>
-            <CardDescription>
-              Complete your registration to become an official member of the NKF and participate in events.
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
-              {/* Personal Information */}
-              <div className="space-y-6">
-                <h3 className="text-lg font-semibold text-gray-900 border-b pb-2">Personal Information</h3>
-                
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <Card>
+            <CardHeader>
+              <CardTitle>Athlete Registration Form</CardTitle>
+              <CardDescription>
+                Complete your registration to become an official member of the NKF and participate in events.
+                All registrations require admin approval.
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
+                {/* Personal Information */}
+                <div className="space-y-6">
+                  <h3 className="text-lg font-semibold text-gray-900 border-b pb-2">Personal Information</h3>
+                  
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                      <Label htmlFor="firstName">First Name *</Label>
+                      <Input
+                        id="firstName"
+                        {...form.register('firstName')}
+                        className={form.formState.errors.firstName ? 'border-red-500' : ''}
+                      />
+                      {form.formState.errors.firstName && (
+                        <p className="text-red-500 text-sm mt-1">{form.formState.errors.firstName.message}</p>
+                      )}
+                    </div>
+
+                    <div>
+                      <Label htmlFor="lastName">Last Name *</Label>
+                      <Input
+                        id="lastName"
+                        {...form.register('lastName')}
+                        className={form.formState.errors.lastName ? 'border-red-500' : ''}
+                      />
+                      {form.formState.errors.lastName && (
+                        <p className="text-red-500 text-sm mt-1">{form.formState.errors.lastName.message}</p>
+                      )}
+                    </div>
+                  </div>
+
                   <div>
-                    <Label htmlFor="firstName">First Name *</Label>
+                    <Label htmlFor="legalFullName">Legal Full Name (as per Birth Certificate) *</Label>
                     <Input
-                      id="firstName"
-                      {...form.register('firstName')}
-                      className={form.formState.errors.firstName ? 'border-red-500' : ''}
+                      id="legalFullName"
+                      {...form.register('legalFullName')}
+                      placeholder="Enter your full legal name exactly as it appears on your birth certificate"
+                      className={form.formState.errors.legalFullName ? 'border-red-500' : ''}
                     />
-                    {form.formState.errors.firstName && (
-                      <p className="text-red-500 text-sm mt-1">{form.formState.errors.firstName.message}</p>
+                    {form.formState.errors.legalFullName && (
+                      <p className="text-red-500 text-sm mt-1">{form.formState.errors.legalFullName.message}</p>
                     )}
                   </div>
 
-                  <div>
-                    <Label htmlFor="surname">Surname *</Label>
-                    <Input
-                      id="surname"
-                      {...form.register('surname')}
-                      className={form.formState.errors.surname ? 'border-red-500' : ''}
-                    />
-                    {form.formState.errors.surname && (
-                      <p className="text-red-500 text-sm mt-1">{form.formState.errors.surname.message}</p>
-                    )}
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                      <Label htmlFor="dateOfBirth">Date of Birth *</Label>
+                      <Input
+                        id="dateOfBirth"
+                        type="date"
+                        {...form.register('dateOfBirth')}
+                        className={form.formState.errors.dateOfBirth ? 'border-red-500' : ''}
+                      />
+                      {form.formState.errors.dateOfBirth && (
+                        <p className="text-red-500 text-sm mt-1">{form.formState.errors.dateOfBirth.message}</p>
+                      )}
+                    </div>
+
+                    <div>
+                      <Label htmlFor="gender">Gender *</Label>
+                      <Select onValueChange={(value) => form.setValue('gender', value as 'male' | 'female')} defaultValue="male">
+                        <SelectTrigger>
+                          <SelectValue placeholder="Select gender" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="male">Male</SelectItem>
+                          <SelectItem value="female">Female</SelectItem>
+                        </SelectContent>
+                      </Select>
+                      {form.formState.errors.gender && (
+                        <p className="text-red-500 text-sm mt-1">{form.formState.errors.gender.message}</p>
+                      )}
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                      <Label htmlFor="email">Email Address *</Label>
+                      <Input
+                        id="email"
+                        type="email"
+                        {...form.register('email')}
+                        className={form.formState.errors.email ? 'border-red-500' : ''}
+                      />
+                      {form.formState.errors.email && (
+                        <p className="text-red-500 text-sm mt-1">{form.formState.errors.email.message}</p>
+                      )}
+                    </div>
+
+                    <div>
+                      <Label htmlFor="phone">Phone Number *</Label>
+                      <Input
+                        id="phone"
+                        {...form.register('phone')}
+                        placeholder="+264..."
+                        className={form.formState.errors.phone ? 'border-red-500' : ''}
+                      />
+                      {form.formState.errors.phone && (
+                        <p className="text-red-500 text-sm mt-1">{form.formState.errors.phone.message}</p>
+                      )}
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                      <Label htmlFor="nationality">Nationality *</Label>
+                      <Select onValueChange={(value) => form.setValue('nationality', value)} defaultValue="Namibian">
+                        <SelectTrigger>
+                          <SelectValue placeholder="Select nationality" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {nationalities.map(nat => (
+                            <SelectItem key={nat} value={nat}>{nat}</SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                      {form.formState.errors.nationality && (
+                        <p className="text-red-500 text-sm mt-1">{form.formState.errors.nationality.message}</p>
+                      )}
+                    </div>
+
+                    <div>
+                      <Label htmlFor="region">Region *</Label>
+                      <Select onValueChange={(value) => form.setValue('region', value)}>
+                        <SelectTrigger>
+                          <SelectValue placeholder="Select region" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {regions.map(region => (
+                            <SelectItem key={region} value={region}>{region}</SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                      {form.formState.errors.region && (
+                        <p className="text-red-500 text-sm mt-1">{form.formState.errors.region.message}</p>
+                      )}
+                    </div>
                   </div>
                 </div>
 
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                  <div>
-                    <Label htmlFor="secondName">2nd Name</Label>
-                    <Input
-                      id="secondName"
-                      {...form.register('secondName')}
-                      placeholder="Optional middle name"
-                    />
+                {/* Karate Information */}
+                <div className="space-y-6">
+                  <h3 className="text-lg font-semibold text-gray-900 border-b pb-2">Karate Information</h3>
+                  
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                      <Label htmlFor="club">Club/Dojo *</Label>
+                      <Input
+                        id="club"
+                        {...form.register('club')}
+                        placeholder="Enter your dojo/club name"
+                        className={form.formState.errors.club ? 'border-red-500' : ''}
+                      />
+                      {form.formState.errors.club && (
+                        <p className="text-red-500 text-sm mt-1">{form.formState.errors.club.message}</p>
+                      )}
+                    </div>
+
+                    <div>
+                      <Label htmlFor="belt">Belt Level *</Label>
+                      <Select onValueChange={(value) => form.setValue('belt', value)}>
+                        <SelectTrigger>
+                          <SelectValue placeholder="Select belt level" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {belts.map(belt => (
+                            <SelectItem key={belt} value={belt}>{belt}</SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                      {form.formState.errors.belt && (
+                        <p className="text-red-500 text-sm mt-1">{form.formState.errors.belt.message}</p>
+                      )}
+                    </div>
                   </div>
 
                   <div>
-                    <Label htmlFor="dateOfBirth">Date of Birth *</Label>
-                    <Input
-                      id="dateOfBirth"
-                      type="date"
-                      {...form.register('dateOfBirth')}
-                      className={form.formState.errors.dateOfBirth ? 'border-red-500' : ''}
-                    />
-                    {form.formState.errors.dateOfBirth && (
-                      <p className="text-red-500 text-sm mt-1">{form.formState.errors.dateOfBirth.message}</p>
-                    )}
-                  </div>
-                </div>
-
-                <div>
-                  <Label htmlFor="gender">Gender *</Label>
-                  <Select onValueChange={(value) => form.setValue('gender', value as 'male' | 'female')}>
-                    <SelectTrigger className={form.formState.errors.gender ? 'border-red-500' : ''}>
-                      <SelectValue placeholder="Select gender" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="male">Male</SelectItem>
-                      <SelectItem value="female">Female</SelectItem>
-                    </SelectContent>
-                  </Select>
-                  {form.formState.errors.gender && (
-                    <p className="text-red-500 text-sm mt-1">{form.formState.errors.gender.message}</p>
-                  )}
-                </div>
-              </div>
-
-              {/* Karate Information */}
-              <div className="space-y-6">
-                <h3 className="text-lg font-semibold text-gray-900 border-b pb-2">Karate Information</h3>
-                
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                  <div>
-                    <Label htmlFor="style">Style *</Label>
-                    <Select onValueChange={(value) => form.setValue('style', value)}>
-                      <SelectTrigger className={form.formState.errors.style ? 'border-red-500' : ''}>
-                        <SelectValue placeholder="Select karate style" />
+                    <Label htmlFor="category">Competition Category *</Label>
+                    <Select onValueChange={(value) => form.setValue('category', value)}>
+                      <SelectTrigger>
+                        <SelectValue placeholder="Select competition category" />
                       </SelectTrigger>
                       <SelectContent>
-                        {styles.map((style) => (
-                          <SelectItem key={style} value={style}>{style}</SelectItem>
+                        {categories.map(cat => (
+                          <SelectItem key={cat} value={cat}>{cat}</SelectItem>
                         ))}
                       </SelectContent>
                     </Select>
-                    {form.formState.errors.style && (
-                      <p className="text-red-500 text-sm mt-1">{form.formState.errors.style.message}</p>
+                    {form.formState.errors.category && (
+                      <p className="text-red-500 text-sm mt-1">{form.formState.errors.category.message}</p>
                     )}
+                  </div>
+                </div>
+
+                {/* Emergency Contact */}
+                <div className="space-y-6">
+                  <h3 className="text-lg font-semibold text-gray-900 border-b pb-2">Emergency Contact</h3>
+                  
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                      <Label htmlFor="emergencyContact">Emergency Contact Name *</Label>
+                      <Input
+                        id="emergencyContact"
+                        {...form.register('emergencyContact')}
+                        className={form.formState.errors.emergencyContact ? 'border-red-500' : ''}
+                      />
+                      {form.formState.errors.emergencyContact && (
+                        <p className="text-red-500 text-sm mt-1">{form.formState.errors.emergencyContact.message}</p>
+                      )}
+                    </div>
+
+                    <div>
+                      <Label htmlFor="emergencyPhone">Emergency Contact Phone *</Label>
+                      <Input
+                        id="emergencyPhone"
+                        {...form.register('emergencyPhone')}
+                        className={form.formState.errors.emergencyPhone ? 'border-red-500' : ''}
+                      />
+                      {form.formState.errors.emergencyPhone && (
+                        <p className="text-red-500 text-sm mt-1">{form.formState.errors.emergencyPhone.message}</p>
+                      )}
+                    </div>
                   </div>
 
                   <div>
-                    <Label htmlFor="dojo">Dojo / City *</Label>
-                    <Input
-                      id="dojo"
-                      {...form.register('dojo')}
-                      placeholder="Enter your dojo or city"
-                      className={form.formState.errors.dojo ? 'border-red-500' : ''}
+                    <Label htmlFor="medicalConditions">Medical Conditions</Label>
+                    <Textarea
+                      id="medicalConditions"
+                      {...form.register('medicalConditions')}
+                      placeholder="List any medical conditions, allergies, or medications (optional)"
+                      rows={3}
                     />
-                    {form.formState.errors.dojo && (
-                      <p className="text-red-500 text-sm mt-1">{form.formState.errors.dojo.message}</p>
-                    )}
                   </div>
                 </div>
-              </div>
 
-              {/* Document Uploads */}
-              <div className="space-y-6">
-                <h3 className="text-lg font-semibold text-gray-900 border-b pb-2">Upload Documents</h3>
-                
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-                  {/* Photo Upload */}
-                  <div className="flex flex-col items-center space-y-4">
-                    <h4 className="text-md font-medium text-gray-700">Profile Photo</h4>
-                    <div className="w-32 h-32 border-2 border-dashed border-gray-300 rounded-lg flex items-center justify-center bg-gray-50">
-                      {imagePreview ? (
-                        <img src={imagePreview} alt="Preview" className="w-full h-full object-cover rounded-lg" />
-                      ) : (
-                        <div className="text-center">
-                          <Camera className="w-8 h-8 text-gray-400 mx-auto mb-2" />
-                          <p className="text-sm text-gray-500">Photo</p>
-                        </div>
-                      )}
-                    </div>
-                    
-                    <div>
-                      <input
-                        type="file"
-                        id="photo-upload"
-                        accept="image/*"
-                        onChange={handleImageChange}
-                        className="hidden"
-                      />
-                      <Button
-                        type="button"
-                        variant="outline"
-                        onClick={() => document.getElementById('photo-upload')?.click()}
-                      >
-                        <Upload className="w-4 h-4 mr-2" />
-                        Choose Photo
-                      </Button>
-                    </div>
-                    <p className="text-xs text-gray-500 text-center">
-                      Upload a clear photo for your athlete profile (Optional)
+                {/* Document Uploads */}
+                <div className="space-y-6">
+                  <h3 className="text-lg font-semibold text-gray-900 border-b pb-2">Required Documents</h3>
+                  
+                  <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 mb-4">
+                    <p className="text-sm text-blue-800">
+                      Please upload clear, legible copies of the following documents. These are required for verification.
                     </p>
                   </div>
 
-                  {/* Birth Certificate Upload */}
-                  <div className="flex flex-col items-center space-y-4">
-                    <h4 className="text-md font-medium text-gray-700">Birth Certificate</h4>
-                    <div className="w-32 h-32 border-2 border-dashed border-gray-300 rounded-lg flex items-center justify-center bg-gray-50">
-                      {selectedBirthCertificate ? (
-                        <div className="text-center">
-                          <FileText className="w-8 h-8 text-green-500 mx-auto mb-2" />
-                          <p className="text-xs text-green-600 font-medium">Uploaded</p>
-                          <p className="text-xs text-gray-500 truncate max-w-24">
-                            {selectedBirthCertificate.name}
-                          </p>
-                        </div>
-                      ) : (
-                        <div className="text-center">
-                          <FileText className="w-8 h-8 text-gray-400 mx-auto mb-2" />
-                          <p className="text-sm text-gray-500">Certificate</p>
-                        </div>
-                      )}
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    {/* Profile Photo */}
+                    <div className="space-y-2">
+                      <Label>Profile Photo *</Label>
+                      <div className="border-2 border-dashed border-gray-300 rounded-lg p-4 text-center hover:border-blue-400 transition-colors">
+                        {imagePreview ? (
+                          <div className="space-y-2">
+                            <img src={imagePreview} alt="Preview" className="w-24 h-24 object-cover rounded-full mx-auto" />
+                            <p className="text-sm text-green-600">Photo selected</p>
+                          </div>
+                        ) : (
+                          <div className="space-y-2">
+                            <Camera className="w-8 h-8 mx-auto text-gray-400" />
+                            <p className="text-sm text-gray-500">Headshot photo</p>
+                          </div>
+                        )}
+                        <input
+                          type="file"
+                          accept="image/*"
+                          onChange={handleImageChange}
+                          className="hidden"
+                          id="profileImage"
+                        />
+                        <label htmlFor="profileImage" className="cursor-pointer">
+                          <Button type="button" variant="outline" size="sm" className="mt-2" asChild>
+                            <span><Upload className="w-4 h-4 mr-2" />Upload Photo</span>
+                          </Button>
+                        </label>
+                      </div>
                     </div>
-                    
-                    <div>
-                      <input
-                        type="file"
-                        id="birth-certificate-upload"
-                        accept=".pdf,.jpg,.jpeg,.png"
-                        onChange={handleBirthCertificateChange}
-                        className="hidden"
-                      />
-                      <Button
-                        type="button"
-                        variant="outline"
-                        onClick={() => document.getElementById('birth-certificate-upload')?.click()}
-                      >
-                        <Upload className="w-4 h-4 mr-2" />
-                        Choose Certificate
-                      </Button>
+
+                    {/* Birth Certificate */}
+                    <div className="space-y-2">
+                      <Label>Birth Certificate *</Label>
+                      <div className="border-2 border-dashed border-gray-300 rounded-lg p-4 text-center hover:border-blue-400 transition-colors">
+                        {selectedBirthCertificate ? (
+                          <div className="space-y-2">
+                            <FileText className="w-8 h-8 mx-auto text-green-500" />
+                            <p className="text-sm text-green-600 truncate">{selectedBirthCertificate.name}</p>
+                          </div>
+                        ) : (
+                          <div className="space-y-2">
+                            <FileText className="w-8 h-8 mx-auto text-gray-400" />
+                            <p className="text-sm text-gray-500">Birth certificate</p>
+                          </div>
+                        )}
+                        <input
+                          type="file"
+                          accept=".pdf,.jpg,.jpeg,.png"
+                          onChange={handleBirthCertificateChange}
+                          className="hidden"
+                          id="birthCertificate"
+                        />
+                        <label htmlFor="birthCertificate" className="cursor-pointer">
+                          <Button type="button" variant="outline" size="sm" className="mt-2" asChild>
+                            <span><Upload className="w-4 h-4 mr-2" />Upload</span>
+                          </Button>
+                        </label>
+                      </div>
                     </div>
-                    <p className="text-xs text-gray-500 text-center">
-                      Upload birth certificate (PDF, JPG, PNG - Optional)
-                    </p>
+
+                    {/* Passport */}
+                    <div className="space-y-2">
+                      <Label>Passport (Bio Page) *</Label>
+                      <div className="border-2 border-dashed border-gray-300 rounded-lg p-4 text-center hover:border-blue-400 transition-colors">
+                        {selectedPassport ? (
+                          <div className="space-y-2">
+                            <FileText className="w-8 h-8 mx-auto text-green-500" />
+                            <p className="text-sm text-green-600 truncate">{selectedPassport.name}</p>
+                          </div>
+                        ) : (
+                          <div className="space-y-2">
+                            <FileText className="w-8 h-8 mx-auto text-gray-400" />
+                            <p className="text-sm text-gray-500">Passport bio page</p>
+                          </div>
+                        )}
+                        <input
+                          type="file"
+                          accept=".pdf,.jpg,.jpeg,.png"
+                          onChange={handlePassportChange}
+                          className="hidden"
+                          id="passport"
+                        />
+                        <label htmlFor="passport" className="cursor-pointer">
+                          <Button type="button" variant="outline" size="sm" className="mt-2" asChild>
+                            <span><Upload className="w-4 h-4 mr-2" />Upload</span>
+                          </Button>
+                        </label>
+                      </div>
+                    </div>
                   </div>
                 </div>
-              </div>
 
-              <div className="pt-6">
-                <Button 
-                  type="submit" 
-                  className="w-full bg-blue-600 hover:bg-blue-700"
-                  disabled={registerMutation.isPending}
-                >
-                  {registerMutation.isPending ? 'Registering...' : 'Complete Registration'}
-                </Button>
-              </div>
-            </form>
-          </CardContent>
-        </Card>
+                {/* Submit */}
+                <div className="pt-6 border-t">
+                  <Button 
+                    type="submit" 
+                    className="w-full md:w-auto bg-blue-600 hover:bg-blue-700"
+                    disabled={registerMutation.isPending}
+                  >
+                    {registerMutation.isPending ? 'Submitting...' : 'Submit Registration'}
+                  </Button>
+                  <p className="text-sm text-gray-500 mt-2">
+                    By submitting, you agree to the NKF membership terms and conditions.
+                  </p>
+                </div>
+              </form>
+            </CardContent>
+          </Card>
         </div>
       </div>
     </>
