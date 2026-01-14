@@ -1,5 +1,72 @@
 # Namibia Karate Federation - Official Website
 
+---
+
+## 🔒 GOVERNANCE DOCUMENT v1.0 (BINDING)
+
+**This section is the single source of truth for scope, behavior, and change control.**
+**Final authority on scope, UX, and structural decisions rests with De Wet Moolman (DM/RDM).**
+
+### Non-Negotiables (Must Not Break)
+
+#### Admin & Governance
+- Password-protected Admin Mode Toggle (`NKF2025!`)
+- Admin can manage: Events (CRUD), Hero content, Featured athletes, Executive committee, Section backgrounds
+
+#### Event System
+- Event registration flow: dialog → form → database save
+- Quick event registration from event cards
+- Events navigation: Year toggle, Month toggle, Arrow navigation
+
+#### Interaction Model (Critical)
+- Hover-expand sections with click-to-lock behavior
+- Mutual exclusivity across 6 lockable sections
+- Hero stats overlay functionality
+
+#### Data Integrity
+- Database schema integrity must be preserved
+- ID column types and relationships must not change silently
+
+### Canonical Routes (Locked)
+- `/` — Home (single-page, section-based)
+- `/athlete-registration` — Athlete registration portal
+- `/event-registration` — Event registration portal
+
+### Mobile-First Requirement
+- Website must be mobile-friendly (current mobile UX needs improvement)
+- Hover behaviors adapted for touch (tap equivalents)
+- Desktop UX must not regress from mobile improvements
+
+### Refactor Authority Boundary
+Replit may refactor internally for performance or cleanliness **only if**:
+- Public behavior, UI, UX, routes, API contracts, and database schema remain identical
+- Any intentional change to UI/UX/routes/schema/behavior must be explicitly approved and logged
+- A quick regression check against Non-Negotiables is required before deployment
+
+### Change Control (Mandatory)
+Approval required for any change affecting:
+- UI or UX behavior
+- Navigation or routes
+- Registration flows
+- Database schema
+- Auth or admin model
+- Public API behavior
+
+### Release Checklist (Before Deploying)
+- [ ] Admin toggle works
+- [ ] Event CRUD works
+- [ ] Quick registration saves correctly
+- [ ] Click-to-lock exclusivity verified
+- [ ] Year/Month navigation works
+- [ ] No console errors
+- [ ] Mobile smoke test (home + events + registration)
+
+### Known Issues (Acknowledged)
+- Type mismatches in `featured-athletes-simple.tsx`
+- Browserslist database warning (cosmetic)
+
+---
+
 ## Overview
 
 This project is a modern, full-stack web application for the Namibia Karate Federation (NKF). It's built as a single-page application (SPA) using React with TypeScript on the frontend and Express.js on the backend. The application serves as the official website for NKF, providing information about events, athletes, governance, and contact details. 
