@@ -21,6 +21,10 @@
 | 2026-01-14 | Created Admin Athlete Database page | Full athlete list with status filter, file indicators, approve/reject actions | Yes |
 | 2026-01-14 | Added backend authentication for admin endpoints | `/api/admin/athletes/*` protected with X-Admin-Password header | Yes |
 | 2026-01-14 | Updated athletes schema with review fields | Added status, adminNotes, profileImageUrl, birthCertificateUrl, passportUrl | Yes |
+| 2026-01-14 | **Phase 2.2: Contact Form → Admin Inbox (No Email)** | Intent changed from email delivery to DB + admin inbox page | Yes |
+| 2026-01-14 | Created `contact_submissions` table | Store contact form messages for admin review | Yes |
+| 2026-01-14 | Created Admin Contact Inbox component | View messages newest-first, mark as read, reply via email client | Yes |
+| 2026-01-14 | Protected admin contact endpoints | `/api/admin/contact-submissions` requires X-Admin-Password | Yes |
 
 ---
 
