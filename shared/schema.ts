@@ -263,6 +263,25 @@ export const contactFormSchema = z.object({
   message: z.string().min(10, "Message must be at least 10 characters long")
 });
 
+// Contact submissions table (for admin inbox)
+export const contactSubmissions = pgTable("contact_submissions", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  senderName: varchar("sender_name").notNull(),
+  senderEmail: varchar("sender_email").notNull(),
+  subject: varchar("subject"),
+  message: text("message").notNull(),
+  isRead: boolean("is_read").default(false),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+export const insertContactSubmissionSchema = createInsertSchema(contactSubmissions).omit({
+  id: true,
+  isRead: true,
+  createdAt: true,
+});
+
 export type InsertHeroContent = z.infer<typeof insertHeroContentSchema>;
 export type HeroContent = typeof heroContent.$inferSelect;
 export type ContactForm = z.infer<typeof contactFormSchema>;
+export type InsertContactSubmission = z.infer<typeof insertContactSubmissionSchema>;
+export type ContactSubmission = typeof contactSubmissions.$inferSelect;

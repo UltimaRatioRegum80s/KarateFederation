@@ -1,0 +1,104 @@
+What we are changing (new intent)
+
+Old (recorded): Contact form → email NKF inbox only
+New (interim): Contact form → save message to DB → admin-only inbox page to read messages
+Admins reply manually from their own email inboxes later.
+No SendGrid required for now.
+
+This is simpler and removes the need for keys/verification.
+
+What we need from Replit first
+
+We need Replit to tell us exactly what exists already so we can reverse/adjust cleanly without breaking anything.
+
+Specifically:
+
+Does the contact form already save submissions in DB? (Replit said yes)
+
+What table/columns?
+
+What routes/UI exist (if any) for viewing messages?
+
+Any SendGrid code already wired?
+
+Any env vars set?
+
+Copy/paste message to Replit (ask + instruct pivot)
+
+Subject: Change of Plan — Contact Form = Admin Inbox Page (No Email for v1)
+
+Change of plan for Phase 2.2.
+
+We are NOT implementing email delivery (SendGrid/Resend) for v1.
+New interim behavior:
+
+Contact form submissions must be saved and readable in an admin-only “Contact Inbox” page.
+Admins will respond manually from their own email clients later.
+
+Before you modify anything, report what currently exists:
+
+Contact form frontend location + endpoint it posts to
+
+Whether submissions are already saved to DB (table name + columns)
+
+Any existing admin UI for viewing messages (route/path). If none, confirm.
+
+Any SendGrid-related code present (files/modules) and whether it is currently executed
+
+Any related environment variables referenced (SENDGRID_API_KEY etc)
+
+Then implement the new behavior (minimal scope):
+
+Implementation requirements
+
+Keep the public contact form UX as-is (success/error feedback)
+
+Ensure submissions are written to DB (if not already)
+
+Add an admin-only Contact Inbox view (can be a tab inside Admin Mode on Home):
+
+List messages newest-first
+
+Show: name, email, subject (if exists), message, created_at
+
+Optional: “mark as read” (only if trivial; not required)
+
+No outgoing email sending for now
+
+Acceptance checks
+
+Submit a contact message → appears in admin inbox list
+
+Admin-only access enforced (public cannot view)
+
+Log the plan change + implementation in CHANGELOG.md (Verified=Yes only after checks)
+
+Proceed once you’ve reported current state and confirmed the plan.
+
+Governance housekeeping (important)
+
+Because this contradicts the earlier recorded decision, instruct Replit to add a changelog entry like:
+
+Change: Contact Form intent changed from “email NKF inbox” → “admin inbox page (DB)”
+
+Reason: Simplify v1; email pipeline deferred
+
+Verified: Yes/No
+
+If you want, I can also give you the exact changelog wording.
+
+One more smart constraint (prevents future pain)
+
+Ask Replit to ensure the DB model is future-proof for later email sending by storing:
+
+sender_name
+
+sender_email
+
+message
+
+created_at
+
+status/read flag (optional)
+
+That way when you later enable email, you still have a clean admin inbox history.
