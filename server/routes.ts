@@ -7,7 +7,9 @@ import {
   eventRegistrationFormSchema,
   insertEventRegistrationSchema,
   contactFormSchema,
-  insertFeaturedAthleteSchema
+  insertFeaturedAthleteSchema,
+  insertStyleAdminSchema,
+  NKF_STYLES
 } from "@shared/schema";
 import multer from "multer";
 import { promises as fs } from "fs";
@@ -369,6 +371,144 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.status(500).json({ error: "Failed to mark submission as read" });
     }
   });
+
+  // ==================== STYLE ADMIN ROUTES ====================
+
+  // Get all NKF styles (public)
+  app.get("/api/styles", async (req, res) => {
+    res.json(NKF_STYLES);
+  });
+
+  // Admin: Get all style admins
+  app.get("/api/admin/style-admins", adminAuthMiddleware, async (req, res) => {
+    try {
+      const admins = await storage.getAllStyleAdmins();
+      res.json(admins);
+    } catch (error) {
+      console.error("Failed to fetch style admins:", error);
+      res.status(500).json({ error: "Failed to fetch style admins" });
+    }
+  });
+
+  // Admin: Get style admins by style
+  app.get("/api/admin/style-admins/by-style/:styleName", adminAuthMiddleware, async (req, res) => {
+    try {
+      const admins = await storage.getStyleAdminsByStyle(req.params.styleName);
+      res.json(admins);
+    } catch (error) {
+      console.error("Failed to fetch style admins:", error);
+      res.status(500).json({ error: "Failed to fetch style admins" });
+    }
+  });
+
+  // Admin: Create style admin (provision)
+  app.post("/api/admin/style-admins", adminAuthMiddleware, async (req, res) => {
+    try {
+      const { name, email, phone, styleName } = req.body;
+      
+      // Validate style name
+      if (!NKF_STYLES.includes(styleName)) {
+        return res.status(400).json({ error: "Invalid style name" });
+      }
+      
+      // Generate unique access code (e.g., GOJU-A1B2C3)
+      const stylePrefix = styleName.split(' ')[0].substring(0, 4).toUpperCase();
+      const randomPart = Math.random().toString(36).substring(2, 8).toUpperCase();
+      const accessCode = `${stylePrefix}-${randomPart}`;
+      
+      const adminData = {
+        name,
+        email,
+        phone: phone || null,
+        styleName,
+        accessCode,
+        createdBy: 'website_admin'
+      };
+      
+      const result = insertStyleAdminSchema.safeParse(adminData);
+      if (!result.success) {
+        return res.status(400).json({ error: "Invalid style admin data", details: result.error.errors });
+      }
+      
+      const admin = await storage.createStyleAdmin(result.data);
+      res.status(201).json({ success: true, admin, accessCode });
+    } catch (error) {
+      console.error("Failed to create style admin:", error);
+      res.status(500).json({ error: "Failed to create style admin" });
+    }
+  });
+
+  // Admin: Update style admin
+  app.patch("/api/admin/style-admins/:id", adminAuthMiddleware, async (req, res) => {
+    try {
+      const { name, email, phone, isActive } = req.body;
+      const updateData: any = {};
+      if (name !== undefined) updateData.name = name;
+      if (email !== undefined) updateData.email = email;
+      if (phone !== undefined) updateData.phone = phone;
+      if (isActive !== undefined) updateData.isActive = isActive;
+      
+      const admin = await storage.updateStyleAdmin(req.params.id, updateData);
+      if (!admin) {
+        return res.status(404).json({ error: "Style admin not found" });
+      }
+      res.json({ success: true, admin });
+    } catch (error) {
+      console.error("Failed to update style admin:", error);
+      res.status(500).json({ error: "Failed to update style admin" });
+    }
+  });
+
+  // Admin: Delete style admin
+  app.delete("/api/admin/style-admins/:id", adminAuthMiddleware, async (req, res) => {
+    try {
+      const deleted = await storage.deleteStyleAdmin(req.params.id);
+      if (!deleted) {
+        return res.status(404).json({ error: "Style admin not found" });
+      }
+      res.json({ success: true, message: "Style admin deleted" });
+    } catch (error) {
+      console.error("Failed to delete style admin:", error);
+      res.status(500).json({ error: "Failed to delete style admin" });
+    }
+  });
+
+  // Style Admin: Login with access code (public)
+  app.post("/api/style-admin/login", async (req, res) => {
+    try {
+      const { accessCode } = req.body;
+      if (!accessCode) {
+        return res.status(400).json({ error: "Access code is required" });
+      }
+      
+      const admin = await storage.getStyleAdminByAccessCode(accessCode);
+      if (!admin) {
+        return res.status(401).json({ error: "Invalid access code" });
+      }
+      
+      if (!admin.isActive) {
+        return res.status(401).json({ error: "This account has been deactivated" });
+      }
+      
+      // Update last login
+      await storage.updateStyleAdminLastLogin(admin.id);
+      
+      res.json({ 
+        success: true, 
+        admin: {
+          id: admin.id,
+          name: admin.name,
+          email: admin.email,
+          styleName: admin.styleName
+        }
+      });
+    } catch (error) {
+      console.error("Style admin login error:", error);
+      res.status(500).json({ error: "Login failed" });
+    }
+  });
+
+  // ==================== END STYLE ADMIN ROUTES ====================
 
   app.patch("/api/athletes/:id", async (req, res) => {
     try {

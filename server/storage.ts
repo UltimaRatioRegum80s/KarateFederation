@@ -8,12 +8,13 @@ import {
   type HeroContent, type InsertHeroContent,
   type WkfRanking, type InsertWkfRanking,
   type QuickEventRegistration, type InsertQuickEventRegistration,
-  type ContactSubmission, type InsertContactSubmission
+  type ContactSubmission, type InsertContactSubmission,
+  type StyleAdmin, type InsertStyleAdmin
 } from "@shared/schema";
 import { randomUUID } from "crypto";
 import { db } from "./db";
 import { eq, asc, ne, desc } from "drizzle-orm";
-import { events, featuredAthletes, athletes, eventRegistrations, users, sectionBackgrounds, heroContent, wkfRankings, quickEventRegistrations, contactSubmissions } from "@shared/schema";
+import { events, featuredAthletes, athletes, eventRegistrations, users, sectionBackgrounds, heroContent, wkfRankings, quickEventRegistrations, contactSubmissions, styleAdmins } from "@shared/schema";
 
 export interface IStorage {
   getUser(id: string): Promise<User | undefined>;
@@ -82,6 +83,16 @@ export interface IStorage {
   
   // Update event participant count
   updateEventParticipantCount(eventId: string, count: number): Promise<void>;
+
+  // Style Admins
+  getAllStyleAdmins(): Promise<StyleAdmin[]>;
+  getStyleAdmin(id: string): Promise<StyleAdmin | undefined>;
+  getStyleAdminByAccessCode(accessCode: string): Promise<StyleAdmin | undefined>;
+  getStyleAdminsByStyle(styleName: string): Promise<StyleAdmin[]>;
+  createStyleAdmin(admin: InsertStyleAdmin): Promise<StyleAdmin>;
+  updateStyleAdmin(id: string, admin: Partial<InsertStyleAdmin>): Promise<StyleAdmin | undefined>;
+  deleteStyleAdmin(id: string): Promise<boolean>;
+  updateStyleAdminLastLogin(id: string): Promise<void>;
 }
 
 export class MemStorage implements IStorage {
@@ -951,6 +962,63 @@ export class MemStorage implements IStorage {
       this.events.set(eventId, event);
     }
   }
+
+  // Style Admin methods (MemStorage)
+  private styleAdmins: Map<string, StyleAdmin> = new Map();
+
+  async getAllStyleAdmins(): Promise<StyleAdmin[]> {
+    return Array.from(this.styleAdmins.values());
+  }
+
+  async getStyleAdmin(id: string): Promise<StyleAdmin | undefined> {
+    return this.styleAdmins.get(id);
+  }
+
+  async getStyleAdminByAccessCode(accessCode: string): Promise<StyleAdmin | undefined> {
+    return Array.from(this.styleAdmins.values()).find(a => a.accessCode === accessCode);
+  }
+
+  async getStyleAdminsByStyle(styleName: string): Promise<StyleAdmin[]> {
+    return Array.from(this.styleAdmins.values()).filter(a => a.styleName === styleName);
+  }
+
+  async createStyleAdmin(admin: InsertStyleAdmin): Promise<StyleAdmin> {
+    const id = randomUUID();
+    const styleAdmin: StyleAdmin = {
+      id,
+      name: admin.name,
+      email: admin.email,
+      phone: admin.phone || null,
+      styleName: admin.styleName,
+      accessCode: admin.accessCode,
+      isActive: true,
+      lastLoginAt: null,
+      createdBy: admin.createdBy,
+      createdAt: new Date()
+    };
+    this.styleAdmins.set(id, styleAdmin);
+    return styleAdmin;
+  }
+
+  async updateStyleAdmin(id: string, admin: Partial<InsertStyleAdmin>): Promise<StyleAdmin | undefined> {
+    const existing = this.styleAdmins.get(id);
+    if (!existing) return undefined;
+    const updated = { ...existing, ...admin };
+    this.styleAdmins.set(id, updated);
+    return updated;
+  }
+
+  async deleteStyleAdmin(id: string): Promise<boolean> {
+    return this.styleAdmins.delete(id);
+  }
+
+  async updateStyleAdminLastLogin(id: string): Promise<void> {
+    const admin = this.styleAdmins.get(id);
+    if (admin) {
+      admin.lastLoginAt = new Date();
+      this.styleAdmins.set(id, admin);
+    }
+  }
 }
 
 // Database storage implementation
@@ -1221,6 +1289,44 @@ export class DatabaseStorage implements IStorage {
     await db.update(events)
       .set({ currentParticipants: count })
       .where(eq(events.id, eventId));
+  }
+
+  // Style Admin methods (DatabaseStorage)
+  async getAllStyleAdmins(): Promise<StyleAdmin[]> {
+    return await db.select().from(styleAdmins).orderBy(asc(styleAdmins.styleName));
+  }
+
+  async getStyleAdmin(id: string): Promise<StyleAdmin | undefined> {
+    const [admin] = await db.select().from(styleAdmins).where(eq(styleAdmins.id, id));
+    return admin;
+  }
+
+  async getStyleAdminByAccessCode(accessCode: string): Promise<StyleAdmin | undefined> {
+    const [admin] = await db.select().from(styleAdmins).where(eq(styleAdmins.accessCode, accessCode));
+    return admin;
+  }
+
+  async getStyleAdminsByStyle(styleName: string): Promise<StyleAdmin[]> {
+    return await db.select().from(styleAdmins).where(eq(styleAdmins.styleName, styleName));
+  }
+
+  async createStyleAdmin(admin: InsertStyleAdmin): Promise<StyleAdmin> {
+    const [created] = await db.insert(styleAdmins).values(admin).returning();
+    return created;
+  }
+
+  async updateStyleAdmin(id: string, admin: Partial<InsertStyleAdmin>): Promise<StyleAdmin | undefined> {
+    const [updated] = await db.update(styleAdmins).set(admin).where(eq(styleAdmins.id, id)).returning();
+    return updated;
+  }
+
+  async deleteStyleAdmin(id: string): Promise<boolean> {
+    const result = await db.delete(styleAdmins).where(eq(styleAdmins.id, id));
+    return (result.rowCount || 0) > 0;
+  }
+
+  async updateStyleAdminLastLogin(id: string): Promise<void> {
+    await db.update(styleAdmins).set({ lastLoginAt: new Date() }).where(eq(styleAdmins.id, id));
   }
 }
 
