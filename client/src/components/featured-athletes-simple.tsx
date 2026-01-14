@@ -28,9 +28,10 @@ export default function FeaturedAthletes({ isAdminMode = false, isLocked = false
   const [formData, setFormData] = useState({
     name: '',
     discipline: '',
-    achievements: '',
-    description: '',
-    imageUrl: ''
+    achievement: '',
+    fullBio: '',
+    profileImageUrl: '',
+    initials: ''
   });
   
   const { toast } = useToast();
@@ -58,10 +59,7 @@ export default function FeaturedAthletes({ isAdminMode = false, isLocked = false
   // Mutations
   const updateMutation = useMutation({
     mutationFn: async ({ id, data }: { id: string; data: Partial<InsertFeaturedAthlete> }) => {
-      return apiRequest(`/api/featured-athletes/${id}`, {
-        method: 'PUT',
-        body: JSON.stringify(data),
-      });
+      return apiRequest('PUT', `/api/featured-athletes/${id}`, data);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['/api/featured-athletes'] });
@@ -76,10 +74,7 @@ export default function FeaturedAthletes({ isAdminMode = false, isLocked = false
 
   const addMutation = useMutation({
     mutationFn: async (data: InsertFeaturedAthlete) => {
-      return apiRequest('/api/featured-athletes', {
-        method: 'POST',
-        body: JSON.stringify(data),
-      });
+      return apiRequest('POST', '/api/featured-athletes', data);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['/api/featured-athletes'] });
@@ -94,7 +89,7 @@ export default function FeaturedAthletes({ isAdminMode = false, isLocked = false
 
   const deleteMutation = useMutation({
     mutationFn: async (id: string) => {
-      return apiRequest(`/api/featured-athletes/${id}`, { method: 'DELETE' });
+      return apiRequest('DELETE', `/api/featured-athletes/${id}`);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['/api/featured-athletes'] });
@@ -106,7 +101,7 @@ export default function FeaturedAthletes({ isAdminMode = false, isLocked = false
   });
 
   const resetForm = () => {
-    setFormData({ name: '', discipline: '', achievements: '', description: '', imageUrl: '' });
+    setFormData({ name: '', discipline: '', achievement: '', fullBio: '', profileImageUrl: '', initials: '' });
     setSelectedImageFile(null);
     setImagePreview(null);
     setSelectedAthlete(null);
@@ -136,9 +131,10 @@ export default function FeaturedAthletes({ isAdminMode = false, isLocked = false
     setFormData({
       name: athlete.name,
       discipline: athlete.discipline,
-      achievements: athlete.achievements,
-      description: athlete.description || '',
-      imageUrl: athlete.imageUrl || ''
+      achievement: athlete.achievement,
+      fullBio: athlete.fullBio || '',
+      profileImageUrl: athlete.profileImageUrl || '',
+      initials: athlete.initials
     });
     setIsEditDialogOpen(true);
   };
@@ -149,13 +145,19 @@ export default function FeaturedAthletes({ isAdminMode = false, isLocked = false
   };
 
   const handleSubmit = (isEdit: boolean) => {
-    let imageUrl = formData.imageUrl;
+    const generateInitials = (name: string) => {
+      return name.split(' ').map(n => n[0]).join('').toUpperCase().slice(0, 2);
+    };
     
     if (selectedImageFile) {
       const reader = new FileReader();
       reader.onload = (e) => {
         const dataUrl = e.target?.result as string;
-        const submitData = { ...formData, imageUrl: dataUrl };
+        const submitData = { 
+          ...formData, 
+          profileImageUrl: dataUrl,
+          initials: formData.initials || generateInitials(formData.name)
+        };
         
         if (isEdit && selectedAthlete) {
           updateMutation.mutate({ id: selectedAthlete.id, data: submitData });
@@ -165,7 +167,10 @@ export default function FeaturedAthletes({ isAdminMode = false, isLocked = false
       };
       reader.readAsDataURL(selectedImageFile);
     } else {
-      const submitData = { ...formData, imageUrl };
+      const submitData = { 
+        ...formData,
+        initials: formData.initials || generateInitials(formData.name)
+      };
       if (isEdit && selectedAthlete) {
         updateMutation.mutate({ id: selectedAthlete.id, data: submitData });
       } else {
@@ -314,9 +319,9 @@ export default function FeaturedAthletes({ isAdminMode = false, isLocked = false
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                           {/* Image Section */}
                           <div className="relative">
-                            {athlete.imageUrl ? (
+                            {athlete.profileImageUrl ? (
                               <img 
-                                src={athlete.imageUrl} 
+                                src={athlete.profileImageUrl} 
                                 alt={athlete.name}
                                 className="w-full h-64 object-cover rounded-lg"
                               />
@@ -335,14 +340,14 @@ export default function FeaturedAthletes({ isAdminMode = false, isLocked = false
                             </div>
                             
                             <div>
-                              <h4 className="font-semibold text-slate-700 mb-2">Achievements</h4>
-                              <p className="text-slate-600 text-sm">{athlete.achievements}</p>
+                              <h4 className="font-semibold text-slate-700 mb-2">Achievement</h4>
+                              <p className="text-slate-600 text-sm">{athlete.achievement}</p>
                             </div>
                             
-                            {athlete.description && (
+                            {athlete.fullBio && (
                               <div>
                                 <h4 className="font-semibold text-slate-700 mb-2">About</h4>
-                                <p className="text-slate-600 text-sm">{athlete.description}</p>
+                                <p className="text-slate-600 text-sm">{athlete.fullBio}</p>
                               </div>
                             )}
                           </div>
@@ -412,20 +417,20 @@ export default function FeaturedAthletes({ isAdminMode = false, isLocked = false
             </div>
             
             <div>
-              <Label htmlFor="achievements">Achievements</Label>
+              <Label htmlFor="achievement">Achievement</Label>
               <Textarea
-                id="achievements"
-                value={formData.achievements}
-                onChange={(e) => setFormData(prev => ({ ...prev, achievements: e.target.value }))}
+                id="achievement"
+                value={formData.achievement}
+                onChange={(e) => setFormData(prev => ({ ...prev, achievement: e.target.value }))}
               />
             </div>
             
             <div>
-              <Label htmlFor="description">Description (Optional)</Label>
+              <Label htmlFor="fullBio">Full Bio (Optional)</Label>
               <Textarea
-                id="description"
-                value={formData.description}
-                onChange={(e) => setFormData(prev => ({ ...prev, description: e.target.value }))}
+                id="fullBio"
+                value={formData.fullBio}
+                onChange={(e) => setFormData(prev => ({ ...prev, fullBio: e.target.value }))}
               />
             </div>
             
@@ -448,11 +453,11 @@ export default function FeaturedAthletes({ isAdminMode = false, isLocked = false
             )}
             
             <div>
-              <Label htmlFor="imageUrl">Or Image URL</Label>
+              <Label htmlFor="profileImageUrl">Or Image URL</Label>
               <Input
-                id="imageUrl"
-                value={formData.imageUrl}
-                onChange={(e) => setFormData(prev => ({ ...prev, imageUrl: e.target.value }))}
+                id="profileImageUrl"
+                value={formData.profileImageUrl}
+                onChange={(e) => setFormData(prev => ({ ...prev, profileImageUrl: e.target.value }))}
               />
             </div>
             
@@ -498,20 +503,20 @@ export default function FeaturedAthletes({ isAdminMode = false, isLocked = false
             </div>
             
             <div>
-              <Label htmlFor="add-achievements">Achievements</Label>
+              <Label htmlFor="add-achievement">Achievement</Label>
               <Textarea
-                id="add-achievements"
-                value={formData.achievements}
-                onChange={(e) => setFormData(prev => ({ ...prev, achievements: e.target.value }))}
+                id="add-achievement"
+                value={formData.achievement}
+                onChange={(e) => setFormData(prev => ({ ...prev, achievement: e.target.value }))}
               />
             </div>
             
             <div>
-              <Label htmlFor="add-description">Description (Optional)</Label>
+              <Label htmlFor="add-fullBio">Full Bio (Optional)</Label>
               <Textarea
-                id="add-description"
-                value={formData.description}
-                onChange={(e) => setFormData(prev => ({ ...prev, description: e.target.value }))}
+                id="add-fullBio"
+                value={formData.fullBio}
+                onChange={(e) => setFormData(prev => ({ ...prev, fullBio: e.target.value }))}
               />
             </div>
             
@@ -534,11 +539,11 @@ export default function FeaturedAthletes({ isAdminMode = false, isLocked = false
             )}
             
             <div>
-              <Label htmlFor="add-imageUrl">Or Image URL</Label>
+              <Label htmlFor="add-profileImageUrl">Or Image URL</Label>
               <Input
-                id="add-imageUrl"
-                value={formData.imageUrl}
-                onChange={(e) => setFormData(prev => ({ ...prev, imageUrl: e.target.value }))}
+                id="add-profileImageUrl"
+                value={formData.profileImageUrl}
+                onChange={(e) => setFormData(prev => ({ ...prev, profileImageUrl: e.target.value }))}
               />
             </div>
             
