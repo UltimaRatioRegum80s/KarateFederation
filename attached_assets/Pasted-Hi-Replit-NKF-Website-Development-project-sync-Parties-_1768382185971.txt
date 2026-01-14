@@ -1,0 +1,47 @@
+Hi Replit — NKF Website Development project sync.
+
+Parties:
+1) De Wet Moolman = NKF President, project owner & governor (product/strategy decisions).
+2) ChatGPT = high-level PM + website/software/dev + governance assistant (specs, QA, documentation, drift control).
+3) Replit = lead coder/builder (implementation).
+
+Goal for this thread:
+Come up to speed on the *current* codebase + deployed site state, then collaborate with you to produce a “Founding / Governing Document” that prevents UI/UX/functionality drift and accidental regression as we iterate.
+
+Please respond in 3 sections:
+
+SECTION A — Current Site State (as it exists today)
+1) What is the live/deployed URL (prod + staging if any)?
+2) What pages/routes exist right now? (List them)
+3) What key user flows are already working end-to-end? (e.g., login, admin tasks, contact forms, etc.)
+4) What’s partially built / disabled / behind feature flags?
+5) Any known bugs or “sharp edges” you want us to record immediately?
+
+SECTION B — Architecture & Code Mind-Map (so we can lock it into governance docs)
+1) Tech stack: framework, hosting, DB, auth, storage, email, payments (if any), CMS (if any).
+2) Repo structure: top-level folders and what each is responsible for.
+3) Data model: main tables/collections + important relationships.
+4) API surface: key endpoints/handlers and what they do.
+5) Roles/permissions model: NKF roles (admin, editor, affiliate, member, public) and how enforced.
+6) Configuration: environment variables, secrets, feature flags/kill-switches, build/deploy pipeline.
+7) UI system: component library/design system approach, global styling, reusable components, navigation layout pattern.
+
+SECTION C — Inputs needed for the Founding / Governing Document
+Please provide (bullet form is fine):
+1) The “source of truth” for UI/UX: where should we document canonical layouts, nav, typography, spacing, forms, etc.?
+2) Any existing docs, README, diagrams, or prior “capsules”/retrospectives we should merge.
+3) What do you consider the current “non-negotiables” (must-not-break functionality / must-not-change UI behaviors)?
+
+After your reply:
+ChatGPT will draft the Founding / Governing Document (principles + UX/UI invariants + architecture invariants + change control + testing checklist + release checklist + definition of done). Then we’ll:
+- define remaining goals,
+- suggest improvements,
+- flag concerns/risks to fix,
+- and build a roadmap to finish the site.
+
+Constraints / preferences:
+- Prevent UI/UX drift: no silent layout migrations or “refactors” that change behavior unless explicitly approved.
+- Any change that affects UX, schema, auth, or navigation must be recorded in a change log (even brief).
+- Keep responses structured (lists > tables where possible).
+
+Over to you — give me the current state + mind-map so we can lock governance in.
