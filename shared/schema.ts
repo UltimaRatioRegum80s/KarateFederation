@@ -285,3 +285,41 @@ export type HeroContent = typeof heroContent.$inferSelect;
 export type ContactForm = z.infer<typeof contactFormSchema>;
 export type InsertContactSubmission = z.infer<typeof insertContactSubmissionSchema>;
 export type ContactSubmission = typeof contactSubmissions.$inferSelect;
+
+// NKF Affiliate Styles (Organizations)
+export const NKF_STYLES = [
+  "Goju-Kai",
+  "Okinawan Goju-Ryu Karate Namibia (OGKN)",
+  "Karate-Zen Namibia",
+  "Ryushinkan International Karate-do Namibia",
+  "Japan Shotokan Karate Association Namibia (JSKA Namibia)",
+  "International Okinawan Goju-Ryu Karate Federation (IOGKF)",
+  "Shitō-ryū (Shitoryu)",
+  "Tenshinkan"
+] as const;
+
+export type NkfStyle = typeof NKF_STYLES[number];
+
+// Style Admins table - manages style organization administrators
+export const styleAdmins = pgTable("style_admins", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  name: varchar("name").notNull(),
+  email: varchar("email").notNull(),
+  phone: varchar("phone"),
+  styleName: varchar("style_name").notNull(),
+  accessCode: varchar("access_code").notNull().unique(),
+  isActive: boolean("is_active").default(true),
+  lastLoginAt: timestamp("last_login_at"),
+  createdBy: varchar("created_by").notNull(),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+export const insertStyleAdminSchema = createInsertSchema(styleAdmins).omit({
+  id: true,
+  isActive: true,
+  lastLoginAt: true,
+  createdAt: true,
+});
+
+export type InsertStyleAdmin = z.infer<typeof insertStyleAdminSchema>;
+export type StyleAdmin = typeof styleAdmins.$inferSelect;
