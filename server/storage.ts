@@ -7,12 +7,13 @@ import {
   type SectionBackground, type InsertSectionBackground,
   type HeroContent, type InsertHeroContent,
   type WkfRanking, type InsertWkfRanking,
-  type QuickEventRegistration, type InsertQuickEventRegistration
+  type QuickEventRegistration, type InsertQuickEventRegistration,
+  type ContactSubmission, type InsertContactSubmission
 } from "@shared/schema";
 import { randomUUID } from "crypto";
 import { db } from "./db";
-import { eq, asc, ne } from "drizzle-orm";
-import { events, featuredAthletes, athletes, eventRegistrations, users, sectionBackgrounds, heroContent, wkfRankings, quickEventRegistrations } from "@shared/schema";
+import { eq, asc, ne, desc } from "drizzle-orm";
+import { events, featuredAthletes, athletes, eventRegistrations, users, sectionBackgrounds, heroContent, wkfRankings, quickEventRegistrations, contactSubmissions } from "@shared/schema";
 
 export interface IStorage {
   getUser(id: string): Promise<User | undefined>;
@@ -70,8 +71,10 @@ export interface IStorage {
   updateWkfRanking(id: string, ranking: Partial<InsertWkfRanking>): Promise<WkfRanking | undefined>;
   deleteWkfRanking(id: string): Promise<boolean>;
 
-  // Contact form
-  saveContactFormSubmission(submission: any): Promise<void>;
+  // Contact Submissions
+  saveContactSubmission(submission: InsertContactSubmission): Promise<ContactSubmission>;
+  getAllContactSubmissions(): Promise<ContactSubmission[]>;
+  markContactSubmissionRead(id: string): Promise<ContactSubmission | undefined>;
 
   // Quick Event Registrations
   createQuickEventRegistration(registration: InsertQuickEventRegistration): Promise<QuickEventRegistration>;
@@ -857,10 +860,35 @@ export class MemStorage implements IStorage {
     return Array.from(this.sectionBackgrounds.values());
   }
 
-  async saveContactFormSubmission(submission: any): Promise<void> {
-    // In a real implementation, this would save to database
-    // For now, we just log the submission for server admin processing
-    console.log('Contact form submission saved:', JSON.stringify(submission, null, 2));
+  private contactSubmissions: Map<string, ContactSubmission> = new Map();
+
+  async saveContactSubmission(submission: InsertContactSubmission): Promise<ContactSubmission> {
+    const id = randomUUID();
+    const contactSubmission: ContactSubmission = {
+      id,
+      senderName: submission.senderName,
+      senderEmail: submission.senderEmail,
+      subject: submission.subject || null,
+      message: submission.message,
+      isRead: false,
+      createdAt: new Date()
+    };
+    this.contactSubmissions.set(id, contactSubmission);
+    return contactSubmission;
+  }
+
+  async getAllContactSubmissions(): Promise<ContactSubmission[]> {
+    return Array.from(this.contactSubmissions.values()).sort((a, b) => 
+      (b.createdAt?.getTime() || 0) - (a.createdAt?.getTime() || 0)
+    );
+  }
+
+  async markContactSubmissionRead(id: string): Promise<ContactSubmission | undefined> {
+    const submission = this.contactSubmissions.get(id);
+    if (!submission) return undefined;
+    submission.isRead = true;
+    this.contactSubmissions.set(id, submission);
+    return submission;
   }
 
   // Hero Content methods
@@ -1117,10 +1145,26 @@ export class DatabaseStorage implements IStorage {
     return await db.select().from(sectionBackgrounds);
   }
 
-  async saveContactFormSubmission(submission: any): Promise<void> {
-    // In a real implementation, this would save to database
-    // For now, we just log the submission for server admin processing
-    console.log('Contact form submission saved:', JSON.stringify(submission, null, 2));
+  async saveContactSubmission(submission: InsertContactSubmission): Promise<ContactSubmission> {
+    const [created] = await db.insert(contactSubmissions).values({
+      senderName: submission.senderName,
+      senderEmail: submission.senderEmail,
+      subject: submission.subject,
+      message: submission.message
+    }).returning();
+    return created;
+  }
+
+  async getAllContactSubmissions(): Promise<ContactSubmission[]> {
+    return await db.select().from(contactSubmissions).orderBy(desc(contactSubmissions.createdAt));
+  }
+
+  async markContactSubmissionRead(id: string): Promise<ContactSubmission | undefined> {
+    const [updated] = await db.update(contactSubmissions)
+      .set({ isRead: true })
+      .where(eq(contactSubmissions.id, id))
+      .returning();
+    return updated;
   }
 
   // Hero Content methods

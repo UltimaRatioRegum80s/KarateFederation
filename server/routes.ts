@@ -345,6 +345,31 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Admin: Get all contact submissions
+  app.get("/api/admin/contact-submissions", adminAuthMiddleware, async (req, res) => {
+    try {
+      const submissions = await storage.getAllContactSubmissions();
+      res.json(submissions);
+    } catch (error) {
+      console.error("Failed to fetch contact submissions:", error);
+      res.status(500).json({ error: "Failed to fetch contact submissions" });
+    }
+  });
+
+  // Admin: Mark contact submission as read
+  app.post("/api/admin/contact-submissions/:id/read", adminAuthMiddleware, async (req, res) => {
+    try {
+      const submission = await storage.markContactSubmissionRead(req.params.id);
+      if (!submission) {
+        return res.status(404).json({ error: "Submission not found" });
+      }
+      res.json({ success: true, submission });
+    } catch (error) {
+      console.error("Failed to mark submission as read:", error);
+      res.status(500).json({ error: "Failed to mark submission as read" });
+    }
+  });
+
   app.patch("/api/athletes/:id", async (req, res) => {
     try {
       const result = athleteRegistrationSchema.partial().safeParse(req.body);
@@ -650,56 +675,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       const { firstName, lastName, email, subject, message } = result.data;
       
-      // Log the contact form submission for server-side handling
-      console.log('\n=== NEW CONTACT FORM SUBMISSION ===');
-      console.log(`From: ${firstName} ${lastName} <${email}>`);
-      console.log(`Subject: ${subject}`);
-      console.log(`Message: ${message}`);
-      console.log(`Timestamp: ${new Date().toISOString()}`);
-      console.log('Forward to: presidentnkf@gmail.com, secretarynkf@gmail.com');
-      console.log('=====================================\n');
-
-      // Create a simple email notification that can be handled by server admin
-      const emailNotification = {
-        to: ['presidentnkf@gmail.com', 'secretarynkf@gmail.com'],
-        from: email,
-        subject: `NKF Contact Form: ${subject}`,
-        text: `
-New contact form submission from NKF website:
-
-From: ${firstName} ${lastName}
-Email: ${email}
-Subject: ${subject}
-
-Message:
-${message}
-
-Submitted: ${new Date().toLocaleString()}
-        `.trim(),
-        html: `
-          <h2>New Contact Form Submission</h2>
-          <p><strong>From:</strong> ${firstName} ${lastName}<br>
-          <strong>Email:</strong> <a href="mailto:${email}">${email}</a><br>
-          <strong>Subject:</strong> ${subject}</p>
-          
-          <h3>Message:</h3>
-          <p>${message.replace(/\n/g, '<br>')}</p>
-          
-          <hr>
-          <p><small>Submitted: ${new Date().toLocaleString()}</small></p>
-        `
-      };
-
-      // Store the email notification for manual processing or SMTP setup
-      await storage.saveContactFormSubmission({
-        ...result.data,
-        submittedAt: new Date().toISOString(),
-        emailNotification
+      // Save contact submission to database for admin inbox
+      await storage.saveContactSubmission({
+        senderName: `${firstName} ${lastName}`,
+        senderEmail: email,
+        subject: subject,
+        message: message
       });
 
       res.json({ 
         success: true, 
-        message: "Contact form submitted successfully. Your message has been forwarded to NKF leadership." 
+        message: "Contact form submitted successfully. We will get back to you soon." 
       });
       
     } catch (error) {
