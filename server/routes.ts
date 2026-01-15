@@ -253,6 +253,35 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Search athletes by name (for autofill) - MUST be before :id route
+  app.get("/api/athletes/search", async (req, res) => {
+    try {
+      const query = req.query.q as string;
+      if (!query || query.length < 2) {
+        return res.json([]);
+      }
+      const athletes = await storage.searchAthletesByName(query);
+      res.json(athletes);
+    } catch (error) {
+      console.error("Failed to search athletes:", error);
+      res.status(500).json({ error: "Failed to search athletes" });
+    }
+  });
+
+  // Get athlete by NKF ID - MUST be before :id route
+  app.get("/api/athletes/by-nkf-id/:nkfId", async (req, res) => {
+    try {
+      const athlete = await storage.getAthleteByNkfId(req.params.nkfId);
+      if (!athlete) {
+        return res.status(404).json({ error: "Athlete not found" });
+      }
+      res.json(athlete);
+    } catch (error) {
+      console.error("Failed to fetch athlete by NKF ID:", error);
+      res.status(500).json({ error: "Failed to fetch athlete" });
+    }
+  });
+
   app.get("/api/athletes/:id", async (req, res) => {
     try {
       const athlete = await storage.getAthlete(req.params.id);
@@ -626,35 +655,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Failed to fetch category registrations:", error);
       res.status(500).json({ error: "Failed to fetch registrations" });
-    }
-  });
-
-  // Search athletes by name (for autofill)
-  app.get("/api/athletes/search", async (req, res) => {
-    try {
-      const query = req.query.q as string;
-      if (!query || query.length < 2) {
-        return res.json([]);
-      }
-      const athletes = await storage.searchAthletesByName(query);
-      res.json(athletes);
-    } catch (error) {
-      console.error("Failed to search athletes:", error);
-      res.status(500).json({ error: "Failed to search athletes" });
-    }
-  });
-
-  // Get athlete by NKF ID
-  app.get("/api/athletes/by-nkf-id/:nkfId", async (req, res) => {
-    try {
-      const athlete = await storage.getAthleteByNkfId(req.params.nkfId);
-      if (!athlete) {
-        return res.status(404).json({ error: "Athlete not found" });
-      }
-      res.json(athlete);
-    } catch (error) {
-      console.error("Failed to fetch athlete by NKF ID:", error);
-      res.status(500).json({ error: "Failed to fetch athlete" });
     }
   });
 
