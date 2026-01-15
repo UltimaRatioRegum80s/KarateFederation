@@ -510,6 +510,324 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   // ==================== END STYLE ADMIN ROUTES ====================
 
+  // ==================== EVENT CATEGORIES ROUTES ====================
+
+  // Get categories for an event
+  app.get("/api/events/:eventId/categories", async (req, res) => {
+    try {
+      const categories = await storage.getEventCategories(req.params.eventId);
+      res.json(categories);
+    } catch (error) {
+      console.error("Failed to fetch event categories:", error);
+      res.status(500).json({ error: "Failed to fetch categories" });
+    }
+  });
+
+  // Get single category
+  app.get("/api/categories/:id", async (req, res) => {
+    try {
+      const category = await storage.getEventCategory(req.params.id);
+      if (!category) {
+        return res.status(404).json({ error: "Category not found" });
+      }
+      res.json(category);
+    } catch (error) {
+      console.error("Failed to fetch category:", error);
+      res.status(500).json({ error: "Failed to fetch category" });
+    }
+  });
+
+  // Admin: Create category for an event
+  app.post("/api/admin/events/:eventId/categories", adminAuthMiddleware, async (req, res) => {
+    try {
+      const { name, discipline, formatType, minAge, maxAge, gender, maxEntries, seedingEnabled, seedCount, twoBronzes, displayOrder } = req.body;
+      
+      // Apply default format logic based on expected entries
+      let autoFormatType = formatType;
+      if (!formatType && maxEntries) {
+        if (maxEntries <= 5) {
+          autoFormatType = 'round_robin';
+        } else if (maxEntries >= 8) {
+          autoFormatType = 'elimination_repechage';
+        } else {
+          autoFormatType = 'elimination';
+        }
+      }
+      
+      const categoryData = {
+        eventId: req.params.eventId,
+        name,
+        discipline,
+        formatType: autoFormatType || 'elimination',
+        minAge: minAge || null,
+        maxAge: maxAge || null,
+        gender: gender || null,
+        maxEntries: maxEntries || null,
+        seedingEnabled: seedingEnabled || false,
+        seedCount: seedCount || 4,
+        twoBronzes: twoBronzes !== false,
+        displayOrder: displayOrder || 0
+      };
+      
+      const category = await storage.createEventCategory(categoryData);
+      res.status(201).json({ success: true, category });
+    } catch (error) {
+      console.error("Failed to create category:", error);
+      res.status(500).json({ error: "Failed to create category" });
+    }
+  });
+
+  // Admin: Update category
+  app.patch("/api/admin/categories/:id", adminAuthMiddleware, async (req, res) => {
+    try {
+      const category = await storage.updateEventCategory(req.params.id, req.body);
+      if (!category) {
+        return res.status(404).json({ error: "Category not found" });
+      }
+      res.json({ success: true, category });
+    } catch (error) {
+      console.error("Failed to update category:", error);
+      res.status(500).json({ error: "Failed to update category" });
+    }
+  });
+
+  // Admin: Delete category
+  app.delete("/api/admin/categories/:id", adminAuthMiddleware, async (req, res) => {
+    try {
+      const deleted = await storage.deleteEventCategory(req.params.id);
+      if (!deleted) {
+        return res.status(404).json({ error: "Category not found" });
+      }
+      res.json({ success: true, message: "Category deleted" });
+    } catch (error) {
+      console.error("Failed to delete category:", error);
+      res.status(500).json({ error: "Failed to delete category" });
+    }
+  });
+
+  // ==================== TOURNAMENT REGISTRATION ROUTES ====================
+
+  // Get registrations for an event
+  app.get("/api/events/:eventId/registrations", async (req, res) => {
+    try {
+      const registrations = await storage.getTournamentRegistrations(req.params.eventId);
+      res.json(registrations);
+    } catch (error) {
+      console.error("Failed to fetch registrations:", error);
+      res.status(500).json({ error: "Failed to fetch registrations" });
+    }
+  });
+
+  // Get registrations by category
+  app.get("/api/categories/:categoryId/registrations", async (req, res) => {
+    try {
+      const registrations = await storage.getTournamentRegistrationsByCategory(req.params.categoryId);
+      res.json(registrations);
+    } catch (error) {
+      console.error("Failed to fetch category registrations:", error);
+      res.status(500).json({ error: "Failed to fetch registrations" });
+    }
+  });
+
+  // Search athletes by name (for autofill)
+  app.get("/api/athletes/search", async (req, res) => {
+    try {
+      const query = req.query.q as string;
+      if (!query || query.length < 2) {
+        return res.json([]);
+      }
+      const athletes = await storage.searchAthletesByName(query);
+      res.json(athletes);
+    } catch (error) {
+      console.error("Failed to search athletes:", error);
+      res.status(500).json({ error: "Failed to search athletes" });
+    }
+  });
+
+  // Get athlete by NKF ID
+  app.get("/api/athletes/by-nkf-id/:nkfId", async (req, res) => {
+    try {
+      const athlete = await storage.getAthleteByNkfId(req.params.nkfId);
+      if (!athlete) {
+        return res.status(404).json({ error: "Athlete not found" });
+      }
+      res.json(athlete);
+    } catch (error) {
+      console.error("Failed to fetch athlete by NKF ID:", error);
+      res.status(500).json({ error: "Failed to fetch athlete" });
+    }
+  });
+
+  // Create tournament registration (for athletes or style admins)
+  app.post("/api/events/:eventId/register", async (req, res) => {
+    try {
+      const { categoryId, athleteId, nkfAthleteId, athleteName, athleteClub, athleteStyleName, ageOnEventDate, registeredBy, registeredByType, notes } = req.body;
+      
+      // Check if event exists and registration is enabled
+      const event = await storage.getEvent(req.params.eventId);
+      if (!event) {
+        return res.status(404).json({ error: "Event not found" });
+      }
+      
+      // Check registration toggle based on registeredByType
+      if (registeredByType === 'athlete' && !event.athleteRegistrationEnabled) {
+        return res.status(403).json({ error: "Athlete registration is not enabled for this event" });
+      }
+      if (registeredByType === 'style_admin' && !event.styleAdminRegistrationEnabled) {
+        return res.status(403).json({ error: "Style admin registration is not enabled for this event" });
+      }
+      
+      // Check category exists and has capacity
+      const category = await storage.getEventCategory(categoryId);
+      if (!category) {
+        return res.status(404).json({ error: "Category not found" });
+      }
+      
+      if (category.maxEntries && category.currentEntries !== null && category.currentEntries >= category.maxEntries) {
+        return res.status(400).json({ error: "Category is full", maxEntries: category.maxEntries });
+      }
+      
+      // Check age eligibility
+      if (category.minAge && ageOnEventDate < category.minAge) {
+        return res.status(400).json({ error: `Athlete must be at least ${category.minAge} years old for this category` });
+      }
+      if (category.maxAge && ageOnEventDate > category.maxAge) {
+        return res.status(400).json({ error: `Athlete must be at most ${category.maxAge} years old for this category` });
+      }
+      
+      // Check late fee
+      const now = new Date();
+      let lateFeeApplied = false;
+      if (event.lateFeeStartDate && now >= new Date(event.lateFeeStartDate)) {
+        lateFeeApplied = true;
+      }
+      
+      // Check cutoff date
+      if (event.registrationCutoffDate && now > new Date(event.registrationCutoffDate)) {
+        return res.status(400).json({ error: "Registration deadline has passed" });
+      }
+      
+      const registration = await storage.createTournamentRegistration({
+        eventId: req.params.eventId,
+        categoryId,
+        athleteId,
+        nkfAthleteId,
+        athleteName,
+        athleteClub,
+        athleteStyleName: athleteStyleName || null,
+        ageOnEventDate,
+        registeredBy,
+        registeredByType,
+        seedPosition: null,
+        lateFeeApplied,
+        notes: notes || null
+      });
+      
+      // Increment category entries
+      await storage.incrementCategoryEntries(categoryId);
+      
+      res.status(201).json({ success: true, registration, lateFeeApplied });
+    } catch (error: any) {
+      console.error("Failed to create registration:", error);
+      if (error.message?.includes('unique')) {
+        return res.status(400).json({ error: "Athlete is already registered for this category" });
+      }
+      res.status(500).json({ error: "Failed to create registration" });
+    }
+  });
+
+  // Admin: Update seed position
+  app.patch("/api/admin/registrations/:id/seed", adminAuthMiddleware, async (req, res) => {
+    try {
+      const { seedPosition } = req.body;
+      const registration = await storage.updateSeedPosition(req.params.id, seedPosition);
+      if (!registration) {
+        return res.status(404).json({ error: "Registration not found" });
+      }
+      res.json({ success: true, registration });
+    } catch (error) {
+      console.error("Failed to update seed position:", error);
+      res.status(500).json({ error: "Failed to update seed position" });
+    }
+  });
+
+  // Admin: Delete registration
+  app.delete("/api/admin/registrations/:id", adminAuthMiddleware, async (req, res) => {
+    try {
+      const deleted = await storage.deleteTournamentRegistration(req.params.id);
+      if (!deleted) {
+        return res.status(404).json({ error: "Registration not found" });
+      }
+      res.json({ success: true, message: "Registration deleted" });
+    } catch (error) {
+      console.error("Failed to delete registration:", error);
+      res.status(500).json({ error: "Failed to delete registration" });
+    }
+  });
+
+  // Get eligible categories for an athlete based on event and DOB
+  app.get("/api/events/:eventId/eligible-categories", async (req, res) => {
+    try {
+      const { dob, gender } = req.query;
+      if (!dob) {
+        return res.status(400).json({ error: "Date of birth is required" });
+      }
+      
+      const event = await storage.getEvent(req.params.eventId);
+      if (!event) {
+        return res.status(404).json({ error: "Event not found" });
+      }
+      
+      // Parse event date (format: "Month DD, YYYY" or similar)
+      let eventDate: Date;
+      try {
+        eventDate = new Date(event.date);
+        if (isNaN(eventDate.getTime())) {
+          // Try parsing different format
+          const parts = event.date.match(/(\w+)\s+(\d+)(?:-\d+)?,?\s*(\d{4})/);
+          if (parts) {
+            eventDate = new Date(`${parts[1]} ${parts[2]}, ${parts[3]}`);
+          }
+        }
+      } catch {
+        eventDate = new Date();
+      }
+      
+      // Calculate age on event date
+      const birthDate = new Date(dob as string);
+      let age = eventDate.getFullYear() - birthDate.getFullYear();
+      const m = eventDate.getMonth() - birthDate.getMonth();
+      if (m < 0 || (m === 0 && eventDate.getDate() < birthDate.getDate())) {
+        age--;
+      }
+      
+      // Get all categories for this event
+      const allCategories = await storage.getEventCategories(req.params.eventId);
+      
+      // Filter by eligibility
+      const eligibleCategories = allCategories.filter(cat => {
+        // Check age
+        if (cat.minAge && age < cat.minAge) return false;
+        if (cat.maxAge && age > cat.maxAge) return false;
+        
+        // Check gender
+        if (cat.gender && gender && cat.gender !== gender) return false;
+        
+        // Check capacity
+        if (cat.maxEntries && cat.currentEntries !== null && cat.currentEntries >= cat.maxEntries) return false;
+        
+        return cat.isActive;
+      });
+      
+      res.json({ age, eligibleCategories });
+    } catch (error) {
+      console.error("Failed to get eligible categories:", error);
+      res.status(500).json({ error: "Failed to get eligible categories" });
+    }
+  });
+
+  // ==================== END TOURNAMENT ROUTES ====================
+
   app.patch("/api/athletes/:id", async (req, res) => {
     try {
       const result = athleteRegistrationSchema.partial().safeParse(req.body);

@@ -9,12 +9,14 @@ import {
   type WkfRanking, type InsertWkfRanking,
   type QuickEventRegistration, type InsertQuickEventRegistration,
   type ContactSubmission, type InsertContactSubmission,
-  type StyleAdmin, type InsertStyleAdmin
+  type StyleAdmin, type InsertStyleAdmin,
+  type EventCategory, type InsertEventCategory,
+  type TournamentRegistration, type InsertTournamentRegistration
 } from "@shared/schema";
 import { randomUUID } from "crypto";
 import { db } from "./db";
-import { eq, asc, ne, desc } from "drizzle-orm";
-import { events, featuredAthletes, athletes, eventRegistrations, users, sectionBackgrounds, heroContent, wkfRankings, quickEventRegistrations, contactSubmissions, styleAdmins } from "@shared/schema";
+import { eq, asc, ne, desc, ilike, or, sql } from "drizzle-orm";
+import { events, featuredAthletes, athletes, eventRegistrations, users, sectionBackgrounds, heroContent, wkfRankings, quickEventRegistrations, contactSubmissions, styleAdmins, eventCategories, tournamentRegistrations, nkfAthleteIdSequence } from "@shared/schema";
 
 export interface IStorage {
   getUser(id: string): Promise<User | undefined>;
@@ -93,6 +95,28 @@ export interface IStorage {
   updateStyleAdmin(id: string, admin: Partial<InsertStyleAdmin>): Promise<StyleAdmin | undefined>;
   deleteStyleAdmin(id: string): Promise<boolean>;
   updateStyleAdminLastLogin(id: string): Promise<void>;
+
+  // Event Categories
+  getEventCategories(eventId: string): Promise<EventCategory[]>;
+  getEventCategory(id: string): Promise<EventCategory | undefined>;
+  createEventCategory(category: InsertEventCategory): Promise<EventCategory>;
+  updateEventCategory(id: string, category: Partial<InsertEventCategory>): Promise<EventCategory | undefined>;
+  deleteEventCategory(id: string): Promise<boolean>;
+  incrementCategoryEntries(categoryId: string): Promise<void>;
+
+  // Tournament Registrations
+  getTournamentRegistrations(eventId: string): Promise<TournamentRegistration[]>;
+  getTournamentRegistrationsByCategory(categoryId: string): Promise<TournamentRegistration[]>;
+  getTournamentRegistration(id: string): Promise<TournamentRegistration | undefined>;
+  createTournamentRegistration(registration: InsertTournamentRegistration): Promise<TournamentRegistration>;
+  updateTournamentRegistration(id: string, registration: Partial<InsertTournamentRegistration>): Promise<TournamentRegistration | undefined>;
+  deleteTournamentRegistration(id: string): Promise<boolean>;
+  updateSeedPosition(registrationId: string, seedPosition: number | null): Promise<TournamentRegistration | undefined>;
+
+  // NKF Athlete ID
+  getNextNkfAthleteId(): Promise<string>;
+  searchAthletesByName(query: string): Promise<Athlete[]>;
+  getAthleteByNkfId(nkfAthleteId: string): Promise<Athlete | undefined>;
 }
 
 export class MemStorage implements IStorage {
@@ -147,7 +171,12 @@ export class MemStorage implements IStorage {
         registrationOpen: true,
         registrationDeadline: new Date('2025-07-25'),
         requirements: 'Open to all OGKN members',
-        contactEmail: 'info@nkf.na'
+        contactEmail: 'info@nkf.na',
+        athleteRegistrationEnabled: false,
+        styleAdminRegistrationEnabled: false,
+        registrationCutoffDate: null,
+        lateFeeAmount: null,
+        lateFeeStartDate: null
       },
       {
         id: '2',
@@ -167,7 +196,12 @@ export class MemStorage implements IStorage {
         registrationOpen: true,
         registrationDeadline: new Date('2025-07-15'),
         requirements: 'National team selection required',
-        contactEmail: 'international@nkf.na'
+        contactEmail: 'international@nkf.na',
+        athleteRegistrationEnabled: false,
+        styleAdminRegistrationEnabled: false,
+        registrationCutoffDate: null,
+        lateFeeAmount: null,
+        lateFeeStartDate: null
       },
       {
         id: '3',
@@ -187,7 +221,12 @@ export class MemStorage implements IStorage {
         registrationOpen: true,
         registrationDeadline: new Date('2025-08-05'),
         requirements: 'Officials training for Central region',
-        contactEmail: 'officials@nkf.na'
+        contactEmail: 'officials@nkf.na',
+        athleteRegistrationEnabled: false,
+        styleAdminRegistrationEnabled: false,
+        registrationCutoffDate: null,
+        lateFeeAmount: null,
+        lateFeeStartDate: null
       },
       {
         id: '4',
@@ -207,7 +246,12 @@ export class MemStorage implements IStorage {
         registrationOpen: true,
         registrationDeadline: new Date('2025-08-10'),
         requirements: 'Open to all NKF registered athletes',
-        contactEmail: 'championship@nkf.na'
+        contactEmail: 'championship@nkf.na',
+        athleteRegistrationEnabled: false,
+        styleAdminRegistrationEnabled: false,
+        registrationCutoffDate: null,
+        lateFeeAmount: null,
+        lateFeeStartDate: null
       },
       {
         id: '5',
@@ -227,7 +271,12 @@ export class MemStorage implements IStorage {
         registrationOpen: true,
         registrationDeadline: new Date('2025-08-18'),
         requirements: 'Officials training for coast region',
-        contactEmail: 'coast@nkf.na'
+        contactEmail: 'coast@nkf.na',
+        athleteRegistrationEnabled: false,
+        styleAdminRegistrationEnabled: false,
+        registrationCutoffDate: null,
+        lateFeeAmount: null,
+        lateFeeStartDate: null
       },
       {
         id: '6',
@@ -247,7 +296,12 @@ export class MemStorage implements IStorage {
         registrationOpen: true,
         registrationDeadline: new Date('2025-08-25'),
         requirements: 'Selected national team athletes only',
-        contactEmail: 'nationalteam@nkf.na'
+        contactEmail: 'nationalteam@nkf.na',
+        athleteRegistrationEnabled: false,
+        styleAdminRegistrationEnabled: false,
+        registrationCutoffDate: null,
+        lateFeeAmount: null,
+        lateFeeStartDate: null
       },
       {
         id: '6',
@@ -267,7 +321,12 @@ export class MemStorage implements IStorage {
         registrationOpen: true,
         registrationDeadline: new Date('2025-08-25'),
         requirements: 'By invitation only - elite athletes',
-        contactEmail: 'national.team@nkf.na'
+        contactEmail: 'national.team@nkf.na',
+        athleteRegistrationEnabled: false,
+        styleAdminRegistrationEnabled: false,
+        registrationCutoffDate: null,
+        lateFeeAmount: null,
+        lateFeeStartDate: null
       },
       // SEPTEMBER 2025
       {
@@ -288,7 +347,12 @@ export class MemStorage implements IStorage {
         registrationOpen: true,
         registrationDeadline: new Date('2025-09-01'),
         requirements: 'Open to all levels',
-        contactEmail: 'training@nkf.na'
+        contactEmail: 'training@nkf.na',
+        athleteRegistrationEnabled: false,
+        styleAdminRegistrationEnabled: false,
+        registrationCutoffDate: null,
+        lateFeeAmount: null,
+        lateFeeStartDate: null
       },
       {
         id: '8',
@@ -308,7 +372,12 @@ export class MemStorage implements IStorage {
         registrationOpen: true,
         registrationDeadline: new Date('2025-09-05'),
         requirements: 'Students welcome during mid-term break',
-        contactEmail: 'camps@nkf.na'
+        contactEmail: 'camps@nkf.na',
+        athleteRegistrationEnabled: false,
+        styleAdminRegistrationEnabled: false,
+        registrationCutoffDate: null,
+        lateFeeAmount: null,
+        lateFeeStartDate: null
       },
       {
         id: '9',
@@ -328,7 +397,12 @@ export class MemStorage implements IStorage {
         registrationOpen: true,
         registrationDeadline: new Date('2025-09-15'),
         requirements: 'Open to all OGKN members',
-        contactEmail: 'ogkn.championship@nkf.na'
+        contactEmail: 'ogkn.championship@nkf.na',
+        athleteRegistrationEnabled: false,
+        styleAdminRegistrationEnabled: false,
+        registrationCutoffDate: null,
+        lateFeeAmount: null,
+        lateFeeStartDate: null
       },
       {
         id: '10',
@@ -348,7 +422,12 @@ export class MemStorage implements IStorage {
         registrationOpen: true,
         registrationDeadline: new Date('2025-09-17'),
         requirements: 'Open to all IOGKF members',
-        contactEmail: 'gashuku@nkf.na'
+        contactEmail: 'gashuku@nkf.na',
+        athleteRegistrationEnabled: false,
+        styleAdminRegistrationEnabled: false,
+        registrationCutoffDate: null,
+        lateFeeAmount: null,
+        lateFeeStartDate: null
       },
       // OCTOBER 2025
       {
@@ -369,7 +448,12 @@ export class MemStorage implements IStorage {
         registrationOpen: true,
         registrationDeadline: new Date('2025-09-25'),
         requirements: 'Open to all NKF registered athletes',
-        contactEmail: 'nationals@nkf.na'
+        contactEmail: 'nationals@nkf.na',
+        athleteRegistrationEnabled: false,
+        styleAdminRegistrationEnabled: false,
+        registrationCutoffDate: null,
+        lateFeeAmount: null,
+        lateFeeStartDate: null
       },
       // NOVEMBER 2025
       {
@@ -390,7 +474,12 @@ export class MemStorage implements IStorage {
         registrationOpen: true,
         registrationDeadline: new Date('2025-11-10'),
         requirements: 'Current NKF coaches and aspiring coaches',
-        contactEmail: 'coaches@nkf.na'
+        contactEmail: 'coaches@nkf.na',
+        athleteRegistrationEnabled: false,
+        styleAdminRegistrationEnabled: false,
+        registrationCutoffDate: null,
+        lateFeeAmount: null,
+        lateFeeStartDate: null
       }
     ];
     
@@ -534,67 +623,88 @@ export class MemStorage implements IStorage {
     const sampleAthletes: Athlete[] = [
       {
         id: 'athlete-1',
+        nkfAthleteId: null,
         firstName: 'Sakura',
-        secondName: '',
-        surname: 'Nakamura',
+        lastName: 'Nakamura',
+        legalFullName: 'Sakura Nakamura',
         email: 'sakura.nakamura@email.com',
         phone: '+264 81 123 4567',
         dateOfBirth: '2005-03-15',
         gender: 'female',
-        style: 'Shotokan',
-        dojo: 'Windhoek Karate Club',
-        city: 'Windhoek',
+        nationality: 'Namibian',
         region: 'Khomas',
+        club: 'Windhoek Karate Club',
+        styleName: 'Shotokan',
         belt: 'Black Belt (1st Dan)',
         category: 'Junior Female (-59kg)',
-        emergencyContactName: 'Hiroshi Nakamura',
-        emergencyContactPhone: '+264 81 987 6543',
+        emergencyContact: 'Hiroshi Nakamura',
+        emergencyPhone: '+264 81 987 6543',
         medicalConditions: null,
         profileImageUrl: null,
+        birthCertificateUrl: null,
+        passportUrl: null,
+        status: 'approved',
+        adminNotes: null,
+        reviewedAt: null,
+        reviewedBy: null,
         isActive: true,
         registrationDate: new Date('2025-01-01')
       },
       {
         id: 'athlete-2',
+        nkfAthleteId: null,
         firstName: 'Johannes',
-        secondName: '',
-        surname: 'Mukonda',
+        lastName: 'Mukonda',
+        legalFullName: 'Johannes Mukonda',
         email: 'johannes.mukonda@email.com',
         phone: '+264 85 234 5678',
         dateOfBirth: '2003-08-22',
         gender: 'male',
-        style: 'Kyokushin',
-        dojo: 'Oshakati Martial Arts',
-        city: 'Oshakati',
+        nationality: 'Namibian',
         region: 'Oshana',
+        club: 'Oshakati Martial Arts',
+        styleName: 'Kyokushin',
         belt: 'Brown Belt (1st Kyu)',
         category: 'Senior Kata Male',
-        emergencyContactName: 'Maria Mukonda',
-        emergencyContactPhone: '+264 85 876 5432',
+        emergencyContact: 'Maria Mukonda',
+        emergencyPhone: '+264 85 876 5432',
         medicalConditions: null,
         profileImageUrl: null,
+        birthCertificateUrl: null,
+        passportUrl: null,
+        status: 'approved',
+        adminNotes: null,
+        reviewedAt: null,
+        reviewedBy: null,
         isActive: true,
         registrationDate: new Date('2025-01-15')
       },
       {
         id: 'athlete-3',
+        nkfAthleteId: null,
         firstName: 'Amara',
-        secondName: '',
-        surname: 'Shipanga',
+        lastName: 'Shipanga',
+        legalFullName: 'Amara Shipanga',
         email: 'amara.shipanga@email.com',
         phone: '+264 86 345 6789',
         dateOfBirth: '2007-11-08',
         gender: 'female',
-        style: 'Goju-Ryu',
-        dojo: 'Swakopmund Karate Academy',
-        city: 'Swakopmund',
+        nationality: 'Namibian',
         region: 'Erongo',
+        club: 'Swakopmund Karate Academy',
+        styleName: 'Goju-Ryu',
         belt: 'Green Belt (7th Kyu)',
         category: 'Junior Kata Female',
-        emergencyContactName: 'Peter Shipanga',
-        emergencyContactPhone: '+264 86 765 4321',
+        emergencyContact: 'Peter Shipanga',
+        emergencyPhone: '+264 86 765 4321',
         medicalConditions: 'Asthma (mild)',
         profileImageUrl: null,
+        birthCertificateUrl: null,
+        passportUrl: null,
+        status: 'approved',
+        adminNotes: null,
+        reviewedAt: null,
+        reviewedBy: null,
         isActive: true,
         registrationDate: new Date('2025-01-20')
       }
@@ -648,7 +758,12 @@ export class MemStorage implements IStorage {
       venue: insertEvent.venue || null,
       requirements: insertEvent.requirements || null,
       contactEmail: insertEvent.contactEmail || null,
-      registrationOpen: insertEvent.registrationOpen ?? true
+      registrationOpen: insertEvent.registrationOpen ?? true,
+      athleteRegistrationEnabled: insertEvent.athleteRegistrationEnabled ?? false,
+      styleAdminRegistrationEnabled: insertEvent.styleAdminRegistrationEnabled ?? false,
+      registrationCutoffDate: insertEvent.registrationCutoffDate || null,
+      lateFeeAmount: insertEvent.lateFeeAmount || null,
+      lateFeeStartDate: insertEvent.lateFeeStartDate || null
     };
     this.events.set(id, event);
     return event;
@@ -685,9 +800,17 @@ export class MemStorage implements IStorage {
     const athlete: Athlete = {
       ...insertAthlete,
       id,
-      secondName: insertAthlete.secondName || null,
+      nkfAthleteId: insertAthlete.nkfAthleteId || null,
+      legalFullName: insertAthlete.legalFullName || null,
+      styleName: insertAthlete.styleName || null,
       profileImageUrl: insertAthlete.profileImageUrl || null,
+      birthCertificateUrl: insertAthlete.birthCertificateUrl || null,
+      passportUrl: insertAthlete.passportUrl || null,
       medicalConditions: insertAthlete.medicalConditions || null,
+      status: 'pending',
+      adminNotes: null,
+      reviewedAt: null,
+      reviewedBy: null,
       isActive: true,
       registrationDate: new Date(),
     };
@@ -1019,6 +1142,140 @@ export class MemStorage implements IStorage {
       this.styleAdmins.set(id, admin);
     }
   }
+
+  // Event Categories methods (MemStorage)
+  private eventCategoriesMap: Map<string, EventCategory> = new Map();
+  private tournamentRegistrationsMap: Map<string, TournamentRegistration> = new Map();
+  private nkfAthleteIdCounter: number = 0;
+
+  async getEventCategories(eventId: string): Promise<EventCategory[]> {
+    return Array.from(this.eventCategoriesMap.values()).filter(c => c.eventId === eventId);
+  }
+
+  async getEventCategory(id: string): Promise<EventCategory | undefined> {
+    return this.eventCategoriesMap.get(id);
+  }
+
+  async createEventCategory(category: InsertEventCategory): Promise<EventCategory> {
+    const id = randomUUID();
+    const eventCategory: EventCategory = {
+      id,
+      eventId: category.eventId,
+      name: category.name,
+      discipline: category.discipline,
+      formatType: category.formatType || "elimination",
+      minAge: category.minAge ?? null,
+      maxAge: category.maxAge ?? null,
+      gender: category.gender ?? null,
+      maxEntries: category.maxEntries ?? null,
+      currentEntries: 0,
+      seedingEnabled: category.seedingEnabled ?? false,
+      seedCount: category.seedCount ?? 4,
+      twoBronzes: category.twoBronzes ?? true,
+      displayOrder: category.displayOrder ?? 0,
+      isActive: true,
+      createdAt: new Date(),
+      updatedAt: new Date()
+    };
+    this.eventCategoriesMap.set(id, eventCategory);
+    return eventCategory;
+  }
+
+  async updateEventCategory(id: string, category: Partial<InsertEventCategory>): Promise<EventCategory | undefined> {
+    const existing = this.eventCategoriesMap.get(id);
+    if (!existing) return undefined;
+    const updated = { ...existing, ...category, updatedAt: new Date() };
+    this.eventCategoriesMap.set(id, updated);
+    return updated;
+  }
+
+  async deleteEventCategory(id: string): Promise<boolean> {
+    return this.eventCategoriesMap.delete(id);
+  }
+
+  async incrementCategoryEntries(categoryId: string): Promise<void> {
+    const category = this.eventCategoriesMap.get(categoryId);
+    if (category) {
+      category.currentEntries = (category.currentEntries || 0) + 1;
+      this.eventCategoriesMap.set(categoryId, category);
+    }
+  }
+
+  // Tournament Registrations methods (MemStorage)
+  async getTournamentRegistrations(eventId: string): Promise<TournamentRegistration[]> {
+    return Array.from(this.tournamentRegistrationsMap.values()).filter(r => r.eventId === eventId);
+  }
+
+  async getTournamentRegistrationsByCategory(categoryId: string): Promise<TournamentRegistration[]> {
+    return Array.from(this.tournamentRegistrationsMap.values()).filter(r => r.categoryId === categoryId);
+  }
+
+  async getTournamentRegistration(id: string): Promise<TournamentRegistration | undefined> {
+    return this.tournamentRegistrationsMap.get(id);
+  }
+
+  async createTournamentRegistration(registration: InsertTournamentRegistration): Promise<TournamentRegistration> {
+    const id = randomUUID();
+    const tournamentReg: TournamentRegistration = {
+      id,
+      eventId: registration.eventId,
+      categoryId: registration.categoryId,
+      athleteId: registration.athleteId,
+      nkfAthleteId: registration.nkfAthleteId,
+      athleteName: registration.athleteName,
+      athleteClub: registration.athleteClub,
+      athleteStyleName: registration.athleteStyleName ?? null,
+      ageOnEventDate: registration.ageOnEventDate,
+      registeredBy: registration.registeredBy,
+      registeredByType: registration.registeredByType,
+      seedPosition: registration.seedPosition ?? null,
+      status: "pending",
+      paymentStatus: "pending",
+      lateFeeApplied: registration.lateFeeApplied ?? false,
+      registrationDate: new Date(),
+      notes: registration.notes ?? null
+    };
+    this.tournamentRegistrationsMap.set(id, tournamentReg);
+    return tournamentReg;
+  }
+
+  async updateTournamentRegistration(id: string, registration: Partial<InsertTournamentRegistration>): Promise<TournamentRegistration | undefined> {
+    const existing = this.tournamentRegistrationsMap.get(id);
+    if (!existing) return undefined;
+    const updated = { ...existing, ...registration };
+    this.tournamentRegistrationsMap.set(id, updated);
+    return updated;
+  }
+
+  async deleteTournamentRegistration(id: string): Promise<boolean> {
+    return this.tournamentRegistrationsMap.delete(id);
+  }
+
+  async updateSeedPosition(registrationId: string, seedPosition: number | null): Promise<TournamentRegistration | undefined> {
+    const existing = this.tournamentRegistrationsMap.get(registrationId);
+    if (!existing) return undefined;
+    existing.seedPosition = seedPosition;
+    this.tournamentRegistrationsMap.set(registrationId, existing);
+    return existing;
+  }
+
+  // NKF Athlete ID methods (MemStorage)
+  async getNextNkfAthleteId(): Promise<string> {
+    this.nkfAthleteIdCounter++;
+    return `NKF-${this.nkfAthleteIdCounter.toString().padStart(6, '0')}`;
+  }
+
+  async searchAthletesByName(query: string): Promise<Athlete[]> {
+    const lowerQuery = query.toLowerCase();
+    return Array.from(this.athletes.values()).filter(a => 
+      a.firstName.toLowerCase().includes(lowerQuery) || 
+      a.lastName.toLowerCase().includes(lowerQuery)
+    );
+  }
+
+  async getAthleteByNkfId(nkfAthleteId: string): Promise<Athlete | undefined> {
+    return Array.from(this.athletes.values()).find(a => a.nkfAthleteId === nkfAthleteId);
+  }
 }
 
 // Database storage implementation
@@ -1101,16 +1358,16 @@ export class DatabaseStorage implements IStorage {
   }
 
   async approveAthlete(id: string, adminNotes?: string): Promise<Athlete | undefined> {
-    const updateData: Partial<InsertAthlete> = { status: 'approved' };
+    const updateData: Record<string, any> = { status: 'approved', reviewedAt: new Date() };
     if (adminNotes) updateData.adminNotes = adminNotes;
-    const [athlete] = await db.update(athletes).set(updateData).where(eq(athletes.id, id)).returning();
+    const [athlete] = await db.update(athletes).set(updateData as any).where(eq(athletes.id, id)).returning();
     return athlete;
   }
 
   async rejectAthlete(id: string, adminNotes?: string): Promise<Athlete | undefined> {
-    const updateData: Partial<InsertAthlete> = { status: 'rejected' };
+    const updateData: Record<string, any> = { status: 'rejected', reviewedAt: new Date() };
     if (adminNotes) updateData.adminNotes = adminNotes;
-    const [athlete] = await db.update(athletes).set(updateData).where(eq(athletes.id, id)).returning();
+    const [athlete] = await db.update(athletes).set(updateData as any).where(eq(athletes.id, id)).returning();
     return athlete;
   }
 
@@ -1328,6 +1585,103 @@ export class DatabaseStorage implements IStorage {
   async updateStyleAdminLastLogin(id: string): Promise<void> {
     await db.update(styleAdmins).set({ lastLoginAt: new Date() }).where(eq(styleAdmins.id, id));
   }
+
+  // Event Categories methods (DatabaseStorage)
+  async getEventCategories(eventId: string): Promise<EventCategory[]> {
+    return await db.select().from(eventCategories).where(eq(eventCategories.eventId, eventId)).orderBy(asc(eventCategories.displayOrder));
+  }
+
+  async getEventCategory(id: string): Promise<EventCategory | undefined> {
+    const [category] = await db.select().from(eventCategories).where(eq(eventCategories.id, id));
+    return category;
+  }
+
+  async createEventCategory(category: InsertEventCategory): Promise<EventCategory> {
+    const [created] = await db.insert(eventCategories).values(category).returning();
+    return created;
+  }
+
+  async updateEventCategory(id: string, category: Partial<InsertEventCategory>): Promise<EventCategory | undefined> {
+    const [updated] = await db.update(eventCategories).set({ ...category, updatedAt: new Date() }).where(eq(eventCategories.id, id)).returning();
+    return updated;
+  }
+
+  async deleteEventCategory(id: string): Promise<boolean> {
+    const result = await db.delete(eventCategories).where(eq(eventCategories.id, id));
+    return (result.rowCount || 0) > 0;
+  }
+
+  async incrementCategoryEntries(categoryId: string): Promise<void> {
+    await db.update(eventCategories)
+      .set({ currentEntries: sql`COALESCE(${eventCategories.currentEntries}, 0) + 1` })
+      .where(eq(eventCategories.id, categoryId));
+  }
+
+  // Tournament Registrations methods (DatabaseStorage)
+  async getTournamentRegistrations(eventId: string): Promise<TournamentRegistration[]> {
+    return await db.select().from(tournamentRegistrations).where(eq(tournamentRegistrations.eventId, eventId));
+  }
+
+  async getTournamentRegistrationsByCategory(categoryId: string): Promise<TournamentRegistration[]> {
+    return await db.select().from(tournamentRegistrations).where(eq(tournamentRegistrations.categoryId, categoryId));
+  }
+
+  async getTournamentRegistration(id: string): Promise<TournamentRegistration | undefined> {
+    const [registration] = await db.select().from(tournamentRegistrations).where(eq(tournamentRegistrations.id, id));
+    return registration;
+  }
+
+  async createTournamentRegistration(registration: InsertTournamentRegistration): Promise<TournamentRegistration> {
+    const [created] = await db.insert(tournamentRegistrations).values(registration).returning();
+    return created;
+  }
+
+  async updateTournamentRegistration(id: string, registration: Partial<InsertTournamentRegistration>): Promise<TournamentRegistration | undefined> {
+    const [updated] = await db.update(tournamentRegistrations).set(registration).where(eq(tournamentRegistrations.id, id)).returning();
+    return updated;
+  }
+
+  async deleteTournamentRegistration(id: string): Promise<boolean> {
+    const result = await db.delete(tournamentRegistrations).where(eq(tournamentRegistrations.id, id));
+    return (result.rowCount || 0) > 0;
+  }
+
+  async updateSeedPosition(registrationId: string, seedPosition: number | null): Promise<TournamentRegistration | undefined> {
+    const [updated] = await db.update(tournamentRegistrations)
+      .set({ seedPosition })
+      .where(eq(tournamentRegistrations.id, registrationId))
+      .returning();
+    return updated;
+  }
+
+  // NKF Athlete ID methods (DatabaseStorage)
+  async getNextNkfAthleteId(): Promise<string> {
+    const [result] = await db.update(nkfAthleteIdSequence)
+      .set({ lastIssuedNumber: sql`${nkfAthleteIdSequence.lastIssuedNumber} + 1`, updatedAt: new Date() })
+      .returning();
+    
+    if (!result) {
+      const [inserted] = await db.insert(nkfAthleteIdSequence).values({ lastIssuedNumber: 1 }).returning();
+      return `NKF-${inserted.lastIssuedNumber.toString().padStart(6, '0')}`;
+    }
+    
+    return `NKF-${result.lastIssuedNumber.toString().padStart(6, '0')}`;
+  }
+
+  async searchAthletesByName(query: string): Promise<Athlete[]> {
+    const pattern = `%${query}%`;
+    return await db.select().from(athletes).where(
+      or(
+        ilike(athletes.firstName, pattern),
+        ilike(athletes.lastName, pattern)
+      )
+    );
+  }
+
+  async getAthleteByNkfId(nkfAthleteId: string): Promise<Athlete | undefined> {
+    const [athlete] = await db.select().from(athletes).where(eq(athletes.nkfAthleteId, nkfAthleteId));
+    return athlete;
+  }
 }
 
 // Initialize database with default data - but only on first run
@@ -1373,7 +1727,12 @@ async function seedDatabase() {
           registrationOpen: true,
           registrationDeadline: new Date('2025-07-25'),
           requirements: 'Open to all OGKN members',
-          contactEmail: 'info@nkf.na'
+          contactEmail: 'info@nkf.na',
+        athleteRegistrationEnabled: false,
+        styleAdminRegistrationEnabled: false,
+        registrationCutoffDate: null,
+        lateFeeAmount: null,
+        lateFeeStartDate: null
         },
         {
           title: 'NKF Nationals 2025',
@@ -1390,7 +1749,12 @@ async function seedDatabase() {
           registrationOpen: true,
           registrationDeadline: new Date('2025-09-25'),
           requirements: 'Open to all NKF registered athletes',
-          contactEmail: 'nationals@nkf.na'
+          contactEmail: 'nationals@nkf.na',
+        athleteRegistrationEnabled: false,
+        styleAdminRegistrationEnabled: false,
+        registrationCutoffDate: null,
+        lateFeeAmount: null,
+        lateFeeStartDate: null
         }
       ];
       
@@ -1602,23 +1966,30 @@ async function seedDatabase() {
       
       // Use only the columns that exist in the actual database (camelCase as per schema)
       const athletesSimplified = initialAthletes.map(athlete => ({
+        nkfAthleteId: null,
         firstName: athlete.first_name,
-        secondName: '', // Not in source data
-        surname: athlete.last_name,
+        lastName: athlete.last_name,
+        legalFullName: athlete.first_name + ' ' + athlete.last_name,
         email: athlete.email,
         phone: athlete.phone,
         dateOfBirth: athlete.date_of_birth,
         gender: athlete.gender,
-        style: 'Shotokan', // Default style since not in source data
-        dojo: athlete.club,
-        city: athlete.region,
+        nationality: 'Namibian',
         region: athlete.region,
+        club: athlete.club,
+        styleName: 'Shotokan', // Default style since not in source data
         belt: athlete.belt,
         category: athlete.category,
-        emergencyContactName: athlete.emergency_contact,
-        emergencyContactPhone: athlete.emergency_phone,
+        emergencyContact: athlete.emergency_contact,
+        emergencyPhone: athlete.emergency_phone,
         medicalConditions: athlete.medical_conditions,
         profileImageUrl: athlete.profile_image_url,
+        birthCertificateUrl: null,
+        passportUrl: null,
+        status: 'approved',
+        adminNotes: null,
+        reviewedAt: null,
+        reviewedBy: null,
         isActive: athlete.is_active,
         registrationDate: athlete.registration_date
       }));
