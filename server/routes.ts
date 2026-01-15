@@ -661,7 +661,21 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Create tournament registration (for athletes or style admins)
   app.post("/api/events/:eventId/register", async (req, res) => {
     try {
-      const { categoryId, athleteId, nkfAthleteId, athleteName, athleteClub, athleteStyleName, ageOnEventDate, registeredBy, registeredByType, notes } = req.body;
+      const { 
+        categoryId, 
+        athleteId, 
+        nkfAthleteId, 
+        athleteName, 
+        athleteClub, 
+        athleteStyleName, 
+        ageOnEventDate, 
+        registeredBy, 
+        registeredByType, 
+        notes,
+        isWalkIn,
+        // Manual entry fields for creating new athlete
+        manualEntry
+      } = req.body;
       
       // Check if event exists and registration is enabled
       const event = await storage.getEvent(req.params.eventId);
@@ -707,11 +721,51 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ error: "Registration deadline has passed" });
       }
       
+      let finalAthleteId = athleteId;
+      let finalNkfAthleteId = nkfAthleteId;
+      let createdPendingAthlete = false;
+      
+      // If this is a manual entry (athlete not found), create a pending athlete record
+      if (manualEntry && !isWalkIn) {
+        const { firstName, lastName, email, phone, dateOfBirth, gender: athleteGender, club, styleName, emergencyContact, emergencyPhone } = manualEntry;
+        
+        // Generate NKF ID for new athlete
+        const newNkfId = await storage.getNextNkfAthleteId();
+        
+        // Create pending athlete record (status='pending' set by storage layer)
+        const newAthlete = await storage.createAthlete({
+          firstName,
+          lastName,
+          email,
+          phone: phone || '',
+          dateOfBirth,
+          gender: athleteGender,
+          nationality: 'Namibian',
+          region: '',
+          club: club || athleteClub,
+          styleName: styleName || athleteStyleName || '',
+          belt: '',
+          category: category.name,
+          emergencyContact: emergencyContact || 'Not provided',
+          emergencyPhone: emergencyPhone || 'Not provided',
+          medicalConditions: null,
+          profileImageUrl: null,
+          birthCertificateUrl: null,
+          passportUrl: null,
+          nkfAthleteId: newNkfId
+        });
+        
+        finalAthleteId = newAthlete.id;
+        finalNkfAthleteId = newNkfId;
+        createdPendingAthlete = true;
+      }
+      
       const registration = await storage.createTournamentRegistration({
         eventId: req.params.eventId,
         categoryId,
-        athleteId,
-        nkfAthleteId,
+        athleteId: isWalkIn ? null : finalAthleteId,
+        isWalkIn: isWalkIn || false,
+        nkfAthleteId: finalNkfAthleteId || null,
         athleteName,
         athleteClub,
         athleteStyleName: athleteStyleName || null,
@@ -726,7 +780,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Increment category entries
       await storage.incrementCategoryEntries(categoryId);
       
-      res.status(201).json({ success: true, registration, lateFeeApplied });
+      res.status(201).json({ 
+        success: true, 
+        registration, 
+        lateFeeApplied,
+        createdPendingAthlete,
+        athleteId: finalAthleteId,
+        nkfAthleteId: finalNkfAthleteId
+      });
     } catch (error: any) {
       console.error("Failed to create registration:", error);
       if (error.message?.includes('unique')) {

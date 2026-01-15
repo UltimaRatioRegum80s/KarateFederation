@@ -1164,6 +1164,7 @@ export class MemStorage implements IStorage {
       name: category.name,
       discipline: category.discipline,
       formatType: category.formatType || "elimination",
+      isFormatLocked: category.isFormatLocked ?? false,
       minAge: category.minAge ?? null,
       maxAge: category.maxAge ?? null,
       gender: category.gender ?? null,
@@ -1220,8 +1221,9 @@ export class MemStorage implements IStorage {
       id,
       eventId: registration.eventId,
       categoryId: registration.categoryId,
-      athleteId: registration.athleteId,
-      nkfAthleteId: registration.nkfAthleteId,
+      athleteId: registration.athleteId ?? null,
+      isWalkIn: registration.isWalkIn ?? false,
+      nkfAthleteId: registration.nkfAthleteId ?? null,
       athleteName: registration.athleteName,
       athleteClub: registration.athleteClub,
       athleteStyleName: registration.athleteStyleName ?? null,
@@ -1275,6 +1277,46 @@ export class MemStorage implements IStorage {
 
   async getAthleteByNkfId(nkfAthleteId: string): Promise<Athlete | undefined> {
     return Array.from(this.athletes.values()).find(a => a.nkfAthleteId === nkfAthleteId);
+  }
+
+  // WKF Rankings methods (MemStorage - stub implementation)
+  private wkfRankingsMap: Map<string, WkfRanking> = new Map();
+
+  async getAllWkfRankings(): Promise<WkfRanking[]> {
+    return Array.from(this.wkfRankingsMap.values());
+  }
+
+  async getWkfRankingsByCategory(category: string): Promise<WkfRanking[]> {
+    return Array.from(this.wkfRankingsMap.values()).filter(r => r.category === category);
+  }
+
+  async createWkfRanking(ranking: InsertWkfRanking): Promise<WkfRanking> {
+    const id = randomUUID();
+    const wkfRanking: WkfRanking = {
+      id,
+      athleteId: ranking.athleteId,
+      category: ranking.category,
+      division: ranking.division,
+      weightClass: ranking.weightClass ?? null,
+      ranking: ranking.ranking,
+      points: ranking.points ?? 0,
+      lastUpdated: new Date(),
+      createdAt: new Date()
+    };
+    this.wkfRankingsMap.set(id, wkfRanking);
+    return wkfRanking;
+  }
+
+  async updateWkfRanking(id: string, ranking: Partial<InsertWkfRanking>): Promise<WkfRanking | undefined> {
+    const existing = this.wkfRankingsMap.get(id);
+    if (!existing) return undefined;
+    const updated = { ...existing, ...ranking, lastUpdated: new Date() };
+    this.wkfRankingsMap.set(id, updated);
+    return updated;
+  }
+
+  async deleteWkfRanking(id: string): Promise<boolean> {
+    return this.wkfRankingsMap.delete(id);
   }
 }
 
@@ -1681,6 +1723,30 @@ export class DatabaseStorage implements IStorage {
   async getAthleteByNkfId(nkfAthleteId: string): Promise<Athlete | undefined> {
     const [athlete] = await db.select().from(athletes).where(eq(athletes.nkfAthleteId, nkfAthleteId));
     return athlete;
+  }
+
+  // WKF Rankings methods (DatabaseStorage)
+  async getAllWkfRankings(): Promise<WkfRanking[]> {
+    return await db.select().from(wkfRankings);
+  }
+
+  async getWkfRankingsByCategory(category: string): Promise<WkfRanking[]> {
+    return await db.select().from(wkfRankings).where(eq(wkfRankings.category, category));
+  }
+
+  async createWkfRanking(ranking: InsertWkfRanking): Promise<WkfRanking> {
+    const [wkfRanking] = await db.insert(wkfRankings).values(ranking).returning();
+    return wkfRanking;
+  }
+
+  async updateWkfRanking(id: string, ranking: Partial<InsertWkfRanking>): Promise<WkfRanking | undefined> {
+    const [updated] = await db.update(wkfRankings).set({ ...ranking, lastUpdated: new Date() }).where(eq(wkfRankings.id, id)).returning();
+    return updated;
+  }
+
+  async deleteWkfRanking(id: string): Promise<boolean> {
+    const result = await db.delete(wkfRankings).where(eq(wkfRankings.id, id));
+    return (result.rowCount || 0) > 0;
   }
 }
 

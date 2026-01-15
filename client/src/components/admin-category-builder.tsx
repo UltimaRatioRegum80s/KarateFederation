@@ -8,7 +8,7 @@ import { Switch } from "@/components/ui/switch";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
-import { Pencil, Trash2, Plus, Users, Award, ChevronDown, ChevronUp } from "lucide-react";
+import { Pencil, Trash2, Plus, Users, Award, ChevronDown, ChevronUp, Lock } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import type { EventCategory } from "@shared/schema";
 
@@ -173,8 +173,9 @@ export function AdminCategoryBuilder({ eventId, eventTitle, adminToken }: AdminC
                         {category.minAge && category.maxAge && (
                           <span>Ages {category.minAge}-{category.maxAge}</span>
                         )}
-                        <span className="text-xs">
+                        <span className="text-xs flex items-center gap-1">
                           {formatTypes.find(f => f.value === category.formatType)?.label || category.formatType}
+                          {category.isFormatLocked && <Lock className="h-3 w-3 text-amber-400" />}
                         </span>
                       </div>
                     </div>
@@ -236,6 +237,7 @@ function CategoryForm({ initialData, onSubmit, onCancel, isLoading }: CategoryFo
   const [name, setName] = useState(initialData?.name || '');
   const [discipline, setDiscipline] = useState(initialData?.discipline || 'kumite');
   const [formatType, setFormatType] = useState(initialData?.formatType || 'elimination');
+  const [isFormatLocked, setIsFormatLocked] = useState(initialData?.isFormatLocked || false);
   const [minAge, setMinAge] = useState(initialData?.minAge?.toString() || '');
   const [maxAge, setMaxAge] = useState(initialData?.maxAge?.toString() || '');
   const [gender, setGender] = useState(initialData?.gender || '');
@@ -248,7 +250,7 @@ function CategoryForm({ initialData, onSubmit, onCancel, isLoading }: CategoryFo
   const handleMaxEntriesChange = (value: string) => {
     setMaxEntries(value);
     const num = parseInt(value);
-    if (num && !initialData?.formatType) {
+    if (num && !isFormatLocked) {
       if (num <= 5) {
         setFormatType('round_robin');
       } else if (num >= 8) {
@@ -265,6 +267,7 @@ function CategoryForm({ initialData, onSubmit, onCancel, isLoading }: CategoryFo
       name,
       discipline,
       formatType,
+      isFormatLocked,
       minAge: minAge ? parseInt(minAge) : null,
       maxAge: maxAge ? parseInt(maxAge) : null,
       gender: gender || null,
@@ -374,6 +377,17 @@ function CategoryForm({ initialData, onSubmit, onCancel, isLoading }: CategoryFo
               ))}
             </SelectContent>
           </Select>
+          <div className="flex items-center gap-2 mt-2">
+            <Switch 
+              id="isFormatLocked" 
+              checked={isFormatLocked} 
+              onCheckedChange={setIsFormatLocked}
+              className="data-[state=checked]:bg-amber-600"
+            />
+            <Label htmlFor="isFormatLocked" className="text-xs text-amber-400">
+              Lock format (override auto-select)
+            </Label>
+          </div>
         </div>
 
         <div>
