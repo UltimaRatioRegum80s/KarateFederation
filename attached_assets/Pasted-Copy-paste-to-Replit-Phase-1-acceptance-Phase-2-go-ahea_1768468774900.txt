@@ -1,0 +1,74 @@
+Copy/paste to Replit (Phase 1 acceptance + Phase 2 go-ahead)
+
+Thanks — yes, continue with Phase 2.
+
+Before you start Phase 2, please paste a brief Phase 1 completion report (bullet list) covering:
+
+What roles exist now (website admin, style admin, athlete) and how style admins are provisioned (access code vs accounts).
+
+Where the per-event toggles live and what they control:
+
+AthleteRegistrationEnabled
+
+StyleAdminRegistrationEnabled
+
+What data model you implemented for “styles”:
+
+Did you implement Organisation only, or Organisation + Clubs, or a flat list?
+
+Confirm NKF Athlete ID format implemented as NKF-000001 incrementing + immutable (and whether you seeded any test athlete record).
+
+✅ Decision for v1.0 to remove ambiguity:
+Implement Option 1: Athlete → Organisation (no clubs yet) to keep scope tight, BUT design the DB so a “Club” layer can be added later without painful migration (e.g., optional club_id field or a future clubs table).
+Style admin is tied to exactly one Organisation and can register athletes for that Organisation.
+
+Phase 2 (start now): Category Builder + Smart Registration (Type A)
+
+Please implement Phase 2 in this order:
+
+2.1 Category Builder (admin-mode)
+Per event, allow admin to create categories/divisions with:
+
+discipline: kata / kumite / team kata / team kumite
+
+format type: elimination / elimination+repechage / round robin
+
+age range rules (age computed on event date)
+
+optional gender split
+
+max entries per category (L2)
+
+seeding enabled and seed count (1–4)
+
+defaults (editable per tournament/category):
+
+round robin if ≤5
+
+repechage if ≥8
+
+two bronzes
+
+2.2 Smart Registration (Type A only)
+
+Athlete lookup/autofill from athlete DB
+
+If athlete not found: allow manual entry → create athlete record + continue registration
+
+Compute age on event date → suggest eligible categories
+
+Apply cutoff + late fee logic
+
+Remove email field
+
+Acceptance checks for Phase 2
+
+Can create categories and see them listed per event
+
+Registration suggests correct eligible categories based on DOB + event date
+
+Max entries per category blocks or warns (as designed)
+
+Seeding UI exists (admin can mark 1–4 seeds for a category list, even if bracket rendering comes later)
+
+Once Phase 2 is done, show screenshots/preview and a short list of schema changes.
