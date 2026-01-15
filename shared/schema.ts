@@ -28,10 +28,16 @@ export const events = pgTable("events", {
   venue: text("venue"),
   requirements: text("requirements"),
   contactEmail: varchar("contact_email"),
+  athleteRegistrationEnabled: boolean("athlete_registration_enabled").default(false),
+  styleAdminRegistrationEnabled: boolean("style_admin_registration_enabled").default(false),
+  registrationCutoffDate: timestamp("registration_cutoff_date"),
+  lateFeeAmount: decimal("late_fee_amount", { precision: 10, scale: 2 }),
+  lateFeeStartDate: timestamp("late_fee_start_date"),
 });
 
 export const athletes = pgTable("athletes", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  nkfAthleteId: varchar("nkf_athlete_id").unique(),
   firstName: varchar("first_name").notNull(),
   lastName: varchar("last_name").notNull(),
   legalFullName: varchar("legal_full_name"),
@@ -42,6 +48,7 @@ export const athletes = pgTable("athletes", {
   nationality: varchar("nationality").notNull(),
   region: varchar("region").notNull(),
   club: varchar("club").notNull(),
+  styleName: varchar("style_name"),
   belt: varchar("belt").notNull(),
   category: varchar("category").notNull(),
   emergencyContact: varchar("emergency_contact").notNull(),
@@ -323,3 +330,82 @@ export const insertStyleAdminSchema = createInsertSchema(styleAdmins).omit({
 
 export type InsertStyleAdmin = z.infer<typeof insertStyleAdminSchema>;
 export type StyleAdmin = typeof styleAdmins.$inferSelect;
+
+// Discipline and format enums
+export const DISCIPLINES = ["kata", "kumite", "team_kata", "team_kumite"] as const;
+export type Discipline = typeof DISCIPLINES[number];
+
+export const FORMAT_TYPES = ["elimination", "elimination_repechage", "round_robin"] as const;
+export type FormatType = typeof FORMAT_TYPES[number];
+
+// Event Categories table - defines divisions/categories for tournament events
+export const eventCategories = pgTable("event_categories", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  eventId: varchar("event_id").notNull().references(() => events.id),
+  name: varchar("name").notNull(),
+  discipline: varchar("discipline").notNull(),
+  formatType: varchar("format_type").notNull().default("elimination"),
+  minAge: integer("min_age"),
+  maxAge: integer("max_age"),
+  gender: varchar("gender"),
+  maxEntries: integer("max_entries"),
+  currentEntries: integer("current_entries").default(0),
+  seedingEnabled: boolean("seeding_enabled").default(false),
+  seedCount: integer("seed_count").default(4),
+  twoBronzes: boolean("two_bronzes").default(true),
+  displayOrder: integer("display_order").default(0),
+  isActive: boolean("is_active").default(true),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+export const insertEventCategorySchema = createInsertSchema(eventCategories).omit({
+  id: true,
+  currentEntries: true,
+  isActive: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export type InsertEventCategory = z.infer<typeof insertEventCategorySchema>;
+export type EventCategory = typeof eventCategories.$inferSelect;
+
+// Tournament Registrations - for Type A events with full category system
+export const tournamentRegistrations = pgTable("tournament_registrations", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  eventId: varchar("event_id").notNull().references(() => events.id),
+  categoryId: varchar("category_id").notNull().references(() => eventCategories.id),
+  athleteId: varchar("athlete_id").notNull().references(() => athletes.id),
+  nkfAthleteId: varchar("nkf_athlete_id").notNull(),
+  athleteName: varchar("athlete_name").notNull(),
+  athleteClub: varchar("athlete_club").notNull(),
+  athleteStyleName: varchar("athlete_style_name"),
+  ageOnEventDate: integer("age_on_event_date").notNull(),
+  registeredBy: varchar("registered_by").notNull(),
+  registeredByType: varchar("registered_by_type").notNull(),
+  seedPosition: integer("seed_position"),
+  status: varchar("status").default("pending").notNull(),
+  paymentStatus: varchar("payment_status").default("pending"),
+  lateFeeApplied: boolean("late_fee_applied").default(false),
+  registrationDate: timestamp("registration_date").defaultNow(),
+  notes: text("notes"),
+}, (table) => ({
+  uniqueCategoryAthlete: unique().on(table.categoryId, table.athleteId),
+}));
+
+export const insertTournamentRegistrationSchema = createInsertSchema(tournamentRegistrations).omit({
+  id: true,
+  status: true,
+  paymentStatus: true,
+  registrationDate: true,
+});
+
+export type InsertTournamentRegistration = z.infer<typeof insertTournamentRegistrationSchema>;
+export type TournamentRegistration = typeof tournamentRegistrations.$inferSelect;
+
+// NKF Athlete ID sequence tracker
+export const nkfAthleteIdSequence = pgTable("nkf_athlete_id_sequence", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  lastIssuedNumber: integer("last_issued_number").notNull().default(0),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
