@@ -35,6 +35,22 @@
 | 2026-01-14 | Created `/api/admin/style-admins` CRUD endpoints | Protected by admin password | Yes |
 | 2026-01-14 | Created `/api/style-admin/login` endpoint | Style admin access code redemption | Yes |
 | 2026-01-14 | Added AdminStyleAdmins component | Admin panel to manage style administrators | Yes |
+| 2026-01-15 | **Tournament Registration + Drawsheet Engine: Phase 2** | Category Builder + Smart Registration | Yes |
+| 2026-01-15 | Created `event_categories` table | Discipline, format, age/gender rules, max entries, seeding config | Yes |
+| 2026-01-15 | Created `tournament_registrations` table | Type A registrations for events | Yes |
+| 2026-01-15 | Created `nkf_athlete_id_sequence` table | Auto-increment NKF-000001 format athlete IDs | Yes |
+| 2026-01-15 | Added per-event registration toggles | athleteRegistrationEnabled, styleAdminRegistrationEnabled fields | Yes |
+| 2026-01-15 | Implemented category format defaults | Round robin ≤5 entries, repechage ≥8, two bronzes default | Yes |
+| 2026-01-15 | Created `/api/events/:eventId/categories` endpoints | CRUD for event categories | Yes |
+| 2026-01-15 | Created `/api/events/:eventId/registrations` endpoint | Get tournament registrations | Yes |
+| 2026-01-15 | Created `/api/events/:eventId/register` endpoint | Register athlete with eligibility checks | Yes |
+| 2026-01-15 | Created `/api/events/:eventId/eligible-categories` | Age computation on event date, filter eligible categories | Yes |
+| 2026-01-15 | Created `/api/athletes/search` endpoint | Search athletes by name (for autofill) | Yes |
+| 2026-01-15 | Created `/api/athletes/by-nkf-id/:nkfId` endpoint | Lookup athlete by NKF ID | Yes |
+| 2026-01-15 | Added AdminCategoryBuilder component | UI to manage categories per event | Yes |
+| 2026-01-15 | Added AthleteLookup component | Search/autofill existing athletes, manual entry fallback | Yes |
+| 2026-01-15 | Added AdminSeeding component | Assign seed positions 1-N per category | Yes |
+| 2026-01-15 | Implemented late fee and cutoff date logic | Check lateFeeStartDate, registrationCutoffDate on registration | Yes |
 
 ---
 

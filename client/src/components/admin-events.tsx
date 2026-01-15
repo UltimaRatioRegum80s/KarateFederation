@@ -13,7 +13,8 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { useToast } from '@/hooks/use-toast';
 
 import { Event, InsertEvent, insertEventSchema } from '@shared/schema';
-import { Calendar, MapPin, Users, Plus, Edit3, Image, Settings, Clock, FileText, Globe, Trash2, ChevronLeft, ChevronRight, User, Mail, Phone, Award } from 'lucide-react';
+import { Calendar, MapPin, Users, Plus, Edit3, Image, Settings, Clock, FileText, Globe, Trash2, ChevronLeft, ChevronRight, User, Mail, Phone, Award, Grid3X3 } from 'lucide-react';
+import { AdminCategoryBuilder } from './admin-category-builder';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { CountdownTimer } from '@/components/countdown-timer';
@@ -48,6 +49,8 @@ export default function AdminEvents({ isAdminMode }: AdminEventsProps) {
   const [isRegistrationDialogOpen, setIsRegistrationDialogOpen] = useState(false);
   const [registrationEvent, setRegistrationEvent] = useState<Event | null>(null);
   const [selectedCategories, setSelectedCategories] = useState<string[]>([]);
+  const [isCategoryBuilderOpen, setIsCategoryBuilderOpen] = useState(false);
+  const [categoryBuilderEvent, setCategoryBuilderEvent] = useState<Event | null>(null);
   const [selectedImageFile, setSelectedImageFile] = useState<File | null>(null);
   const [imagePreview, setImagePreview] = useState<string | null>(null);
   const [viewMode, setViewMode] = useState<'year' | 'month'>('year');
@@ -509,6 +512,11 @@ export default function AdminEvents({ isAdminMode }: AdminEventsProps) {
     }
   };
 
+  const openCategoryBuilder = (event: Event) => {
+    setCategoryBuilderEvent(event);
+    setIsCategoryBuilderOpen(true);
+  };
+
   const openEditDialog = (event: Event) => {
     setSelectedEvent(event);
     editEventForm.reset({
@@ -796,6 +804,14 @@ export default function AdminEvents({ isAdminMode }: AdminEventsProps) {
                         </Button>
                         <Button
                           size="sm"
+                          variant="outline"
+                          onClick={() => openCategoryBuilder(event)}
+                          title="Manage Categories"
+                        >
+                          <Grid3X3 className="w-4 h-4" />
+                        </Button>
+                        <Button
+                          size="sm"
                           variant="destructive"
                           onClick={() => handleDeleteEvent(event.id, event.title)}
                           disabled={deleteMutation.isPending}
@@ -894,6 +910,14 @@ export default function AdminEvents({ isAdminMode }: AdminEventsProps) {
                         onClick={() => openEditDialog(event)}
                       >
                         <Edit3 className="w-4 h-4" />
+                      </Button>
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        onClick={() => openCategoryBuilder(event)}
+                        title="Manage Categories"
+                      >
+                        <Grid3X3 className="w-4 h-4" />
                       </Button>
                       <Button
                         size="sm"
@@ -1381,6 +1405,25 @@ export default function AdminEvents({ isAdminMode }: AdminEventsProps) {
                   </div>
                 </div>
               </div>
+            )}
+          </DialogContent>
+        </Dialog>
+
+        {/* Category Builder Dialog */}
+        <Dialog open={isCategoryBuilderOpen} onOpenChange={setIsCategoryBuilderOpen}>
+          <DialogContent className="max-w-3xl max-h-[85vh] overflow-y-auto bg-slate-900">
+            <DialogHeader>
+              <DialogTitle className="text-white">Category Builder</DialogTitle>
+              <DialogDescription className="text-slate-400">
+                Manage competition categories for {categoryBuilderEvent?.title}
+              </DialogDescription>
+            </DialogHeader>
+            {categoryBuilderEvent && (
+              <AdminCategoryBuilder
+                eventId={categoryBuilderEvent.id}
+                eventTitle={categoryBuilderEvent.title}
+                adminToken="NKF2025!"
+              />
             )}
           </DialogContent>
         </Dialog>
