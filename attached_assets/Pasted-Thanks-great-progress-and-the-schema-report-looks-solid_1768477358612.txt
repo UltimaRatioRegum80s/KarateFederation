@@ -1,0 +1,69 @@
+Thanks — great progress and the schema/report looks solid. ✅
+Before I can formally accept Phase 2, two items must be aligned to the locked spec:
+
+1) Athlete “Not Found” must create a pending Athlete record
+
+Current implementation stores athleteId=null as guest/walk-in and does not create an athlete record.
+Required behavior (locked): if athlete not found, allow manual entry on event registration and create an Athlete record from those fields with:
+
+status = pending (requires admin approval)
+
+membership_status = pending (or similar flag)
+
+assign NKF Athlete ID on approval (or on creation if simpler)
+
+Registrations should then reference the created athleteId (not null), unless explicitly chosen as “walk-in guest”.
+
+2) Default format thresholds must be admin-overrideable per tournament/category
+
+Defaults are correct (≤5 RR, ≥8 repechage, else single elim), BUT admins must be able to override per tournament/category:
+
+allow forcing formatType explicitly in Category Builder regardless of entry count
+
+and/or store configurable thresholds (roundRobinThreshold, repechageThreshold) at event level with optional category override.
+
+Please implement these two adjustments, then I’ll run acceptance tests:
+
+category create/persist
+
+eligibility by DOB/event date
+
+maxEntries enforcement
+
+athlete lookup works
+
+“athlete not found → creates pending athlete record”
+
+format override works even if entry counts fall between thresholds.
+
+4) Acceptance tests to run after Replit fixes
+Test A — Pending athlete creation from event registration
+
+Go to event registration
+
+Search athlete → not found
+
+Manually enter athlete details + submit
+✅ Expected:
+
+Athlete record created (pending)
+
+Registration links to athleteId (not null)
+
+Athlete appears in athlete admin approval list
+
+Test B — Override formatType
+
+Create category and force round_robin
+
+Add 8+ entries
+✅ Expected:
+
+Still stays round robin (override beats defaults)
+
+OR (if threshold override implemented):
+
+change roundRobinThreshold/repechageThreshold in admin settings
+✅ Expected:
+
+format selection logic changes accordingly
