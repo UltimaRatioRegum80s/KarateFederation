@@ -1187,11 +1187,20 @@ export async function registerRoutes(app: Express): Promise<Server> {
         ageBands[band] = (ageBands[band] || 0) + 1;
       }
 
+      // Invoice integrity checks: verify per-style sum(line totals) == grandTotal
+      const invoiceChecks: Record<string, { lineTotal: number; grandTotal: number; match: boolean }> = {};
+      for (const [styleName, s] of Object.entries(styleMap)) {
+        const lineTotal = parseFloat(s.entries.reduce((sum, r) => sum + (r.totalFee ? parseFloat(String(r.totalFee)) : 0), 0).toFixed(2));
+        const grandTotal = parseFloat(s.grandTotal.toFixed(2));
+        invoiceChecks[styleName] = { lineTotal, grandTotal, match: lineTotal === grandTotal };
+      }
+
       res.json({
         event: { id: event.id, title: event.title, date: event.date, venue: event.venue },
         totals: { totalEntries, totalFees, indemnityPending, membershipPending, lateFeeCount },
         categoryStats,
-        styleBreakdown: Object.values(styleMap).map(s => ({
+        invoiceChecks,
+        styleBreakdown: Object.values(styleMap).sort((a, b) => a.styleName.localeCompare(b.styleName)).map(s => ({
           styleName: s.styleName,
           entryCount: s.entries.length,
           baseFeeTotal: s.baseFeeTotal,
@@ -1199,6 +1208,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           divisionFeeTotal: s.divisionFeeTotal,
           lateFeeTotal: s.lateFeeTotal,
           grandTotal: s.grandTotal,
+          integrityOk: invoiceChecks[s.styleName]?.match ?? true,
           athletes: s.entries.map(r => ({
             id: r.id,
             athleteName: r.athleteName,

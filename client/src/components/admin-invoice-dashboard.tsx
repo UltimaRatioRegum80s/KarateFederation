@@ -39,6 +39,7 @@ interface EventSummary {
     fillPercent: number | null;
     totalFees: number;
   }>;
+  invoiceChecks: Record<string, { lineTotal: number; grandTotal: number; match: boolean }>;
   styleBreakdown: Array<{
     styleName: string;
     entryCount: number;
@@ -47,6 +48,7 @@ interface EventSummary {
     divisionFeeTotal: number;
     lateFeeTotal: number;
     grandTotal: number;
+    integrityOk: boolean;
     athletes: Array<{
       id: string;
       athleteName: string;
@@ -446,7 +448,14 @@ export function AdminInvoiceDashboard({ eventId, adminToken }: Props) {
               <div key={style.styleName} className="bg-slate-800/60 border border-slate-700 rounded-lg p-4">
                 <div className="flex items-start justify-between gap-2 flex-wrap">
                   <div>
-                    <div className="font-semibold text-white">{style.styleName}</div>
+                    <div className="font-semibold text-white flex items-center gap-2">
+                      {style.styleName}
+                      {style.integrityOk === false && (
+                        <Badge className="bg-red-700/40 text-red-400 border-red-700 text-xs py-0 px-1.5" title="Fee total mismatch — line items do not sum to grand total">
+                          ⚠ Fee Mismatch
+                        </Badge>
+                      )}
+                    </div>
                     <div className="text-xs text-slate-400 mt-0.5">{style.entryCount} entr{style.entryCount === 1 ? "y" : "ies"}</div>
                   </div>
                   <Button
