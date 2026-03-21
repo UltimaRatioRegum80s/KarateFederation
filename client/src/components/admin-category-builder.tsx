@@ -13,6 +13,7 @@ import { useToast } from "@/hooks/use-toast";
 import type { EventCategory } from "@shared/schema";
 import { TournamentRegistrationForm } from "./tournament-registration-form";
 import { AdminRegistrationList } from "./admin-registration-list";
+import { TournamentPackShell } from "./tournament-pack-shell";
 
 interface AdminCategoryBuilderProps {
   eventId: string;
@@ -274,6 +275,16 @@ export function AdminCategoryBuilder({ eventId, eventTitle, adminToken }: AdminC
               ))}
             </div>
           )}
+
+          {/* Tournament Pack Shell — Phase 8 scaffold, additive only */}
+          <div className="border-t border-slate-700 pt-4 mt-2">
+            <TournamentPackShell
+              eventId={eventId}
+              eventTitle={eventTitle}
+              categoryCount={categories.length}
+              isAdminMode
+            />
+          </div>
         </CardContent>
       )}
     </Card>

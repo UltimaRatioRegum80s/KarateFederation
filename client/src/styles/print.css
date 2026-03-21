@@ -1,0 +1,293 @@
+/**
+ * NKF Print / PDF Stylesheet
+ *
+ * Shared print styles for all printable views:
+ *   - Invoice modal (Phase 4)
+ *   - Drawsheets / bracket views (Phase 7)
+ *   - Referee match sheets (Phase 8)
+ *
+ * Apply by importing this file in the component that opens the browser print dialog,
+ * or include a <link rel="stylesheet"> in the print window opened via window.open().
+ *
+ * Usage pattern:
+ *   import '@/styles/print.css';
+ *
+ * Or dynamically inject in a print window:
+ *   printWindow.document.write('<link rel="stylesheet" href="/src/styles/print.css">');
+ */
+
+@media print {
+  /* ── Page setup ─────────────────────────────────────────────────── */
+  @page {
+    size: A4 portrait;
+    margin: 15mm 12mm 15mm 12mm;
+  }
+
+  @page :first {
+    margin-top: 10mm;
+  }
+
+  /* ── Global resets for print ─────────────────────────────────────── */
+  *,
+  *::before,
+  *::after {
+    box-shadow: none !important;
+    text-shadow: none !important;
+  }
+
+  html,
+  body {
+    width: 100%;
+    font-size: 11pt;
+    background: white !important;
+    color: black !important;
+  }
+
+  /* ── Hide interactive / decorative elements ──────────────────────── */
+
+  /* Navigation bars */
+  nav,
+  .nav,
+  [data-nav],
+  header:not(.print-header) {
+    display: none !important;
+  }
+
+  /* Admin toolbars and control panels */
+  .admin-toolbar,
+  .admin-controls,
+  [data-admin-bar],
+  [data-print-hide] {
+    display: none !important;
+  }
+
+  /* Buttons and interactive controls */
+  button:not(.print-visible),
+  [role="button"]:not(.print-visible),
+  .btn:not(.print-visible) {
+    display: none !important;
+  }
+
+  /* Shadcn dialog overlays — only show the dialog content itself */
+  [data-radix-dialog-overlay],
+  [data-radix-portal] > :not([data-print-show]) {
+    display: none !important;
+  }
+
+  /* Toasts, tooltips, popovers */
+  [data-radix-toast-viewport],
+  [data-radix-tooltip-content],
+  [data-radix-popover-content] {
+    display: none !important;
+  }
+
+  /* Scroll containers — let content flow naturally */
+  .overflow-auto,
+  .overflow-y-auto,
+  .overflow-x-auto,
+  .overflow-scroll {
+    overflow: visible !important;
+    max-height: none !important;
+    max-width: none !important;
+  }
+
+  /* ── Print-specific visibility ───────────────────────────────────── */
+
+  /* Show elements that are normally hidden but should appear in print */
+  .print-only {
+    display: block !important;
+  }
+
+  /* ── Page break helpers ──────────────────────────────────────────── */
+  .page-break-before {
+    page-break-before: always;
+    break-before: page;
+  }
+
+  .page-break-after {
+    page-break-after: always;
+    break-after: page;
+  }
+
+  .no-page-break {
+    page-break-inside: avoid;
+    break-inside: avoid;
+  }
+
+  /* ── Invoice print styles ────────────────────────────────────────── */
+  .print-invoice {
+    width: 100%;
+    font-family: "Helvetica Neue", Arial, sans-serif;
+    color: #111;
+    background: white;
+  }
+
+  .print-invoice .invoice-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 2px solid #1a1a3e;
+    padding-bottom: 8pt;
+    margin-bottom: 16pt;
+  }
+
+  .print-invoice .invoice-title {
+    font-size: 20pt;
+    font-weight: 700;
+    color: #1a1a3e;
+  }
+
+  .print-invoice .invoice-meta {
+    font-size: 9pt;
+    color: #555;
+  }
+
+  .print-invoice table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 9pt;
+  }
+
+  .print-invoice table th {
+    background: #1a1a3e;
+    color: white;
+    padding: 4pt 6pt;
+    text-align: left;
+    font-weight: 600;
+  }
+
+  .print-invoice table td {
+    padding: 3pt 6pt;
+    border-bottom: 1px solid #e5e7eb;
+    vertical-align: top;
+  }
+
+  .print-invoice table tr:nth-child(even) td {
+    background: #f8f9fa;
+  }
+
+  .print-invoice .invoice-totals {
+    margin-top: 12pt;
+    border-top: 1px solid #ccc;
+    text-align: right;
+    font-size: 10pt;
+  }
+
+  .print-invoice .invoice-grand-total {
+    font-size: 13pt;
+    font-weight: 700;
+    color: #1a1a3e;
+  }
+
+  /* ── Bracket / drawsheet print styles ───────────────────────────── */
+  .print-bracket {
+    background: white !important;
+    color: black !important;
+    border: 1px solid #ccc !important;
+  }
+
+  .print-bracket .bracket-slot {
+    border: 1px solid #aaa !important;
+    background: white !important;
+    color: black !important;
+  }
+
+  .print-bracket .bracket-slot.winner {
+    border-color: #1a1a3e !important;
+    font-weight: 700 !important;
+  }
+
+  .print-bracket .bracket-slot.bye {
+    background: #f0f0f0 !important;
+    color: #aaa !important;
+    font-style: italic !important;
+  }
+
+  /* ── Referee sheet print styles ──────────────────────────────────── */
+  .print-referee-sheet {
+    width: 100%;
+    font-family: "Helvetica Neue", Arial, sans-serif;
+    font-size: 10pt;
+    color: #111;
+    background: white;
+  }
+
+  .print-referee-sheet .sheet-header {
+    border-bottom: 2px solid #1a1a3e;
+    padding-bottom: 6pt;
+    margin-bottom: 10pt;
+  }
+
+  .print-referee-sheet .field-row {
+    display: flex;
+    gap: 20pt;
+    margin-bottom: 6pt;
+  }
+
+  .print-referee-sheet .field-label {
+    font-weight: 600;
+    font-size: 8pt;
+    color: #444;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    width: 80pt;
+    shrink: 0;
+  }
+
+  .print-referee-sheet .field-value {
+    border-bottom: 1px solid #999;
+    flex: 1;
+    min-height: 14pt;
+  }
+
+  .print-referee-sheet .match-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 9pt;
+    margin-top: 10pt;
+  }
+
+  .print-referee-sheet .match-table th {
+    background: #1a1a3e;
+    color: white;
+    padding: 3pt 5pt;
+    text-align: left;
+    font-weight: 600;
+    font-size: 8pt;
+  }
+
+  .print-referee-sheet .match-table td {
+    padding: 5pt 5pt;
+    border: 1px solid #ccc;
+    min-height: 20pt;
+    vertical-align: top;
+  }
+
+  .print-referee-sheet .signature-row {
+    display: flex;
+    gap: 20pt;
+    margin-top: 20pt;
+  }
+
+  .print-referee-sheet .signature-block {
+    flex: 1;
+    border-top: 1px solid #999;
+    padding-top: 4pt;
+    font-size: 8pt;
+    color: #555;
+  }
+}
+
+/* ── Screen: utility classes usable alongside print classes ─────────── */
+
+/* Elements shown only when printing */
+.print-only {
+  display: none;
+}
+
+/* Elements hidden only when printing (screen-only) */
+@media print {
+  .screen-only {
+    display: none !important;
+  }
+}
