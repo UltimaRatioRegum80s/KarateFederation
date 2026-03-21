@@ -20,6 +20,13 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { CountdownTimer } from '@/components/countdown-timer';
 import { z } from 'zod';
 
+// Edit form type that allows string for datetime-local inputs (the DOM always returns strings)
+type EventFormValues = Omit<InsertEvent, 'registrationDeadline' | 'lateFeeStartDate' | 'registrationCutoffDate'> & {
+  registrationDeadline?: string | null;
+  lateFeeStartDate?: string | null;
+  registrationCutoffDate?: string | null;
+};
+
 const quickRegistrationSchema = z.object({
   firstName: z.string().min(1, "First name is required"),
   lastName: z.string().min(1, "Last name is required"),
@@ -254,7 +261,7 @@ export default function AdminEvents({ isAdminMode }: AdminEventsProps) {
     }
   });
 
-  const editEventForm = useForm<InsertEvent>({
+  const editEventForm = useForm<EventFormValues>({
     resolver: zodResolver(insertEventSchema)
   });
 
@@ -431,14 +438,14 @@ export default function AdminEvents({ isAdminMode }: AdminEventsProps) {
     return `${dateStr.trim()}, ${currentYear}`;
   };
 
-  const handleEditEvent = (data: InsertEvent) => {
+  const handleEditEvent = (data: EventFormValues) => {
     if (selectedEvent) {
       // Fix date format for edit as well
       const processedData = {
         ...data,
         date: formatEventDate(data.date)
       };
-      updateMutation.mutate({ id: selectedEvent.id, data: processedData });
+      updateMutation.mutate({ id: selectedEvent.id, data: processedData as InsertEvent });
     }
   };
 
@@ -536,9 +543,9 @@ export default function AdminEvents({ isAdminMode }: AdminEventsProps) {
       adminFee: event.adminFee || '',
       lateFeeAmount: event.lateFeeAmount ? String(event.lateFeeAmount) : '',
     });
-    // Set lateFeeStartDate separately as a string (datetime-local input requires YYYY-MM-DDTHH:mm)
+    // Set lateFeeStartDate as a datetime-local compatible string
     if (event.lateFeeStartDate) {
-      editEventForm.setValue('lateFeeStartDate' as any, new Date(event.lateFeeStartDate).toISOString().slice(0, 16) as any);
+      editEventForm.setValue('lateFeeStartDate', new Date(event.lateFeeStartDate).toISOString().slice(0, 16));
     }
     setIsEditDialogOpen(true);
   };
@@ -663,6 +670,22 @@ export default function AdminEvents({ isAdminMode }: AdminEventsProps) {
                   <div>
                     <Label htmlFor="requirements">Requirements</Label>
                     <Textarea {...createEventForm.register('requirements')} rows={2} placeholder="Event requirements or prerequisites" />
+                  </div>
+
+                  {/* Registration Fees */}
+                  <div>
+                    <Label className="font-semibold">Registration Fees (NAD)</Label>
+                    <div className="grid grid-cols-2 gap-3 mt-2">
+                      <div>
+                        <Label htmlFor="create_baseFee" className="text-xs text-gray-600">Base Entry Fee</Label>
+                        <Input {...createEventForm.register('baseFee')} placeholder="e.g. 150" />
+                      </div>
+                      <div>
+                        <Label htmlFor="create_adminFee" className="text-xs text-gray-600">Admin Fee</Label>
+                        <Input {...createEventForm.register('adminFee')} placeholder="e.g. 50" />
+                      </div>
+                    </div>
+                    <p className="text-xs text-gray-500 mt-1">Division fees are set per-category in the Category Builder</p>
                   </div>
 
                   <div className="flex justify-end gap-2 pt-4">
