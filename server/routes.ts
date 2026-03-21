@@ -569,11 +569,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Admin: Create category for an event
   app.post("/api/admin/events/:eventId/categories", adminAuthMiddleware, async (req, res) => {
     try {
-      const { name, discipline, formatType, minAge, maxAge, gender, maxEntries, seedingEnabled, seedCount, twoBronzes, displayOrder } = req.body;
+      const { name, discipline, formatType, isFormatLocked, minAge, maxAge, gender, maxEntries, seedingEnabled, seedCount, twoBronzes, displayOrder } = req.body;
       
-      // Apply default format logic based on expected entries
+      // Apply default format logic based on expected entries — skip when admin has locked the format
       let autoFormatType = formatType;
-      if (!formatType && maxEntries) {
+      if (!isFormatLocked && !formatType && maxEntries) {
         if (maxEntries <= 5) {
           autoFormatType = 'round_robin';
         } else if (maxEntries >= 8) {
@@ -588,6 +588,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         name,
         discipline,
         formatType: autoFormatType || 'elimination',
+        isFormatLocked: isFormatLocked === true,
         minAge: minAge || null,
         maxAge: maxAge || null,
         gender: gender || null,
@@ -770,8 +771,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
         athleteClub,
         athleteStyleName: athleteStyleName || null,
         ageOnEventDate,
-        registeredBy,
-        registeredByType,
+        registeredBy: registeredBy || athleteName || 'self',
+        registeredByType: registeredByType || 'athlete',
         seedPosition: null,
         lateFeeApplied,
         notes: notes || null

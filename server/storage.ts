@@ -1698,15 +1698,26 @@ export class DatabaseStorage implements IStorage {
 
   // NKF Athlete ID methods (DatabaseStorage)
   async getNextNkfAthleteId(): Promise<string> {
-    const [result] = await db.update(nkfAthleteIdSequence)
-      .set({ lastIssuedNumber: sql`${nkfAthleteIdSequence.lastIssuedNumber} + 1`, updatedAt: new Date() })
-      .returning();
-    
-    if (!result) {
-      const [inserted] = await db.insert(nkfAthleteIdSequence).values({ lastIssuedNumber: 1 }).returning();
+    // First ensure the sequence is at least as high as the max existing NKF ID
+    // to guard against sequence drift (e.g. after direct DB seeding)
+    const existingMax = await db.execute(
+      sql`SELECT COALESCE(MAX(CAST(SUBSTRING(nkf_athlete_id FROM 5) AS INTEGER)), 0) AS max_num FROM athletes WHERE nkf_athlete_id LIKE 'NKF-%'`
+    );
+    const maxExisting: number = (existingMax.rows[0] as any).max_num ?? 0;
+
+    const [seq] = await db.select().from(nkfAthleteIdSequence);
+    if (!seq) {
+      const [inserted] = await db.insert(nkfAthleteIdSequence)
+        .values({ lastIssuedNumber: maxExisting + 1 })
+        .returning();
       return `NKF-${inserted.lastIssuedNumber.toString().padStart(6, '0')}`;
     }
-    
+
+    const nextNum = Math.max(seq.lastIssuedNumber, maxExisting) + 1;
+    const [result] = await db.update(nkfAthleteIdSequence)
+      .set({ lastIssuedNumber: nextNum, updatedAt: new Date() })
+      .returning();
+
     return `NKF-${result.lastIssuedNumber.toString().padStart(6, '0')}`;
   }
 

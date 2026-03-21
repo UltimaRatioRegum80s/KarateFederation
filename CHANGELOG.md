@@ -51,6 +51,12 @@
 | 2026-01-15 | Added AthleteLookup component | Search/autofill existing athletes, manual entry fallback | Yes |
 | 2026-01-15 | Added AdminSeeding component | Assign seed positions 1-N per category | Yes |
 | 2026-01-15 | Implemented late fee and cutoff date logic | Check lateFeeStartDate, registrationCutoffDate on registration | Yes |
+| 2026-03-21 | **Phase 2 Acceptance Testing — 3 bugs found and fixed** | Bugs surfaced during API-level acceptance test execution | Yes |
+| 2026-03-21 | Fix: `isFormatLocked` not persisting on category create | Field was missing from destructuring and `categoryData` object in POST route | Yes |
+| 2026-03-21 | Fix: NKF ID sequence drifted out of sync with seeded athletes | Sequence table had `last_issued_number=1` while athletes NKF-000001→000005 existed; caused unique constraint violation on insert | Yes |
+| 2026-03-21 | Fix: Hardened `getNextNkfAthleteId()` to self-correct drift | Now reads MAX from `athletes` table and takes `max(sequence, maxExisting)+1` before issuing | Yes |
+| 2026-03-21 | Fix: `registered_by` NOT NULL violated when field not supplied | Defaulted to `athleteName \|\| 'self'` in route so walk-in / admin registrations never crash | Yes |
+| 2026-03-21 | **Phase 2 ACCEPTED** — all acceptance criteria met | (1) format lock persists for 16-entry category locked to round_robin ✅ (2) unknown athlete → pending record NKF-000006 in admin queue ✅ | Yes |
 
 ---
 
