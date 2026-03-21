@@ -7,10 +7,12 @@ import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
-import { Pencil, Trash2, Plus, Users, Award, ChevronDown, ChevronUp, Lock } from "lucide-react";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogDescription } from "@/components/ui/dialog";
+import { Pencil, Trash2, Plus, Users, Award, ChevronDown, ChevronUp, Lock, UserPlus } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import type { EventCategory } from "@shared/schema";
+import { TournamentRegistrationForm } from "./tournament-registration-form";
+import { AdminRegistrationList } from "./admin-registration-list";
 
 interface AdminCategoryBuilderProps {
   eventId: string;
@@ -41,6 +43,8 @@ export function AdminCategoryBuilder({ eventId, eventTitle, adminToken }: AdminC
   const [isAddDialogOpen, setIsAddDialogOpen] = useState(false);
   const [editingCategory, setEditingCategory] = useState<EventCategory | null>(null);
   const [expanded, setExpanded] = useState(true);
+  const [isRegisterDialogOpen, setIsRegisterDialogOpen] = useState(false);
+  const [isRegistrationListOpen, setIsRegistrationListOpen] = useState(false);
   const { toast } = useToast();
   const queryClient = useQueryClient();
 
@@ -134,7 +138,48 @@ export function AdminCategoryBuilder({ eventId, eventTitle, adminToken }: AdminC
       
       {expanded && (
         <CardContent className="space-y-4">
-          <div className="flex justify-end">
+          <div className="flex justify-between items-center flex-wrap gap-2">
+            <div className="flex gap-2">
+              {/* Register Athlete Dialog */}
+              <Dialog open={isRegisterDialogOpen} onOpenChange={setIsRegisterDialogOpen}>
+                <DialogTrigger asChild>
+                  <Button size="sm" className="bg-blue-600 hover:bg-blue-700">
+                    <UserPlus className="h-4 w-4 mr-1" /> Register Athlete
+                  </Button>
+                </DialogTrigger>
+                <DialogContent className="max-w-lg bg-slate-900 text-white max-h-[90vh] overflow-y-auto">
+                  <DialogHeader>
+                    <DialogTitle className="text-amber-400">Register Athlete — {eventTitle}</DialogTitle>
+                    <DialogDescription className="text-slate-400">Search for an athlete or enter details manually</DialogDescription>
+                  </DialogHeader>
+                  <TournamentRegistrationForm
+                    eventId={eventId}
+                    eventTitle={eventTitle}
+                    registeredByType="style_admin"
+                    registeredBy="Admin"
+                    onSuccess={() => setIsRegisterDialogOpen(false)}
+                    onCancel={() => setIsRegisterDialogOpen(false)}
+                  />
+                </DialogContent>
+              </Dialog>
+
+              {/* Registration List Dialog */}
+              <Dialog open={isRegistrationListOpen} onOpenChange={setIsRegistrationListOpen}>
+                <DialogTrigger asChild>
+                  <Button size="sm" variant="outline" className="border-slate-600 text-slate-300 hover:bg-slate-700">
+                    <Users className="h-4 w-4 mr-1" /> Registrations
+                  </Button>
+                </DialogTrigger>
+                <DialogContent className="max-w-4xl bg-slate-900 text-white max-h-[90vh] overflow-y-auto">
+                  <DialogHeader>
+                    <DialogTitle className="text-amber-400">Registrations — {eventTitle}</DialogTitle>
+                    <DialogDescription className="text-slate-400">All registered athletes with compliance status and fees</DialogDescription>
+                  </DialogHeader>
+                  <AdminRegistrationList eventId={eventId} adminToken={adminToken} />
+                </DialogContent>
+              </Dialog>
+            </div>
+
             <Dialog open={isAddDialogOpen} onOpenChange={setIsAddDialogOpen}>
               <DialogTrigger asChild>
                 <Button size="sm" className="bg-green-600 hover:bg-green-700">
@@ -181,10 +226,18 @@ export function AdminCategoryBuilder({ eventId, eventTitle, adminToken }: AdminC
                     </div>
                   </div>
                   <div className="flex items-center gap-2">
-                    <Badge variant={category.currentEntries === category.maxEntries ? "destructive" : "secondary"}>
+                    {category.entryFee && (
+                      <Badge variant="outline" className="text-xs text-green-400 border-green-600">
+                        NAD {parseFloat(String(category.entryFee)).toFixed(2)}
+                      </Badge>
+                    )}
+                    <Badge variant={category.currentEntries === category.maxEntries && category.maxEntries !== null ? "destructive" : "secondary"}>
                       <Users className="h-3 w-3 mr-1" />
                       {category.currentEntries || 0}/{category.maxEntries || '∞'}
                     </Badge>
+                    {category.maxEntries !== null && category.currentEntries !== null && category.currentEntries >= (category.maxEntries ?? Infinity) && (
+                      <Badge className="bg-red-700 text-white text-xs">FULL</Badge>
+                    )}
                     <Dialog open={editingCategory?.id === category.id} onOpenChange={(open) => !open && setEditingCategory(null)}>
                       <DialogTrigger asChild>
                         <Button variant="ghost" size="sm" onClick={() => setEditingCategory(category)}>
@@ -246,6 +299,7 @@ function CategoryForm({ initialData, onSubmit, onCancel, isLoading }: CategoryFo
   const [seedCount, setSeedCount] = useState(initialData?.seedCount?.toString() || '4');
   const [twoBronzes, setTwoBronzes] = useState(initialData?.twoBronzes !== false);
   const [displayOrder, setDisplayOrder] = useState(initialData?.displayOrder?.toString() || '0');
+  const [entryFee, setEntryFee] = useState(initialData?.entryFee?.toString() || '');
 
   const handleMaxEntriesChange = (value: string) => {
     setMaxEntries(value);
@@ -275,7 +329,8 @@ function CategoryForm({ initialData, onSubmit, onCancel, isLoading }: CategoryFo
       seedingEnabled,
       seedCount: parseInt(seedCount) || 4,
       twoBronzes,
-      displayOrder: parseInt(displayOrder) || 0
+      displayOrder: parseInt(displayOrder) || 0,
+      entryFee: entryFee ? entryFee : null,
     });
   };
 
@@ -413,6 +468,21 @@ function CategoryForm({ initialData, onSubmit, onCancel, isLoading }: CategoryFo
             max="8"
             className="bg-slate-800 border-slate-600"
           />
+        </div>
+
+        <div>
+          <Label htmlFor="entryFee">Entry Fee (NAD)</Label>
+          <Input
+            id="entryFee"
+            type="number"
+            step="0.01"
+            min="0"
+            value={entryFee}
+            onChange={(e) => setEntryFee(e.target.value)}
+            placeholder="e.g. 80"
+            className="bg-slate-800 border-slate-600"
+          />
+          <p className="text-xs text-slate-500 mt-1">Per-division entry fee (added to event base + admin fee)</p>
         </div>
 
         <div className="col-span-2 flex items-center gap-6 pt-2">

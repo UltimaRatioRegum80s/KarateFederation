@@ -1235,7 +1235,18 @@ export class MemStorage implements IStorage {
       paymentStatus: "pending",
       lateFeeApplied: registration.lateFeeApplied ?? false,
       registrationDate: new Date(),
-      notes: registration.notes ?? null
+      notes: registration.notes ?? null,
+      // Phase 3 fields
+      indemnityStatus: registration.indemnityStatus ?? "pending",
+      indemnityDocumentUrl: registration.indemnityDocumentUrl ?? null,
+      guardianName: registration.guardianName ?? null,
+      guardianPhone: registration.guardianPhone ?? null,
+      membershipStatus: registration.membershipStatus ?? "unknown",
+      baseFee: registration.baseFee ?? null,
+      adminFee: registration.adminFee ?? null,
+      divisionFee: registration.divisionFee ?? null,
+      lateFeeAmount: registration.lateFeeAmount ?? null,
+      totalFee: registration.totalFee ?? null,
     };
     this.tournamentRegistrationsMap.set(id, tournamentReg);
     return tournamentReg;

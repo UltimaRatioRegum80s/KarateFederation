@@ -33,6 +33,9 @@ export const events = pgTable("events", {
   registrationCutoffDate: timestamp("registration_cutoff_date"),
   lateFeeAmount: decimal("late_fee_amount", { precision: 10, scale: 2 }),
   lateFeeStartDate: timestamp("late_fee_start_date"),
+  // Phase 3: Fee structure
+  baseFee: decimal("base_fee", { precision: 10, scale: 2 }),
+  adminFee: decimal("admin_fee", { precision: 10, scale: 2 }),
 });
 
 export const athletes = pgTable("athletes", {
@@ -63,6 +66,8 @@ export const athletes = pgTable("athletes", {
   reviewedBy: varchar("reviewed_by"),
   isActive: boolean("is_active").default(true),
   registrationDate: timestamp("registration_date").defaultNow(),
+  // Phase 3: Membership year tracking
+  membershipPaidUntilYear: integer("membership_paid_until_year"),
 });
 
 export const eventRegistrations = pgTable("event_registrations", {
@@ -338,6 +343,13 @@ export type Discipline = typeof DISCIPLINES[number];
 export const FORMAT_TYPES = ["elimination", "elimination_repechage", "round_robin"] as const;
 export type FormatType = typeof FORMAT_TYPES[number];
 
+// Phase 3: Indemnity and membership status enums
+export const INDEMNITY_STATUSES = ["pending", "received", "rejected"] as const;
+export type IndemnityStatus = typeof INDEMNITY_STATUSES[number];
+
+export const MEMBERSHIP_STATUSES = ["current", "membership_pending", "unknown"] as const;
+export type MembershipStatus = typeof MEMBERSHIP_STATUSES[number];
+
 // Event Categories table - defines divisions/categories for tournament events
 export const eventCategories = pgTable("event_categories", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
@@ -356,6 +368,8 @@ export const eventCategories = pgTable("event_categories", {
   twoBronzes: boolean("two_bronzes").default(true),
   displayOrder: integer("display_order").default(0),
   isActive: boolean("is_active").default(true),
+  // Phase 3: Per-division entry fee
+  entryFee: decimal("entry_fee", { precision: 10, scale: 2 }),
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 });
@@ -391,6 +405,17 @@ export const tournamentRegistrations = pgTable("tournament_registrations", {
   lateFeeApplied: boolean("late_fee_applied").default(false),
   registrationDate: timestamp("registration_date").defaultNow(),
   notes: text("notes"),
+  // Phase 3: Compliance and fee fields
+  indemnityStatus: varchar("indemnity_status").default("pending").notNull(),
+  indemnityDocumentUrl: text("indemnity_document_url"),
+  guardianName: varchar("guardian_name"),
+  guardianPhone: varchar("guardian_phone"),
+  membershipStatus: varchar("membership_status").default("unknown").notNull(),
+  baseFee: decimal("base_fee", { precision: 10, scale: 2 }),
+  adminFee: decimal("admin_fee", { precision: 10, scale: 2 }),
+  divisionFee: decimal("division_fee", { precision: 10, scale: 2 }),
+  lateFeeAmount: decimal("late_fee_amount", { precision: 10, scale: 2 }),
+  totalFee: decimal("total_fee", { precision: 10, scale: 2 }),
 }, (table) => ({
   uniqueCategoryAthlete: unique().on(table.categoryId, table.athleteId),
 }));

@@ -675,7 +675,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
         notes,
         isWalkIn,
         // Manual entry fields for creating new athlete
-        manualEntry
+        manualEntry,
+        // Phase 3: Guardian, indemnity
+        guardianName,
+        guardianPhone,
+        indemnityDocumentUrl,
       } = req.body;
       
       // Check if event exists and registration is enabled
@@ -698,8 +702,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(404).json({ error: "Category not found" });
       }
       
-      if (category.maxEntries && category.currentEntries !== null && category.currentEntries >= category.maxEntries) {
-        return res.status(400).json({ error: "Category is full", maxEntries: category.maxEntries });
+      // Phase 3: Hard category-full check — deterministic error object
+      if (category.maxEntries !== null && category.maxEntries !== undefined &&
+          category.currentEntries !== null && category.currentEntries !== undefined &&
+          category.currentEntries >= category.maxEntries) {
+        return res.status(400).json({ 
+          error: "Category is full", 
+          code: "CATEGORY_FULL",
+          maxEntries: category.maxEntries 
+        });
       }
       
       // Check age eligibility
@@ -709,12 +720,24 @@ export async function registerRoutes(app: Express): Promise<Server> {
       if (category.maxAge && ageOnEventDate > category.maxAge) {
         return res.status(400).json({ error: `Athlete must be at most ${category.maxAge} years old for this category` });
       }
+
+      // Phase 3: Guardian validation for minors
+      if (ageOnEventDate < 18 && !isWalkIn) {
+        if (!guardianName || !String(guardianName).trim()) {
+          return res.status(400).json({ error: "Guardian name is required for athletes under 18" });
+        }
+        if (!guardianPhone || !String(guardianPhone).trim()) {
+          return res.status(400).json({ error: "Guardian phone is required for athletes under 18" });
+        }
+      }
       
       // Check late fee
       const now = new Date();
       let lateFeeApplied = false;
+      let lateFeeAmountValue: string | null = null;
       if (event.lateFeeStartDate && now >= new Date(event.lateFeeStartDate)) {
         lateFeeApplied = true;
+        lateFeeAmountValue = event.lateFeeAmount ? String(event.lateFeeAmount) : null;
       }
       
       // Check cutoff date
@@ -760,7 +783,33 @@ export async function registerRoutes(app: Express): Promise<Server> {
         finalNkfAthleteId = newNkfId;
         createdPendingAthlete = true;
       }
-      
+
+      // Phase 3: Resolve membership status
+      let membershipStatus: string = 'unknown';
+      if (!isWalkIn && finalAthleteId) {
+        const athleteRecord = await storage.getAthlete(finalAthleteId);
+        if (athleteRecord) {
+          const currentYear = new Date().getFullYear();
+          if (athleteRecord.membershipPaidUntilYear && athleteRecord.membershipPaidUntilYear >= currentYear) {
+            membershipStatus = 'current';
+          } else if (athleteRecord.membershipPaidUntilYear && athleteRecord.membershipPaidUntilYear < currentYear) {
+            membershipStatus = 'membership_pending';
+          } else {
+            membershipStatus = 'unknown';
+          }
+        }
+      }
+
+      // Phase 3: Fee calculation
+      const baseFeeVal = event.baseFee ? parseFloat(String(event.baseFee)) : 0;
+      const adminFeeVal = event.adminFee ? parseFloat(String(event.adminFee)) : 0;
+      const divisionFeeVal = category.entryFee ? parseFloat(String(category.entryFee)) : 0;
+      const lateFeeVal = lateFeeApplied && lateFeeAmountValue ? parseFloat(lateFeeAmountValue) : 0;
+      const totalFeeVal = baseFeeVal + adminFeeVal + divisionFeeVal + lateFeeVal;
+
+      // Phase 3: Indemnity status — pending unless document provided
+      const indemnityStatus = indemnityDocumentUrl ? 'received' : 'pending';
+
       const registration = await storage.createTournamentRegistration({
         eventId: req.params.eventId,
         categoryId,
@@ -775,7 +824,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
         registeredByType: registeredByType || 'athlete',
         seedPosition: null,
         lateFeeApplied,
-        notes: notes || null
+        notes: notes || null,
+        // Phase 3 fields
+        guardianName: guardianName || null,
+        guardianPhone: guardianPhone || null,
+        indemnityDocumentUrl: indemnityDocumentUrl || null,
+        indemnityStatus,
+        membershipStatus,
+        baseFee: baseFeeVal > 0 ? String(baseFeeVal) : null,
+        adminFee: adminFeeVal > 0 ? String(adminFeeVal) : null,
+        divisionFee: divisionFeeVal > 0 ? String(divisionFeeVal) : null,
+        lateFeeAmount: lateFeeVal > 0 ? String(lateFeeVal) : null,
+        totalFee: totalFeeVal > 0 ? String(totalFeeVal) : null,
       });
       
       // Increment category entries
@@ -787,7 +847,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
         lateFeeApplied,
         createdPendingAthlete,
         athleteId: finalAthleteId,
-        nkfAthleteId: finalNkfAthleteId
+        nkfAthleteId: finalNkfAthleteId,
+        feeBreakdown: {
+          baseFee: baseFeeVal,
+          adminFee: adminFeeVal,
+          divisionFee: divisionFeeVal,
+          lateFee: lateFeeVal,
+          total: totalFeeVal,
+        }
       });
     } catch (error: any) {
       console.error("Failed to create registration:", error);
@@ -810,6 +877,49 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Failed to update seed position:", error);
       res.status(500).json({ error: "Failed to update seed position" });
+    }
+  });
+
+  // Admin: Update indemnity status (Phase 3)
+  app.patch("/api/admin/registrations/:id/indemnity", adminAuthMiddleware, async (req, res) => {
+    try {
+      const { indemnityStatus, indemnityDocumentUrl } = req.body;
+      const validStatuses = ["pending", "received", "rejected"];
+      if (!validStatuses.includes(indemnityStatus)) {
+        return res.status(400).json({ 
+          error: "Invalid indemnity status", 
+          validValues: validStatuses 
+        });
+      }
+      const registration = await storage.updateTournamentRegistration(req.params.id, {
+        indemnityStatus,
+        ...(indemnityDocumentUrl !== undefined ? { indemnityDocumentUrl } : {}),
+      });
+      if (!registration) {
+        return res.status(404).json({ error: "Registration not found" });
+      }
+      res.json({ success: true, registration });
+    } catch (error) {
+      console.error("Failed to update indemnity status:", error);
+      res.status(500).json({ error: "Failed to update indemnity status" });
+    }
+  });
+
+  // Admin: Update membership status (Phase 3)
+  app.patch("/api/admin/athletes/:id/membership", adminAuthMiddleware, async (req, res) => {
+    try {
+      const { membershipPaidUntilYear } = req.body;
+      if (membershipPaidUntilYear !== null && (typeof membershipPaidUntilYear !== 'number' || membershipPaidUntilYear < 2000)) {
+        return res.status(400).json({ error: "membershipPaidUntilYear must be a valid year (≥ 2000) or null" });
+      }
+      const athlete = await storage.updateAthlete(req.params.id, { membershipPaidUntilYear });
+      if (!athlete) {
+        return res.status(404).json({ error: "Athlete not found" });
+      }
+      res.json({ success: true, athlete });
+    } catch (error) {
+      console.error("Failed to update membership year:", error);
+      res.status(500).json({ error: "Failed to update membership year" });
     }
   });
 
@@ -866,22 +976,29 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Get all categories for this event
       const allCategories = await storage.getEventCategories(req.params.eventId);
       
-      // Filter by eligibility
-      const eligibleCategories = allCategories.filter(cat => {
-        // Check age
-        if (cat.minAge && age < cat.minAge) return false;
-        if (cat.maxAge && age > cat.maxAge) return false;
-        
-        // Check gender
-        if (cat.gender && gender && cat.gender !== gender) return false;
-        
-        // Check capacity
-        if (cat.maxEntries && cat.currentEntries !== null && cat.currentEntries >= cat.maxEntries) return false;
-        
-        return cat.isActive;
-      });
-      
-      res.json({ age, eligibleCategories });
+      // Phase 3: Return all active, age/gender-eligible categories with isFull flag (so UI can show FULL badge)
+      const eligibleCategories = allCategories
+        .filter(cat => {
+          if (!cat.isActive) return false;
+          if (cat.minAge && age < cat.minAge) return false;
+          if (cat.maxAge && age > cat.maxAge) return false;
+          if (cat.gender && gender && cat.gender !== gender) return false;
+          return true;
+        })
+        .map(cat => ({
+          ...cat,
+          isFull: cat.maxEntries !== null && cat.currentEntries !== null && cat.currentEntries >= cat.maxEntries,
+        }));
+
+      // Phase 3: Include event fee info for client-side fee preview
+      const feeInfo = {
+        baseFee: event.baseFee ? parseFloat(String(event.baseFee)) : 0,
+        adminFee: event.adminFee ? parseFloat(String(event.adminFee)) : 0,
+        lateFeeAmount: event.lateFeeAmount ? parseFloat(String(event.lateFeeAmount)) : 0,
+        lateFeeApplicable: !!(event.lateFeeStartDate && new Date() >= new Date(event.lateFeeStartDate)),
+      };
+
+      res.json({ age, eligibleCategories, feeInfo });
     } catch (error) {
       console.error("Failed to get eligible categories:", error);
       res.status(500).json({ error: "Failed to get eligible categories" });

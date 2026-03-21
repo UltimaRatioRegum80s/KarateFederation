@@ -1117,6 +1117,61 @@ export default function AdminEvents({ isAdminMode }: AdminEventsProps) {
                   </div>
                 </div>
 
+                {/* Registration Fees (Phase 3) */}
+                <div className="space-y-4">
+                  <h3 className="text-lg font-semibold flex items-center gap-2">
+                    <FileText className="w-5 h-5" />
+                    Registration Fees (NAD)
+                  </h3>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                      <Label htmlFor="baseFee">Base Entry Fee</Label>
+                      <Input
+                        type="number"
+                        step="0.01"
+                        min="0"
+                        {...editEventForm.register('baseFee')}
+                        placeholder="e.g. 150"
+                      />
+                      <p className="text-xs text-gray-500 mt-1">Per-athlete event entry fee</p>
+                    </div>
+                    <div>
+                      <Label htmlFor="adminFee">Admin / Processing Fee</Label>
+                      <Input
+                        type="number"
+                        step="0.01"
+                        min="0"
+                        {...editEventForm.register('adminFee')}
+                        placeholder="e.g. 50"
+                      />
+                      <p className="text-xs text-gray-500 mt-1">Flat administrative fee per registration</p>
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                      <Label htmlFor="lateFeeAmount">Late Entry Fee</Label>
+                      <Input
+                        type="number"
+                        step="0.01"
+                        min="0"
+                        {...editEventForm.register('lateFeeAmount')}
+                        placeholder="e.g. 100"
+                      />
+                      <p className="text-xs text-gray-500 mt-1">Additional fee applied after late-fee start date</p>
+                    </div>
+                    <div>
+                      <Label htmlFor="lateFeeStartDate">Late Fee Start Date</Label>
+                      <Input
+                        type="datetime-local"
+                        {...editEventForm.register('lateFeeStartDate')}
+                      />
+                    </div>
+                  </div>
+                  <div className="p-3 bg-blue-50 rounded text-xs text-blue-700">
+                    Division (per-category) entry fees are set individually in the Category Builder. Total fee = Base + Admin + Division + Late (if applicable).
+                  </div>
+                </div>
+
                 <div className="flex justify-end gap-2 pt-4 border-t">
                   <Button type="button" variant="outline" onClick={() => setIsEditDialogOpen(false)}>
                     Cancel
