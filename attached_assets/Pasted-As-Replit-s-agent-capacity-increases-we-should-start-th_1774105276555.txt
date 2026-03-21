@@ -1,0 +1,143 @@
+As Replit’s agent capacity increases, we should start thinking in two lanes for Phases 4–8:
+
+Load-bearing work that must stay tightly governed and reviewed step by step
+Background-safe work that can run in parallel without risking drift
+
+I would frame it like this.
+
+What should stay tightly controlled
+
+These should still be reviewed phase-by-phase before acceptance:
+
+fee logic that affects invoices
+seeding behavior
+drawsheet match logic
+repechage logic
+round robin ranking logic
+anything that changes schema or category rules
+anything that changes visible admin UX in a major way
+
+These are the parts most likely to cause hidden downstream problems.
+
+What can likely run in the background
+
+These are better candidates for Replit agents to work on in parallel, provided they report back cleanly:
+
+Phase 4 — Admin dashboard + invoice generation
+
+Background-safe parts:
+
+admin dashboard cards and summary panels
+breakdown widgets for entries by style / region / gender / age
+invoice layout templates
+printable invoice styling
+aggregation queries for totals per style
+
+Needs closer review:
+
+fee calculation correctness
+invoice subtotal logic
+late penalty treatment
+admin fee vs entry fee separation
+Phase 5 — Seeding refinement + registration QA hardening
+
+Background-safe parts:
+
+test fixtures and seeded sample data
+validation messages
+edge-case handling for full categories
+QA pass on athlete lookup and category eligibility
+regression testing scripts
+
+Needs closer review:
+
+seed placement logic
+conflict resolution behavior
+category locking interactions
+Phase 6 — Drawsheet engine logic
+
+Background-safe parts:
+
+internal match graph scaffolding
+utility functions
+bracket node generation helpers
+unit tests for different entrant counts
+round robin schedule generation utilities
+
+Needs closer review:
+
+repechage path logic
+bronze medal logic
+byes
+finalist-loss tracing
+exact seeding protection rules
+Phase 7 — Bracket rendering / PDF export
+
+Background-safe parts:
+
+PDF layout experiments
+visual templates
+renderer prototypes for 8/16/32 brackets
+print CSS / PDF formatting
+referee sheet blocks and headers
+
+Needs closer review:
+
+whether the rendered layout truly matches NKF/WKF expectations
+whether names, positions, seeds, repechage, and placements appear correctly
+Phase 8 — Tournament pack generation
+
+Background-safe parts:
+
+bundle/export workflow
+file naming conventions
+zip/download packaging
+tournament pack checklist pages
+generation of summary sheets and referee sheets
+
+Needs closer review:
+
+final pack completeness
+whether the right files are included for each event/category
+ordering and naming consistency
+How I’d speak to Replit about this
+
+When Phase 3 feedback arrives, we can give Replit a two-part instruction:
+
+Continue with the next governed phase normally.
+Separately identify any background-safe substreams from future phases that can be built in parallel without changing core behavior.
+
+That keeps the speed advantage without losing control.
+
+The right rule for background work
+
+Anything Replit runs in the background should still come back with:
+
+what was built
+what files/schema changed
+what assumptions were made
+what still needs acceptance testing
+
+That way, background work becomes prepared work, not silent drift.
+
+Practical planning view for Phases 4–8
+
+I’d currently hold the agenda as:
+
+Phase 4: Admin dashboard + invoice generation
+Phase 5: Registration QA hardening + seeding refinement
+Phase 6: Drawsheet engine logic
+Phase 7: Bracket/PDF rendering
+Phase 8: Tournament pack generation
+
+And in parallel, Replit can potentially background-build:
+
+invoice print templates
+dashboard widgets
+test fixtures
+PDF layout prototypes
+tournament pack export shell
+
+That is probably the safest way to use agent background capacity without letting architecture drift.
+
+When Phase 3 feedback comes in, paste it here and I’ll help you split the next work into foreground-governed and background-safe streams.
