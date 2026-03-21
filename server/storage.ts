@@ -176,7 +176,9 @@ export class MemStorage implements IStorage {
         styleAdminRegistrationEnabled: false,
         registrationCutoffDate: null,
         lateFeeAmount: null,
-        lateFeeStartDate: null
+        lateFeeStartDate: null,
+        baseFee: null,
+        adminFee: null
       },
       {
         id: '2',
@@ -201,7 +203,9 @@ export class MemStorage implements IStorage {
         styleAdminRegistrationEnabled: false,
         registrationCutoffDate: null,
         lateFeeAmount: null,
-        lateFeeStartDate: null
+        lateFeeStartDate: null,
+        baseFee: null,
+        adminFee: null
       },
       {
         id: '3',
@@ -226,7 +230,9 @@ export class MemStorage implements IStorage {
         styleAdminRegistrationEnabled: false,
         registrationCutoffDate: null,
         lateFeeAmount: null,
-        lateFeeStartDate: null
+        lateFeeStartDate: null,
+        baseFee: null,
+        adminFee: null
       },
       {
         id: '4',
@@ -251,7 +257,9 @@ export class MemStorage implements IStorage {
         styleAdminRegistrationEnabled: false,
         registrationCutoffDate: null,
         lateFeeAmount: null,
-        lateFeeStartDate: null
+        lateFeeStartDate: null,
+        baseFee: null,
+        adminFee: null
       },
       {
         id: '5',
@@ -276,7 +284,9 @@ export class MemStorage implements IStorage {
         styleAdminRegistrationEnabled: false,
         registrationCutoffDate: null,
         lateFeeAmount: null,
-        lateFeeStartDate: null
+        lateFeeStartDate: null,
+        baseFee: null,
+        adminFee: null
       },
       {
         id: '6',
@@ -301,7 +311,9 @@ export class MemStorage implements IStorage {
         styleAdminRegistrationEnabled: false,
         registrationCutoffDate: null,
         lateFeeAmount: null,
-        lateFeeStartDate: null
+        lateFeeStartDate: null,
+        baseFee: null,
+        adminFee: null
       },
       {
         id: '6',
@@ -326,7 +338,9 @@ export class MemStorage implements IStorage {
         styleAdminRegistrationEnabled: false,
         registrationCutoffDate: null,
         lateFeeAmount: null,
-        lateFeeStartDate: null
+        lateFeeStartDate: null,
+        baseFee: null,
+        adminFee: null
       },
       // SEPTEMBER 2025
       {
@@ -352,7 +366,9 @@ export class MemStorage implements IStorage {
         styleAdminRegistrationEnabled: false,
         registrationCutoffDate: null,
         lateFeeAmount: null,
-        lateFeeStartDate: null
+        lateFeeStartDate: null,
+        baseFee: null,
+        adminFee: null
       },
       {
         id: '8',
@@ -377,7 +393,9 @@ export class MemStorage implements IStorage {
         styleAdminRegistrationEnabled: false,
         registrationCutoffDate: null,
         lateFeeAmount: null,
-        lateFeeStartDate: null
+        lateFeeStartDate: null,
+        baseFee: null,
+        adminFee: null
       },
       {
         id: '9',
@@ -402,7 +420,9 @@ export class MemStorage implements IStorage {
         styleAdminRegistrationEnabled: false,
         registrationCutoffDate: null,
         lateFeeAmount: null,
-        lateFeeStartDate: null
+        lateFeeStartDate: null,
+        baseFee: null,
+        adminFee: null
       },
       {
         id: '10',
@@ -427,7 +447,9 @@ export class MemStorage implements IStorage {
         styleAdminRegistrationEnabled: false,
         registrationCutoffDate: null,
         lateFeeAmount: null,
-        lateFeeStartDate: null
+        lateFeeStartDate: null,
+        baseFee: null,
+        adminFee: null
       },
       // OCTOBER 2025
       {
@@ -453,7 +475,9 @@ export class MemStorage implements IStorage {
         styleAdminRegistrationEnabled: false,
         registrationCutoffDate: null,
         lateFeeAmount: null,
-        lateFeeStartDate: null
+        lateFeeStartDate: null,
+        baseFee: null,
+        adminFee: null
       },
       // NOVEMBER 2025
       {
@@ -479,7 +503,9 @@ export class MemStorage implements IStorage {
         styleAdminRegistrationEnabled: false,
         registrationCutoffDate: null,
         lateFeeAmount: null,
-        lateFeeStartDate: null
+        lateFeeStartDate: null,
+        baseFee: null,
+        adminFee: null
       }
     ];
     
@@ -648,7 +674,8 @@ export class MemStorage implements IStorage {
         reviewedAt: null,
         reviewedBy: null,
         isActive: true,
-        registrationDate: new Date('2025-01-01')
+        registrationDate: new Date('2025-01-01'),
+        membershipPaidUntilYear: null
       },
       {
         id: 'athlete-2',
@@ -677,7 +704,8 @@ export class MemStorage implements IStorage {
         reviewedAt: null,
         reviewedBy: null,
         isActive: true,
-        registrationDate: new Date('2025-01-15')
+        registrationDate: new Date('2025-01-15'),
+        membershipPaidUntilYear: null
       },
       {
         id: 'athlete-3',
@@ -706,7 +734,8 @@ export class MemStorage implements IStorage {
         reviewedAt: null,
         reviewedBy: null,
         isActive: true,
-        registrationDate: new Date('2025-01-20')
+        registrationDate: new Date('2025-01-20'),
+        membershipPaidUntilYear: null
       }
     ];
 
@@ -763,7 +792,9 @@ export class MemStorage implements IStorage {
       styleAdminRegistrationEnabled: insertEvent.styleAdminRegistrationEnabled ?? false,
       registrationCutoffDate: insertEvent.registrationCutoffDate || null,
       lateFeeAmount: insertEvent.lateFeeAmount || null,
-      lateFeeStartDate: insertEvent.lateFeeStartDate || null
+      lateFeeStartDate: insertEvent.lateFeeStartDate || null,
+      baseFee: insertEvent.baseFee ?? null,
+      adminFee: insertEvent.adminFee ?? null,
     };
     this.events.set(id, event);
     return event;
@@ -813,6 +844,7 @@ export class MemStorage implements IStorage {
       reviewedBy: null,
       isActive: true,
       registrationDate: new Date(),
+      membershipPaidUntilYear: insertAthlete.membershipPaidUntilYear ?? null,
     };
     this.athletes.set(id, athlete);
     return athlete;
@@ -1175,6 +1207,7 @@ export class MemStorage implements IStorage {
       twoBronzes: category.twoBronzes ?? true,
       displayOrder: category.displayOrder ?? 0,
       isActive: true,
+      entryFee: category.entryFee ?? null,
       createdAt: new Date(),
       updatedAt: new Date()
     };

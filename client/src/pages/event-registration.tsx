@@ -222,7 +222,7 @@ export default function EventRegistration() {
                           <SelectContent>
                             {athletes?.map((athlete) => (
                               <SelectItem key={athlete.id} value={athlete.id}>
-                                {athlete.firstName} {athlete.surname} - {athlete.belt} ({athlete.gender}, Age: {getAthleteAge(athlete.dateOfBirth)})
+                                {athlete.firstName} {athlete.lastName} - {athlete.belt} ({athlete.gender}, Age: {getAthleteAge(athlete.dateOfBirth)})
                               </SelectItem>
                             ))}
                           </SelectContent>
@@ -391,7 +391,7 @@ export default function EventRegistration() {
                   <CardContent className="space-y-4">
                     <div>
                       <h3 className="font-semibold text-lg">
-                        {selectedAthlete.firstName} {selectedAthlete.surname}
+                        {selectedAthlete.firstName} {selectedAthlete.lastName}
                       </h3>
                       <p className="text-gray-600">{selectedAthlete.email}</p>
                     </div>
@@ -424,7 +424,7 @@ export default function EventRegistration() {
                       
                       <div>
                         <span className="font-medium">Dojo:</span>
-                        <span className="ml-2">{selectedAthlete.dojo}</span>
+                        <span className="ml-2">{selectedAthlete.club}</span>
                       </div>
                     </div>
 

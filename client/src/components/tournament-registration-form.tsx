@@ -9,7 +9,7 @@ import { Separator } from "@/components/ui/separator";
 import { useToast } from "@/hooks/use-toast";
 import { AthleteLookup } from "./athlete-lookup";
 import type { Athlete, EventCategory } from "@shared/schema";
-import { Users, AlertCircle, ShieldCheck, Receipt, User } from "lucide-react";
+import { Users, AlertCircle, ShieldCheck, Receipt, User, Upload } from "lucide-react";
 
 interface FeeInfo {
   baseFee: number;
@@ -20,7 +20,6 @@ interface FeeInfo {
 
 interface EligibleCategory extends EventCategory {
   isFull: boolean;
-  entryFee?: string | null;
 }
 
 interface TournamentRegistrationFormProps {
@@ -60,6 +59,7 @@ export function TournamentRegistrationForm({
   const [guardianPhone, setGuardianPhone] = useState("");
   const [notes, setNotes] = useState("");
 
+  const [indemnityFile, setIndemnityFile] = useState<File | null>(null);
   const [feeInfo, setFeeInfo] = useState<FeeInfo | null>(null);
   const [eligibleCategories, setEligibleCategories] = useState<EligibleCategory[]>([]);
   const [ageOnEventDate, setAgeOnEventDate] = useState<number | null>(null);
@@ -147,10 +147,23 @@ export function TournamentRegistrationForm({
       }
       return res.json();
     },
-    onSuccess: (data) => {
+    onSuccess: async (data) => {
       queryClient.invalidateQueries({ queryKey: ["/api/events", eventId, "categories"] });
       queryClient.invalidateQueries({ queryKey: ["/api/events", eventId, "registrations"] });
       const lateMsg = data.lateFeeApplied ? " (late fee applied)" : "";
+      // If an indemnity file was selected, upload it now that we have the registration ID
+      if (indemnityFile && data.id) {
+        try {
+          const formData = new FormData();
+          formData.append("indemnityDocument", indemnityFile);
+          await fetch(`/api/registrations/${data.id}/indemnity-upload`, {
+            method: "POST",
+            body: formData,
+          });
+        } catch {
+          // Non-fatal; indemnity can be submitted later
+        }
+      }
       toast({
         title: "Registration successful",
         description: `Athlete registered for ${selectedCategory?.name}${lateMsg}. NKF ID: ${data.nkfAthleteId || "assigned"}`,
@@ -339,18 +352,33 @@ export function TournamentRegistrationForm({
         </div>
       )}
 
-      {/* Indemnity Notice */}
+      {/* Indemnity Form Upload (Optional) */}
       <div>
         <h3 className="font-semibold text-white mb-2 flex items-center gap-2">
-          <ShieldCheck className="h-4 w-4 text-amber-400" />
-          {isMinor && !isWalkIn ? "4." : "3."} Indemnity Form
+          <Upload className="h-4 w-4 text-amber-400" />
+          {isMinor && !isWalkIn ? "4." : "3."} Indemnity Document
+          <Badge className="bg-slate-700 text-slate-300 text-xs">Optional</Badge>
         </h3>
-        <div className="p-3 border border-amber-700/40 rounded-lg bg-amber-900/10 space-y-1">
-          <p className="text-xs text-amber-300 font-medium">Action required before the event</p>
+        <div className="p-3 border border-slate-600 rounded-lg bg-slate-800/30 space-y-2">
           <p className="text-xs text-slate-400">
-            A signed NKF Indemnity Form must be submitted to your club administrator before the event date.
-            Your indemnity status will be set to <span className="text-amber-400 font-medium">Pending</span> until the admin confirms receipt.
-            Contact <span className="text-blue-400">info@nkf.na</span> to obtain the form.
+            Upload a signed NKF Indemnity Form (PDF or image). If not uploaded now, status will be{" "}
+            <span className="text-amber-400">Pending</span> and can be confirmed by admin after submission.
+          </p>
+          <input
+            type="file"
+            accept=".pdf,.jpg,.jpeg,.png"
+            onChange={e => setIndemnityFile(e.target.files?.[0] || null)}
+            className="text-xs text-slate-300 file:mr-2 file:py-1 file:px-2 file:rounded file:border-0 file:text-xs file:bg-slate-700 file:text-slate-300 hover:file:bg-slate-600"
+          />
+          {indemnityFile && (
+            <p className="text-xs text-green-400">Ready to upload: {indemnityFile.name}</p>
+          )}
+          <p className="text-xs text-slate-500">
+            Don&apos;t have the form?{" "}
+            <a href="mailto:info@nkf.na" className="text-blue-400 hover:underline">
+              Contact NKF (info@nkf.na)
+            </a>{" "}
+            to obtain the NKF Indemnity Form template.
           </p>
         </div>
       </div>

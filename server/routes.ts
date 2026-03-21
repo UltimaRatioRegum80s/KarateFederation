@@ -582,7 +582,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Admin: Create category for an event
   app.post("/api/admin/events/:eventId/categories", adminAuthMiddleware, async (req, res) => {
     try {
-      const { name, discipline, formatType, isFormatLocked, minAge, maxAge, gender, maxEntries, seedingEnabled, seedCount, twoBronzes, displayOrder } = req.body;
+      const { name, discipline, formatType, isFormatLocked, minAge, maxAge, gender, maxEntries, seedingEnabled, seedCount, twoBronzes, displayOrder, entryFee } = req.body;
       
       // Apply default format logic based on expected entries — skip when admin has locked the format
       let autoFormatType = formatType;
@@ -609,7 +609,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
         seedingEnabled: seedingEnabled || false,
         seedCount: seedCount || 4,
         twoBronzes: twoBronzes !== false,
-        displayOrder: displayOrder || 0
+        displayOrder: displayOrder || 0,
+        entryFee: entryFee != null ? String(entryFee) : null,
       };
       
       const category = await storage.createEventCategory(categoryData);
@@ -923,6 +924,37 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Failed to update indemnity status:", error);
       res.status(500).json({ error: "Failed to update indemnity status" });
+    }
+  });
+
+  // Upload indemnity document for a registration
+  const indemnityUpload = multer({ 
+    dest: 'uploads/indemnity/',
+    limits: { fileSize: 5 * 1024 * 1024 },
+    fileFilter: (_req, file, cb) => {
+      const ext = path.extname(file.originalname).toLowerCase();
+      if (['.pdf', '.jpg', '.jpeg', '.png'].includes(ext)) cb(null, true);
+      else cb(new Error('Only PDF and image files are allowed'));
+    }
+  });
+
+  app.post("/api/registrations/:id/indemnity-upload", indemnityUpload.single('indemnityDocument'), async (req, res) => {
+    try {
+      if (!req.file) {
+        return res.status(400).json({ error: "No file uploaded" });
+      }
+      const fileUrl = `/uploads/indemnity/${req.file.filename}`;
+      const registration = await storage.updateTournamentRegistration(req.params.id, {
+        indemnityDocumentUrl: fileUrl,
+        indemnityStatus: 'received',
+      });
+      if (!registration) {
+        return res.status(404).json({ error: "Registration not found" });
+      }
+      res.json({ success: true, indemnityDocumentUrl: fileUrl, registration });
+    } catch (error) {
+      console.error("Failed to upload indemnity document:", error);
+      res.status(500).json({ error: "Failed to upload indemnity document" });
     }
   });
 
