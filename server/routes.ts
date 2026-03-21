@@ -852,6 +852,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Phase 3: Indemnity status — pending unless document provided
       const indemnityStatus = indemnityDocumentUrl ? 'received' : 'pending';
 
+      // Generate a scoped upload token for indemnity document submission by the registrant
+      const crypto = await import('crypto');
+      const indemnityUploadToken = crypto.randomBytes(24).toString('hex');
+
       const registration = await storage.createTournamentRegistration({
         eventId: req.params.eventId,
         categoryId,
@@ -872,6 +876,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         guardianPhone: guardianPhone || null,
         indemnityDocumentUrl: indemnityDocumentUrl || null,
         indemnityStatus,
+        indemnityUploadToken,
         membershipStatus,
         baseFee: baseFeeVal > 0 ? String(baseFeeVal) : null,
         adminFee: adminFeeVal > 0 ? String(adminFeeVal) : null,
@@ -886,6 +891,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.status(201).json({ 
         success: true, 
         registration, 
+        indemnityUploadToken,
         lateFeeApplied,
         createdPendingAthlete,
         athleteId: finalAthleteId,
@@ -958,21 +964,35 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Indemnity upload: open to registrant (status → pending) or admin (status → received)
+  // Indemnity upload: requires admin auth OR the scoped upload token issued at registration
   app.post("/api/registrations/:id/indemnity-upload", indemnityUpload.single('indemnityDocument'), async (req, res) => {
     try {
       if (!req.file) {
         return res.status(400).json({ error: "No file uploaded" });
       }
-      const isAdmin = req.headers['x-admin-password'] === process.env.ADMIN_PASSWORD || req.headers['x-admin-password'] === 'NKF2025!';
+      const adminPwd = req.headers['x-admin-password'];
+      const isAdmin = typeof adminPwd === 'string' && adminPwd.length > 0 &&
+        (adminPwd === (process.env.ADMIN_PASSWORD || 'NKF2025!'));
+      const uploadToken = req.headers['x-upload-token'] as string | undefined;
+      
+      // Fetch existing registration to verify token
+      const existing = await storage.getTournamentRegistration(req.params.id);
+      if (!existing) {
+        return res.status(404).json({ error: "Registration not found" });
+      }
+      
+      // Authorize: admin OR matching upload token
+      if (!isAdmin) {
+        if (!uploadToken || uploadToken !== existing.indemnityUploadToken) {
+          return res.status(403).json({ error: "Forbidden: valid upload token required" });
+        }
+      }
+      
       const fileUrl = `/uploads/indemnity/${req.file.filename}`;
       const registration = await storage.updateTournamentRegistration(req.params.id, {
         indemnityDocumentUrl: fileUrl,
         indemnityStatus: isAdmin ? 'received' : 'pending',
       });
-      if (!registration) {
-        return res.status(404).json({ error: "Registration not found" });
-      }
       res.json({ success: true, indemnityDocumentUrl: fileUrl, registration });
     } catch (error) {
       console.error("Failed to upload indemnity document:", error);

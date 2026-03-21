@@ -155,12 +155,17 @@ export function TournamentRegistrationForm({
       const lateMsg = data.lateFeeApplied ? " (late fee applied)" : "";
       // If an indemnity file was selected, upload it now that we have the registration ID
       const registrationId = data.registration?.id;
+      const uploadToken = data.indemnityUploadToken;
       if (indemnityFile && registrationId) {
         try {
           const formData = new FormData();
           formData.append("indemnityDocument", indemnityFile);
           const uploadHeaders: Record<string, string> = {};
-          if (adminToken) uploadHeaders["X-Admin-Password"] = adminToken;
+          if (adminToken) {
+            uploadHeaders["X-Admin-Password"] = adminToken;
+          } else if (uploadToken) {
+            uploadHeaders["X-Upload-Token"] = uploadToken;
+          }
           await fetch(`/api/registrations/${registrationId}/indemnity-upload`, {
             method: "POST",
             headers: uploadHeaders,

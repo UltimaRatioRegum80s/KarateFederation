@@ -1280,6 +1280,7 @@ export class MemStorage implements IStorage {
       divisionFee: registration.divisionFee ?? null,
       lateFeeAmount: registration.lateFeeAmount ?? null,
       totalFee: registration.totalFee ?? null,
+      indemnityUploadToken: registration.indemnityUploadToken ?? null,
     };
     this.tournamentRegistrationsMap.set(id, tournamentReg);
     return tournamentReg;

@@ -416,6 +416,7 @@ export const tournamentRegistrations = pgTable("tournament_registrations", {
   divisionFee: decimal("division_fee", { precision: 10, scale: 2 }),
   lateFeeAmount: decimal("late_fee_amount", { precision: 10, scale: 2 }),
   totalFee: decimal("total_fee", { precision: 10, scale: 2 }),
+  indemnityUploadToken: varchar("indemnity_upload_token"),
 }, (table) => ({
   uniqueCategoryAthlete: unique().on(table.categoryId, table.athleteId),
 }));
