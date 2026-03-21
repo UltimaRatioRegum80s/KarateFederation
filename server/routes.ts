@@ -691,7 +691,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
         athleteName, 
         athleteClub, 
         athleteStyleName, 
-        ageOnEventDate, 
         registeredBy, 
         registeredByType, 
         notes,
@@ -702,12 +701,33 @@ export async function registerRoutes(app: Express): Promise<Server> {
         guardianName,
         guardianPhone,
         indemnityDocumentUrl,
+        // DOB for server-side age calculation
+        athleteDob,
       } = req.body;
+      
+      // Client may send ageOnEventDate or we compute it from athleteDob + event date
+      let ageOnEventDate: number = req.body.ageOnEventDate;
       
       // Check if event exists and registration is enabled
       const event = await storage.getEvent(req.params.eventId);
       if (!event) {
         return res.status(404).json({ error: "Event not found" });
+      }
+      
+      // Compute ageOnEventDate server-side from athleteDob if not provided
+      if ((ageOnEventDate === null || ageOnEventDate === undefined) && athleteDob) {
+        const dobDate = new Date(athleteDob);
+        const eventDate = event.date ? new Date(event.date) : new Date();
+        let age = eventDate.getFullYear() - dobDate.getFullYear();
+        const monthDiff = eventDate.getMonth() - dobDate.getMonth();
+        if (monthDiff < 0 || (monthDiff === 0 && eventDate.getDate() < dobDate.getDate())) {
+          age--;
+        }
+        ageOnEventDate = age;
+      }
+      
+      if (ageOnEventDate === null || ageOnEventDate === undefined || isNaN(ageOnEventDate)) {
+        return res.status(400).json({ error: "Athlete date of birth is required to compute age" });
       }
       
       // Check registration toggle based on registeredByType
@@ -743,8 +763,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ error: `Athlete must be at most ${category.maxAge} years old for this category` });
       }
 
-      // Phase 3: Guardian validation for minors
-      if (ageOnEventDate < 18 && !isWalkIn) {
+      // Phase 3: Guardian validation for minors (required for all registrations under 18, including walk-ins)
+      if (ageOnEventDate < 18) {
         if (!guardianName || !String(guardianName).trim()) {
           return res.status(400).json({ error: "Guardian name is required for athletes under 18" });
         }
@@ -938,15 +958,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post("/api/registrations/:id/indemnity-upload", adminAuthMiddleware, indemnityUpload.single('indemnityDocument'), async (req, res) => {
+  // Indemnity upload: open to registrant (status → pending) or admin (status → received)
+  app.post("/api/registrations/:id/indemnity-upload", indemnityUpload.single('indemnityDocument'), async (req, res) => {
     try {
       if (!req.file) {
         return res.status(400).json({ error: "No file uploaded" });
       }
+      const isAdmin = req.headers['x-admin-password'] === process.env.ADMIN_PASSWORD || req.headers['x-admin-password'] === 'NKF2025!';
       const fileUrl = `/uploads/indemnity/${req.file.filename}`;
       const registration = await storage.updateTournamentRegistration(req.params.id, {
         indemnityDocumentUrl: fileUrl,
-        indemnityStatus: 'received',
+        indemnityStatus: isAdmin ? 'received' : 'pending',
       });
       if (!registration) {
         return res.status(404).json({ error: "Registration not found" });

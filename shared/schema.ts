@@ -394,7 +394,7 @@ export const tournamentRegistrations = pgTable("tournament_registrations", {
   isWalkIn: boolean("is_walk_in").default(false),
   nkfAthleteId: varchar("nkf_athlete_id"),
   athleteName: varchar("athlete_name").notNull(),
-  athleteClub: varchar("athlete_club").notNull(),
+  athleteClub: varchar("athlete_club"),
   athleteStyleName: varchar("athlete_style_name"),
   ageOnEventDate: integer("age_on_event_date").notNull(),
   registeredBy: varchar("registered_by").notNull(),

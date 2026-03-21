@@ -121,8 +121,8 @@ export function TournamentRegistrationForm({
         registeredByType,
         notes: notes || null,
         isWalkIn,
-        guardianName: isMinor && !isWalkIn ? guardianName : null,
-        guardianPhone: isMinor && !isWalkIn ? guardianPhone : null,
+        guardianName: isMinor ? guardianName : null,
+        guardianPhone: isMinor ? guardianPhone : null,
         indemnityDocumentUrl: null,
       };
 
@@ -186,7 +186,7 @@ export function TournamentRegistrationForm({
     !selectedCategory.isFull &&
     ageOnEventDate !== null &&
     (selectedAthlete || isWalkIn || (isManualEntry && manualFirstName && manualDob)) &&
-    (!isMinor || isWalkIn || (guardianName && guardianPhone));
+    (!isMinor || (guardianName && guardianPhone));
 
   return (
     <div className="space-y-5">
@@ -327,8 +327,8 @@ export function TournamentRegistrationForm({
         </div>
       )}
 
-      {/* Step 3: Guardian fields (minors) */}
-      {isMinor && !isWalkIn && (
+      {/* Step 3: Guardian fields (minors — required for all under-18 registrations including walk-ins) */}
+      {isMinor && (
         <div>
           <h3 className="font-semibold text-white mb-2 flex items-center gap-2">
             <ShieldCheck className="h-4 w-4 text-amber-400" />
@@ -362,31 +362,23 @@ export function TournamentRegistrationForm({
       <div>
         <h3 className="font-semibold text-white mb-2 flex items-center gap-2">
           <Upload className="h-4 w-4 text-amber-400" />
-          {isMinor && !isWalkIn ? "4." : "3."} Indemnity Document
+          {isMinor ? "4." : "3."} Indemnity Document
           <Badge className="bg-slate-700 text-slate-300 text-xs">Optional</Badge>
         </h3>
         <div className="p-3 border border-slate-600 rounded-lg bg-slate-800/30 space-y-2">
-          {adminToken ? (
-            <>
-              <p className="text-xs text-slate-400">
-                Upload a signed NKF Indemnity Form (PDF or image). If not uploaded now, status will be{" "}
-                <span className="text-amber-400">Pending</span> and can be updated later.
-              </p>
-              <input
-                type="file"
-                accept=".pdf,.jpg,.jpeg,.png"
-                onChange={e => setIndemnityFile(e.target.files?.[0] || null)}
-                className="text-xs text-slate-300 file:mr-2 file:py-1 file:px-2 file:rounded file:border-0 file:text-xs file:bg-slate-700 file:text-slate-300 hover:file:bg-slate-600"
-              />
-              {indemnityFile && (
-                <p className="text-xs text-green-400">Ready to upload: {indemnityFile.name}</p>
-              )}
-            </>
-          ) : (
-            <p className="text-xs text-slate-400">
-              A signed NKF Indemnity Form must be submitted to your club administrator before the event.
-              Your indemnity status will be <span className="text-amber-400 font-medium">Pending</span> until confirmed.
-            </p>
+          <p className="text-xs text-slate-400">
+            Upload a signed NKF Indemnity Form (PDF or image). Uploading now will set status to{" "}
+            <span className="text-amber-400 font-medium">{adminToken ? "Received" : "Pending"}</span>
+            {adminToken ? "" : " (admin will confirm receipt)"}.
+          </p>
+          <input
+            type="file"
+            accept=".pdf,.jpg,.jpeg,.png"
+            onChange={e => setIndemnityFile(e.target.files?.[0] || null)}
+            className="text-xs text-slate-300 file:mr-2 file:py-1 file:px-2 file:rounded file:border-0 file:text-xs file:bg-slate-700 file:text-slate-300 hover:file:bg-slate-600"
+          />
+          {indemnityFile && (
+            <p className="text-xs text-green-400">Ready to upload: {indemnityFile.name}</p>
           )}
           <p className="text-xs text-slate-500">
             <a href="/indemnity-form-template.pdf" target="_blank" rel="noopener noreferrer" className="text-blue-400 hover:underline">

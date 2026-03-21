@@ -1258,7 +1258,7 @@ export class MemStorage implements IStorage {
       isWalkIn: registration.isWalkIn ?? false,
       nkfAthleteId: registration.nkfAthleteId ?? null,
       athleteName: registration.athleteName,
-      athleteClub: registration.athleteClub,
+      athleteClub: registration.athleteClub ?? null,
       athleteStyleName: registration.athleteStyleName ?? null,
       ageOnEventDate: registration.ageOnEventDate,
       registeredBy: registration.registeredBy,
