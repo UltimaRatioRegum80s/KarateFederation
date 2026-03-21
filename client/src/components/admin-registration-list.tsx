@@ -96,7 +96,9 @@ export function AdminRegistrationList({ eventId, adminToken }: AdminRegistration
   const { data: registrations = [], isLoading } = useQuery<TournamentRegistration[]>({
     queryKey: ["/api/events", eventId, "registrations"],
     queryFn: async () => {
-      const res = await fetch(`/api/events/${eventId}/registrations`);
+      const res = await fetch(`/api/events/${eventId}/registrations`, {
+        headers: { "X-Admin-Password": adminToken },
+      });
       if (!res.ok) throw new Error("Failed to fetch registrations");
       return res.json();
     },

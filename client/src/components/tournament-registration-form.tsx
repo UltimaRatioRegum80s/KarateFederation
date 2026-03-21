@@ -9,7 +9,7 @@ import { Separator } from "@/components/ui/separator";
 import { useToast } from "@/hooks/use-toast";
 import { AthleteLookup } from "./athlete-lookup";
 import type { Athlete, EventCategory } from "@shared/schema";
-import { Users, AlertCircle, ShieldCheck, Receipt, Upload, User } from "lucide-react";
+import { Users, AlertCircle, ShieldCheck, Receipt, User } from "lucide-react";
 
 interface FeeInfo {
   baseFee: number;
@@ -58,7 +58,6 @@ export function TournamentRegistrationForm({
 
   const [guardianName, setGuardianName] = useState("");
   const [guardianPhone, setGuardianPhone] = useState("");
-  const [indemnityFile, setIndemnityFile] = useState<File | null>(null);
   const [notes, setNotes] = useState("");
 
   const [feeInfo, setFeeInfo] = useState<FeeInfo | null>(null);
@@ -340,30 +339,18 @@ export function TournamentRegistrationForm({
         </div>
       )}
 
-      {/* Step 4: Indemnity (optional upload) */}
+      {/* Indemnity Notice */}
       <div>
         <h3 className="font-semibold text-white mb-2 flex items-center gap-2">
-          <Upload className="h-4 w-4 text-amber-400" />
-          {isMinor && !isWalkIn ? "4." : "3."} Indemnity Document
-          <Badge className="bg-slate-700 text-slate-300 text-xs">Optional</Badge>
+          <ShieldCheck className="h-4 w-4 text-amber-400" />
+          {isMinor && !isWalkIn ? "4." : "3."} Indemnity Form
         </h3>
-        <div className="p-3 border border-slate-600 rounded-lg bg-slate-800/30 space-y-2">
+        <div className="p-3 border border-amber-700/40 rounded-lg bg-amber-900/10 space-y-1">
+          <p className="text-xs text-amber-300 font-medium">Action required before the event</p>
           <p className="text-xs text-slate-400">
-            Upload a signed NKF indemnity form. If not uploaded now, status will be set to <span className="text-amber-400">Pending</span> and can be updated by admin.
-          </p>
-          <input
-            type="file"
-            accept=".pdf,.jpg,.jpeg,.png"
-            onChange={e => setIndemnityFile(e.target.files?.[0] || null)}
-            className="text-xs text-slate-300 file:mr-2 file:py-1 file:px-2 file:rounded file:border-0 file:text-xs file:bg-slate-700 file:text-slate-300 hover:file:bg-slate-600"
-          />
-          {indemnityFile && (
-            <p className="text-xs text-green-400">Selected: {indemnityFile.name}</p>
-          )}
-          <p className="text-xs text-slate-500">
-            <a href="#" className="text-blue-400 hover:underline" onClick={e => e.preventDefault()}>
-              Download NKF Indemnity Form template (PDF)
-            </a>
+            A signed NKF Indemnity Form must be submitted to your club administrator before the event date.
+            Your indemnity status will be set to <span className="text-amber-400 font-medium">Pending</span> until the admin confirms receipt.
+            Contact <span className="text-blue-400">info@nkf.na</span> to obtain the form.
           </p>
         </div>
       </div>

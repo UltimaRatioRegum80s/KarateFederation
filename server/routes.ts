@@ -153,9 +153,22 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Coerce date string fields to Date objects for event update/create payloads
+  function coerceEventDates(body: Record<string, unknown>): Record<string, unknown> {
+    const dateFields = ['registrationDeadline', 'lateFeeStartDate', 'registrationCutoffDate'];
+    const coerced = { ...body };
+    for (const field of dateFields) {
+      if (typeof coerced[field] === 'string') {
+        const d = new Date(coerced[field] as string);
+        coerced[field] = isNaN(d.getTime()) ? null : d;
+      }
+    }
+    return coerced;
+  }
+
   app.patch("/api/events/:id", async (req, res) => {
     try {
-      const result = insertEventSchema.partial().safeParse(req.body);
+      const result = insertEventSchema.partial().safeParse(coerceEventDates(req.body));
       if (!result.success) {
         return res.status(400).json({ error: "Invalid event data", details: result.error });
       }
@@ -171,7 +184,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.put("/api/events/:id", async (req, res) => {
     try {
-      const result = insertEventSchema.partial().safeParse(req.body);
+      const result = insertEventSchema.partial().safeParse(coerceEventDates(req.body));
       if (!result.success) {
         return res.status(400).json({ error: "Invalid event data", details: result.error });
       }
@@ -637,8 +650,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   // ==================== TOURNAMENT REGISTRATION ROUTES ====================
 
-  // Get registrations for an event
+  // Get registrations for an event (admin only — contains PII)
   app.get("/api/events/:eventId/registrations", async (req, res) => {
+    const adminPassword = req.headers['x-admin-password'];
+    if (adminPassword !== 'NKF2025!') {
+      return res.status(401).json({ error: "Unauthorized" });
+    }
     try {
       const registrations = await storage.getTournamentRegistrations(req.params.eventId);
       res.json(registrations);
@@ -648,8 +665,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Get registrations by category
+  // Get registrations by category (admin only — contains PII)
   app.get("/api/categories/:categoryId/registrations", async (req, res) => {
+    const adminPassword = req.headers['x-admin-password'];
+    if (adminPassword !== 'NKF2025!') {
+      return res.status(401).json({ error: "Unauthorized" });
+    }
     try {
       const registrations = await storage.getTournamentRegistrationsByCategory(req.params.categoryId);
       res.json(registrations);
