@@ -413,6 +413,11 @@ export function BracketTemplateShowcase() {
       </div>
 
       <div>
+        <div className="text-xs text-slate-400 mb-2 uppercase tracking-wide font-medium">Round Robin — 8 Entrants</div>
+        <RoundRobinBracket categoryName="Junior Female Kata" discipline="kata" entrants={slots8} />
+      </div>
+
+      <div>
         <div className="text-xs text-slate-400 mb-2 uppercase tracking-wide font-medium">Round Robin — 16 Entrants</div>
         <RoundRobinBracket categoryName="Senior Open Kata" discipline="kata" entrants={slots16rr} />
       </div>
