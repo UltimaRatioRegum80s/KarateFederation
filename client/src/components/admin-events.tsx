@@ -13,8 +13,9 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { useToast } from '@/hooks/use-toast';
 
 import { Event, InsertEvent, insertEventSchema } from '@shared/schema';
-import { Calendar, MapPin, Users, Plus, Edit3, Image, Settings, Clock, FileText, Globe, Trash2, ChevronLeft, ChevronRight, User, Mail, Phone, Award, Grid3X3 } from 'lucide-react';
+import { Calendar, MapPin, Users, Plus, Edit3, Image, Settings, Clock, FileText, Globe, Trash2, ChevronLeft, ChevronRight, User, Mail, Phone, Award, Grid3X3, BarChart3 } from 'lucide-react';
 import { AdminCategoryBuilder } from './admin-category-builder';
+import { AdminInvoiceDashboard } from './admin-invoice-dashboard';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { CountdownTimer } from '@/components/countdown-timer';
@@ -58,6 +59,8 @@ export default function AdminEvents({ isAdminMode }: AdminEventsProps) {
   const [selectedCategories, setSelectedCategories] = useState<string[]>([]);
   const [isCategoryBuilderOpen, setIsCategoryBuilderOpen] = useState(false);
   const [categoryBuilderEvent, setCategoryBuilderEvent] = useState<Event | null>(null);
+  const [isDashboardOpen, setIsDashboardOpen] = useState(false);
+  const [dashboardEvent, setDashboardEvent] = useState<Event | null>(null);
   const [selectedImageFile, setSelectedImageFile] = useState<File | null>(null);
   const [imagePreview, setImagePreview] = useState<string | null>(null);
   const [viewMode, setViewMode] = useState<'year' | 'month'>('year');
@@ -524,6 +527,11 @@ export default function AdminEvents({ isAdminMode }: AdminEventsProps) {
     setIsCategoryBuilderOpen(true);
   };
 
+  const openDashboard = (event: Event) => {
+    setDashboardEvent(event);
+    setIsDashboardOpen(true);
+  };
+
   const openEditDialog = (event: Event) => {
     setSelectedEvent(event);
     editEventForm.reset({
@@ -842,6 +850,15 @@ export default function AdminEvents({ isAdminMode }: AdminEventsProps) {
                         </Button>
                         <Button
                           size="sm"
+                          variant="outline"
+                          onClick={() => openDashboard(event)}
+                          title="Entry Dashboard & Invoices"
+                          className="border-blue-600 text-blue-400 hover:bg-blue-800/30"
+                        >
+                          <BarChart3 className="w-4 h-4" />
+                        </Button>
+                        <Button
+                          size="sm"
                           variant="destructive"
                           onClick={() => handleDeleteEvent(event.id, event.title)}
                           disabled={deleteMutation.isPending}
@@ -948,6 +965,15 @@ export default function AdminEvents({ isAdminMode }: AdminEventsProps) {
                         title="Manage Categories"
                       >
                         <Grid3X3 className="w-4 h-4" />
+                      </Button>
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        onClick={() => openDashboard(event)}
+                        title="Entry Dashboard & Invoices"
+                        className="border-blue-600 text-blue-400 hover:bg-blue-800/30"
+                      >
+                        <BarChart3 className="w-4 h-4" />
                       </Button>
                       <Button
                         size="sm"
@@ -1507,6 +1533,27 @@ export default function AdminEvents({ isAdminMode }: AdminEventsProps) {
               <AdminCategoryBuilder
                 eventId={categoryBuilderEvent.id}
                 eventTitle={categoryBuilderEvent.title}
+                adminToken="NKF2025!"
+              />
+            )}
+          </DialogContent>
+        </Dialog>
+
+        {/* Invoice Dashboard Dialog */}
+        <Dialog open={isDashboardOpen} onOpenChange={setIsDashboardOpen}>
+          <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto bg-slate-900">
+            <DialogHeader>
+              <DialogTitle className="text-white flex items-center gap-2">
+                <BarChart3 className="h-5 w-5 text-blue-400" />
+                Entry Dashboard — {dashboardEvent?.title}
+              </DialogTitle>
+              <DialogDescription className="text-slate-400">
+                Live entry summary, category fill status, and printable invoices per style organisation
+              </DialogDescription>
+            </DialogHeader>
+            {dashboardEvent && (
+              <AdminInvoiceDashboard
+                eventId={dashboardEvent.id}
                 adminToken="NKF2025!"
               />
             )}

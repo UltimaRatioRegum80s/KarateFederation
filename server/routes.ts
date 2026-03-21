@@ -1100,6 +1100,131 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // ==================== PHASE 4: ENTRY SUMMARY & INVOICE AGGREGATION ====================
+
+  // Admin: Entry summary for an event — grouped by style, category, gender, age band
+  app.get("/api/admin/events/:eventId/summary", adminAuthMiddleware, async (req, res) => {
+    try {
+      const { eventId } = req.params;
+      const event = await storage.getEvent(eventId);
+      if (!event) return res.status(404).json({ error: "Event not found" });
+
+      const [registrations, categories] = await Promise.all([
+        storage.getTournamentRegistrations(eventId),
+        storage.getEventCategories(eventId),
+      ]);
+
+      const categoryMap = Object.fromEntries(categories.map(c => [c.id, c]));
+
+      // Totals
+      const totalEntries = registrations.length;
+      const totalFees = registrations.reduce((sum, r) => sum + (r.totalFee ? parseFloat(String(r.totalFee)) : 0), 0);
+      const indemnityPending = registrations.filter(r => r.indemnityStatus !== "received").length;
+      const membershipPending = registrations.filter(r => r.membershipStatus === "membership_pending").length;
+      const lateFeeCount = registrations.filter(r => r.lateFeeApplied).length;
+
+      // Per-category fill status
+      const categoryStats = categories.map(cat => {
+        const catRegs = registrations.filter(r => r.categoryId === cat.id);
+        const totalCatFees = catRegs.reduce((sum, r) => sum + (r.totalFee ? parseFloat(String(r.totalFee)) : 0), 0);
+        return {
+          id: cat.id,
+          name: cat.name,
+          discipline: cat.discipline,
+          gender: cat.gender,
+          minAge: cat.minAge,
+          maxAge: cat.maxAge,
+          maxEntries: cat.maxEntries,
+          currentEntries: catRegs.length,
+          isFull: cat.maxEntries !== null && catRegs.length >= cat.maxEntries,
+          fillPercent: cat.maxEntries ? Math.round((catRegs.length / cat.maxEntries) * 100) : null,
+          totalFees: totalCatFees,
+        };
+      });
+
+      // Per-style aggregation (for invoicing)
+      const styleMap: Record<string, {
+        styleName: string;
+        entries: typeof registrations;
+        baseFeeTotal: number;
+        adminFeeTotal: number;
+        divisionFeeTotal: number;
+        lateFeeTotal: number;
+        grandTotal: number;
+      }> = {};
+
+      for (const reg of registrations) {
+        const key = reg.athleteStyleName || "Unaffiliated";
+        if (!styleMap[key]) {
+          styleMap[key] = { styleName: key, entries: [], baseFeeTotal: 0, adminFeeTotal: 0, divisionFeeTotal: 0, lateFeeTotal: 0, grandTotal: 0 };
+        }
+        styleMap[key].entries.push(reg);
+        styleMap[key].baseFeeTotal += reg.baseFee ? parseFloat(String(reg.baseFee)) : 0;
+        styleMap[key].adminFeeTotal += reg.adminFee ? parseFloat(String(reg.adminFee)) : 0;
+        styleMap[key].divisionFeeTotal += reg.divisionFee ? parseFloat(String(reg.divisionFee)) : 0;
+        styleMap[key].lateFeeTotal += reg.lateFeeAmount ? parseFloat(String(reg.lateFeeAmount)) : 0;
+        styleMap[key].grandTotal += reg.totalFee ? parseFloat(String(reg.totalFee)) : 0;
+      }
+
+      // Gender breakdown
+      const genderBreakdown = registrations.reduce<Record<string, number>>((acc, r) => {
+        const cat = categoryMap[r.categoryId];
+        const gender = cat?.gender || "unknown";
+        acc[gender] = (acc[gender] || 0) + 1;
+        return acc;
+      }, {});
+
+      // Age band breakdown
+      const ageBands: Record<string, number> = {};
+      for (const r of registrations) {
+        const age = r.ageOnEventDate;
+        let band = "Unknown";
+        if (age <= 12) band = "Cadet (≤12)";
+        else if (age <= 15) band = "Cadet (13-15)";
+        else if (age <= 17) band = "Junior (16-17)";
+        else if (age <= 20) band = "Under 21 (18-20)";
+        else band = "Senior (21+)";
+        ageBands[band] = (ageBands[band] || 0) + 1;
+      }
+
+      res.json({
+        event: { id: event.id, title: event.title, date: event.date, venue: event.venue },
+        totals: { totalEntries, totalFees, indemnityPending, membershipPending, lateFeeCount },
+        categoryStats,
+        styleBreakdown: Object.values(styleMap).map(s => ({
+          styleName: s.styleName,
+          entryCount: s.entries.length,
+          baseFeeTotal: s.baseFeeTotal,
+          adminFeeTotal: s.adminFeeTotal,
+          divisionFeeTotal: s.divisionFeeTotal,
+          lateFeeTotal: s.lateFeeTotal,
+          grandTotal: s.grandTotal,
+          athletes: s.entries.map(r => ({
+            id: r.id,
+            athleteName: r.athleteName,
+            nkfAthleteId: r.nkfAthleteId,
+            athleteClub: r.athleteClub,
+            ageOnEventDate: r.ageOnEventDate,
+            categoryName: categoryMap[r.categoryId]?.name || r.categoryId,
+            baseFee: r.baseFee ? parseFloat(String(r.baseFee)) : 0,
+            adminFee: r.adminFee ? parseFloat(String(r.adminFee)) : 0,
+            divisionFee: r.divisionFee ? parseFloat(String(r.divisionFee)) : 0,
+            lateFeeAmount: r.lateFeeAmount ? parseFloat(String(r.lateFeeAmount)) : 0,
+            totalFee: r.totalFee ? parseFloat(String(r.totalFee)) : 0,
+            lateFeeApplied: r.lateFeeApplied,
+            indemnityStatus: r.indemnityStatus,
+            membershipStatus: r.membershipStatus,
+          })),
+        })),
+        genderBreakdown,
+        ageBands,
+      });
+    } catch (error) {
+      console.error("Failed to generate event summary:", error);
+      res.status(500).json({ error: "Failed to generate event summary" });
+    }
+  });
+
   // ==================== END TOURNAMENT ROUTES ====================
 
   app.patch("/api/athletes/:id", async (req, res) => {
