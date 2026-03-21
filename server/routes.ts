@@ -938,7 +938,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post("/api/registrations/:id/indemnity-upload", indemnityUpload.single('indemnityDocument'), async (req, res) => {
+  app.post("/api/registrations/:id/indemnity-upload", adminAuthMiddleware, indemnityUpload.single('indemnityDocument'), async (req, res) => {
     try {
       if (!req.file) {
         return res.status(400).json({ error: "No file uploaded" });

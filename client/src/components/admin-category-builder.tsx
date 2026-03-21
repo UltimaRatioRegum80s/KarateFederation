@@ -157,6 +157,7 @@ export function AdminCategoryBuilder({ eventId, eventTitle, adminToken }: AdminC
                     eventTitle={eventTitle}
                     registeredByType="style_admin"
                     registeredBy="Admin"
+                    adminToken={adminToken}
                     onSuccess={() => setIsRegisterDialogOpen(false)}
                     onCancel={() => setIsRegisterDialogOpen(false)}
                   />

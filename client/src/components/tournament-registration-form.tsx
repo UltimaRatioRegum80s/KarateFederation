@@ -29,6 +29,7 @@ interface TournamentRegistrationFormProps {
   onCancel?: () => void;
   registeredByType?: "athlete" | "style_admin";
   registeredBy?: string;
+  adminToken?: string;
 }
 
 export function TournamentRegistrationForm({
@@ -38,6 +39,7 @@ export function TournamentRegistrationForm({
   onCancel,
   registeredByType = "athlete",
   registeredBy,
+  adminToken,
 }: TournamentRegistrationFormProps) {
   const { toast } = useToast();
   const queryClient = useQueryClient();
@@ -152,16 +154,20 @@ export function TournamentRegistrationForm({
       queryClient.invalidateQueries({ queryKey: ["/api/events", eventId, "registrations"] });
       const lateMsg = data.lateFeeApplied ? " (late fee applied)" : "";
       // If an indemnity file was selected, upload it now that we have the registration ID
-      if (indemnityFile && data.id) {
+      const registrationId = data.registration?.id;
+      if (indemnityFile && registrationId) {
         try {
           const formData = new FormData();
           formData.append("indemnityDocument", indemnityFile);
-          await fetch(`/api/registrations/${data.id}/indemnity-upload`, {
+          const uploadHeaders: Record<string, string> = {};
+          if (adminToken) uploadHeaders["X-Admin-Password"] = adminToken;
+          await fetch(`/api/registrations/${registrationId}/indemnity-upload`, {
             method: "POST",
+            headers: uploadHeaders,
             body: formData,
           });
         } catch {
-          // Non-fatal; indemnity can be submitted later
+          // Non-fatal; indemnity can be confirmed by admin later
         }
       }
       toast({
@@ -374,11 +380,13 @@ export function TournamentRegistrationForm({
             <p className="text-xs text-green-400">Ready to upload: {indemnityFile.name}</p>
           )}
           <p className="text-xs text-slate-500">
-            Don&apos;t have the form?{" "}
+            <a href="/indemnity-form-template.pdf" target="_blank" rel="noopener noreferrer" className="text-blue-400 hover:underline">
+              Download NKF Indemnity Form template (PDF)
+            </a>
+            {" · "}
             <a href="mailto:info@nkf.na" className="text-blue-400 hover:underline">
-              Contact NKF (info@nkf.na)
-            </a>{" "}
-            to obtain the NKF Indemnity Form template.
+              Contact info@nkf.na
+            </a>
           </p>
         </div>
       </div>

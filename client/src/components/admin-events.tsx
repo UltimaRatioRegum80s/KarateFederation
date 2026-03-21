@@ -531,8 +531,15 @@ export default function AdminEvents({ isAdminMode }: AdminEventsProps) {
       venue: event.venue || '',
       requirements: event.requirements || '',
       contactEmail: event.contactEmail || '',
-      maxParticipants: event.maxParticipants || undefined
+      maxParticipants: event.maxParticipants || undefined,
+      baseFee: event.baseFee || '',
+      adminFee: event.adminFee || '',
+      lateFeeAmount: event.lateFeeAmount ? String(event.lateFeeAmount) : '',
     });
+    // Set lateFeeStartDate separately as a string (datetime-local input requires YYYY-MM-DDTHH:mm)
+    if (event.lateFeeStartDate) {
+      editEventForm.setValue('lateFeeStartDate' as any, new Date(event.lateFeeStartDate).toISOString().slice(0, 16) as any);
+    }
     setIsEditDialogOpen(true);
   };
 
