@@ -57,6 +57,17 @@
 | 2026-03-21 | Fix: Hardened `getNextNkfAthleteId()` to self-correct drift | Now reads MAX from `athletes` table and takes `max(sequence, maxExisting)+1` before issuing | Yes |
 | 2026-03-21 | Fix: `registered_by` NOT NULL violated when field not supplied | Defaulted to `athleteName \|\| 'self'` in route so walk-in / admin registrations never crash | Yes |
 | 2026-03-21 | **Phase 2 ACCEPTED** — all acceptance criteria met | (1) format lock persists for 16-entry category locked to round_robin ✅ (2) unknown athlete → pending record NKF-000006 in admin queue ✅ | Yes |
+| 2026-07-09 | **Code Health & Security Upgrade (full-stack audit)** | Independent expert review of entire codebase | Yes |
+| 2026-07-09 | Admin password moved to env var (`ADMIN_PASSWORD`), verified server-side via new `POST /api/admin/login` with timing-safe compare + rate limiting | Password was hardcoded in 7 client files and compared in the browser — trivially extractable | Yes |
+| 2026-07-09 | Protected all mutating endpoints (events CRUD, featured athletes, hero content, section backgrounds, calendar upload, athlete PATCH, event-registration admin ops) with admin auth | Previously ANY visitor could create/edit/delete events and content | Yes |
+| 2026-07-09 | Public athlete endpoints now strip PII (email, phone, emergency contacts, medical conditions, document paths) | Full athlete records incl. medical data were publicly readable | Yes |
+| 2026-07-09 | Uploaded documents served via new admin-authed `GET /api/admin/files/:folder/:name`; admin UI opens them via authenticated blob fetch | Document links were broken (nothing served /uploads) AND would have been public if fixed naively | Yes |
+| 2026-07-09 | Fixed process-crashing error handler in `server/index.ts` (removed re-throw) | Any unhandled route error crashed the entire server | Yes |
+| 2026-07-09 | Storage now boots directly on DatabaseStorage; removed unreachable 1,200-line MemStorage fallback | Async storage swap meant early requests silently hit throwaway memory | Yes |
+| 2026-07-09 | Atomic NKF ID issuing + atomic category slot claim + atomic participant count increment | Race conditions could issue duplicate NKF IDs / oversubscribe categories | Yes |
+| 2026-07-09 | Removed duplicate featured-athletes route block, duplicate PUT/PATCH event handlers, fake "Parsed Event from PDF" mock, dead components (~4,300 lines), 28 unused npm dependencies | Dead code removal — no behavior change | Yes |
+| 2026-07-09 | Added `/athlete-registration` + `/event-registration` route aliases (canonical names per Governance Doc) | Route drift: only `/register/*` variants existed | Yes |
+| 2026-07-09 | Added SEO/social meta tags + page title, security headers, `/api/health`, rate limits on public submission endpoints, MIME-validated uploads, 409 on duplicate athlete email | Above-and-beyond hardening | Yes |
 
 ---
 

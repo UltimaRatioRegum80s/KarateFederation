@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { getAdminPassword, openAdminFile, adminHeaders } from "@/lib/admin-auth";
+import { useState, useEffect } from "react";
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -15,7 +16,44 @@ interface AdminAthleteDatabaseProps {
   isAdminMode: boolean;
 }
 
-const ADMIN_PASSWORD = 'NKF2025!';
+// Password comes from the verified admin session (see lib/admin-auth)
+const ADMIN_PASSWORD = () => getAdminPassword() || '';
+
+/**
+ * Uploaded athlete photos live behind admin auth (they are PII), so a plain
+ * <img src> cannot load them. This helper fetches the file with the admin
+ * header and renders it from a blob URL.
+ */
+function AdminProtectedImage({ storedPath, className }: { storedPath: string; className?: string }) {
+  const [src, setSrc] = useState<string | null>(null);
+  useEffect(() => {
+    let revoked: string | null = null;
+    const clean = storedPath.replace(/^\/+/, "");
+    const [, folder, name] = clean.split("/");
+    if (!folder || !name) return;
+    fetch(`/api/admin/files/${folder}/${name}`, { headers: adminHeaders() })
+      .then(res => (res.ok ? res.blob() : null))
+      .then(blob => {
+        if (blob) {
+          revoked = URL.createObjectURL(blob);
+          setSrc(revoked);
+        }
+      })
+      .catch(() => {});
+    return () => {
+      if (revoked) URL.revokeObjectURL(revoked);
+    };
+  }, [storedPath]);
+  if (!src) {
+    return (
+      <div className={className + " bg-gray-200 flex items-center justify-center"}>
+        <User className="w-4 h-4 text-gray-500" />
+      </div>
+    );
+  }
+  return <img src={src} alt="" className={className} />;
+}
+
 
 export default function AdminAthleteDatabase({ isAdminMode }: AdminAthleteDatabaseProps) {
   const [statusFilter, setStatusFilter] = useState<string>('all');
@@ -41,7 +79,7 @@ export default function AdminAthleteDatabase({ isAdminMode }: AdminAthleteDataba
         method: 'POST',
         headers: { 
           'Content-Type': 'application/json',
-          'X-Admin-Password': ADMIN_PASSWORD
+          'X-Admin-Password': ADMIN_PASSWORD()
         },
         body: JSON.stringify({ adminNotes: notes })
       });
@@ -67,7 +105,7 @@ export default function AdminAthleteDatabase({ isAdminMode }: AdminAthleteDataba
         method: 'POST',
         headers: { 
           'Content-Type': 'application/json',
-          'X-Admin-Password': ADMIN_PASSWORD
+          'X-Admin-Password': ADMIN_PASSWORD()
         },
         body: JSON.stringify({ adminNotes: notes })
       });
@@ -107,15 +145,14 @@ export default function AdminAthleteDatabase({ isAdminMode }: AdminAthleteDataba
   const getFileIndicator = (url: string | null, label: string) => {
     if (url) {
       return (
-        <a 
-          href={`/${url}`} 
-          target="_blank" 
-          rel="noopener noreferrer"
+        <button
+          type="button"
+          onClick={() => openAdminFile(url)}
           className="text-blue-600 hover:underline text-xs flex items-center gap-1"
         >
           {label === 'Photo' ? <Image className="w-3 h-3" /> : <FileText className="w-3 h-3" />}
           {label}
-        </a>
+        </button>
       );
     }
     return <span className="text-gray-400 text-xs">—</span>;
@@ -196,9 +233,8 @@ export default function AdminAthleteDatabase({ isAdminMode }: AdminAthleteDataba
                     <TableCell className="font-medium">
                       <div className="flex items-center gap-2">
                         {athlete.profileImageUrl ? (
-                          <img 
-                            src={`/${athlete.profileImageUrl}`} 
-                            alt="" 
+                          <AdminProtectedImage
+                            storedPath={athlete.profileImageUrl}
                             className="w-8 h-8 rounded-full object-cover"
                           />
                         ) : (
@@ -252,9 +288,8 @@ export default function AdminAthleteDatabase({ isAdminMode }: AdminAthleteDataba
                 <div className="flex items-start gap-6">
                   <div className="w-24 h-24 rounded-lg bg-gray-200 flex items-center justify-center overflow-hidden shrink-0">
                     {selectedAthlete.profileImageUrl ? (
-                      <img 
-                        src={`/${selectedAthlete.profileImageUrl}`} 
-                        alt={`${selectedAthlete.firstName} ${selectedAthlete.lastName}`}
+                      <AdminProtectedImage
+                        storedPath={selectedAthlete.profileImageUrl}
                         className="w-full h-full object-cover"
                       />
                     ) : (

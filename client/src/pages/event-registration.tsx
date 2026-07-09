@@ -393,7 +393,9 @@ export default function EventRegistration() {
                       <h3 className="font-semibold text-lg">
                         {selectedAthlete.firstName} {selectedAthlete.lastName}
                       </h3>
-                      <p className="text-gray-600">{selectedAthlete.email}</p>
+                      {selectedAthlete.nkfAthleteId && (
+                        <p className="text-gray-600">{selectedAthlete.nkfAthleteId}</p>
+                      )}
                     </div>
                     
                     <div className="grid grid-cols-2 gap-4 text-sm">

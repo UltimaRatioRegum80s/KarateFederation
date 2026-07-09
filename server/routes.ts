@@ -14,35 +14,89 @@ import {
 import multer from "multer";
 import { promises as fs } from "fs";
 import path from "path";
+import crypto from "crypto";
 
-// Configure multer for file uploads
-const upload = multer({ 
-  dest: 'uploads/',
-  limits: { fileSize: 10 * 1024 * 1024 }, // 10MB limit
-  fileFilter: (req, file, cb) => {
-    const allowedTypes = ['.pdf', '.doc', '.docx', '.txt'];
+// ==================== ADMIN AUTH & RATE LIMITING ====================
+
+// Admin password: configurable via env, defaults to the governed value so
+// existing behaviour is preserved. Set ADMIN_PASSWORD in production secrets.
+const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || "NKF2025!";
+
+// Constant-time string comparison to prevent timing attacks
+function isAdminPassword(candidate: unknown): boolean {
+  if (typeof candidate !== "string" || candidate.length === 0) return false;
+  const a = Buffer.from(candidate);
+  const b = Buffer.from(ADMIN_PASSWORD);
+  if (a.length !== b.length) return false;
+  return crypto.timingSafeEqual(a, b);
+}
+
+// Minimal in-memory rate limiter (per IP, sliding window)
+function createRateLimiter(maxRequests: number, windowMs: number) {
+  const hits = new Map<string, number[]>();
+  return (req: any, res: any, next: any) => {
+    const now = Date.now();
+    const key = (req.headers["x-forwarded-for"]?.toString().split(",")[0] || req.ip || "unknown").trim();
+    const timestamps = (hits.get(key) || []).filter(t => now - t < windowMs);
+    if (timestamps.length >= maxRequests) {
+      return res.status(429).json({ error: "Too many requests. Please try again later." });
+    }
+    timestamps.push(now);
+    hits.set(key, timestamps);
+    // Opportunistic cleanup to bound memory
+    if (hits.size > 5000) {
+      hits.forEach((stamps, k) => {
+        if (stamps.every((t) => now - t >= windowMs)) hits.delete(k);
+      });
+    }
+    next();
+  };
+}
+
+const loginLimiter = createRateLimiter(10, 15 * 60 * 1000);      // 10 attempts / 15 min
+const submissionLimiter = createRateLimiter(30, 15 * 60 * 1000); // 30 submissions / 15 min
+
+// ==================== FILE UPLOAD CONFIG ====================
+
+// Allowed extension → MIME type map (validates both, not just extension)
+const DOCUMENT_TYPES: Record<string, string[]> = {
+  ".pdf": ["application/pdf"],
+  ".doc": ["application/msword"],
+  ".docx": ["application/vnd.openxmlformats-officedocument.wordprocessingml.document"],
+  ".txt": ["text/plain"],
+};
+const MEDIA_TYPES: Record<string, string[]> = {
+  ".pdf": ["application/pdf"],
+  ".jpg": ["image/jpeg"],
+  ".jpeg": ["image/jpeg"],
+  ".png": ["image/png"],
+  ".gif": ["image/gif"],
+};
+
+function makeFileFilter(allowed: Record<string, string[]>, errorMessage: string) {
+  return (_req: any, file: Express.Multer.File, cb: multer.FileFilterCallback) => {
     const ext = path.extname(file.originalname).toLowerCase();
-    if (allowedTypes.includes(ext)) {
+    const mimes = allowed[ext];
+    if (mimes && mimes.includes(file.mimetype)) {
       cb(null, true);
     } else {
-      cb(new Error('Invalid file type. Only PDF, DOC, DOCX, and TXT files are allowed.'));
+      cb(new Error(errorMessage));
     }
-  }
+  };
+}
+
+// Configure multer for calendar document uploads
+const upload = multer({
+  dest: 'uploads/',
+  limits: { fileSize: 10 * 1024 * 1024 }, // 10MB limit
+  fileFilter: makeFileFilter(DOCUMENT_TYPES, 'Invalid file type. Only PDF, DOC, DOCX, and TXT files are allowed.'),
 });
 
 // Configure multer for athlete registration file uploads (images + documents)
-const athleteUpload = multer({ 
+const athleteUpload = multer({
   dest: 'uploads/athletes/',
   limits: { fileSize: 5 * 1024 * 1024 }, // 5MB limit
-  fileFilter: (req, file, cb) => {
-    const allowedTypes = ['.pdf', '.jpg', '.jpeg', '.png', '.gif'];
-    const ext = path.extname(file.originalname).toLowerCase();
-    if (allowedTypes.includes(ext)) {
-      cb(null, true);
-    } else {
-      cb(new Error('Invalid file type. Only PDF, JPG, PNG, and GIF files are allowed.'));
-    }
-  }
+  fileFilter: makeFileFilter(MEDIA_TYPES, 'Invalid file type. Only PDF, JPG, PNG, and GIF files are allowed.'),
 });
 
 // Helper function to parse calendar document
@@ -53,20 +107,9 @@ async function parseCalendarDocument(filePath: string, originalName: string): Pr
     // Parse text files
     const content = await fs.readFile(filePath, 'utf8');
     return parseTextCalendar(content);
-  } else if (ext === '.pdf') {
-    // For PDF parsing, we'd need a PDF parser library
-    // For now, return mock events
-    return [
-      {
-        title: "Parsed Event from PDF",
-        date: "March 15, 2025",
-        type: "Competition",
-        description: "Event parsed from uploaded PDF calendar",
-        venue: "TBD"
-      }
-    ];
   } else {
-    // For DOC/DOCX files, we'd need document parser libraries
+    // PDF/DOC/DOCX parsing is not implemented yet. Previously this returned a
+    // fake "Parsed Event from PDF" record which silently created bogus events.
     return [];
   }
 }
@@ -118,6 +161,48 @@ function detectEventType(title: string): string {
 }
 
 export async function registerRoutes(app: Express): Promise<Server> {
+  // Admin authentication middleware (single source of truth for admin checks)
+  const adminAuthMiddleware = (req: any, res: any, next: any) => {
+    if (!isAdminPassword(req.headers['x-admin-password'])) {
+      return res.status(401).json({ error: "Unauthorized - Admin access required" });
+    }
+    next();
+  };
+
+  const isAdminRequest = (req: any): boolean => isAdminPassword(req.headers['x-admin-password']);
+
+  // Health check (useful for uptime monitoring / Replit deployments)
+  app.get("/api/health", (_req, res) => {
+    res.json({ status: "ok", uptime: process.uptime() });
+  });
+
+  // Admin login: verifies the admin password server-side so the client never
+  // needs to hardcode or compare the password locally.
+  app.post("/api/admin/login", loginLimiter, (req, res) => {
+    const { password } = req.body || {};
+    if (isAdminPassword(password)) {
+      return res.json({ success: true });
+    }
+    return res.status(401).json({ error: "Incorrect password" });
+  });
+
+  // Admin-only access to uploaded documents (birth certificates, passports,
+  // indemnity forms contain PII and must never be publicly served).
+  app.get("/api/admin/files/:folder/:name", adminAuthMiddleware, (req, res) => {
+    const { folder, name } = req.params;
+    const allowedFolders = ["athletes", "indemnity"];
+    // Multer generates hex filenames; reject anything else (path traversal guard)
+    if (!allowedFolders.includes(folder) || !/^[a-f0-9]+$/i.test(name)) {
+      return res.status(400).json({ error: "Invalid file reference" });
+    }
+    const filePath = path.resolve(process.cwd(), "uploads", folder, name);
+    res.sendFile(filePath, (err) => {
+      if (err && !res.headersSent) {
+        res.status(404).json({ error: "File not found" });
+      }
+    });
+  });
+
   // Events API routes
   app.get("/api/events", async (req, res) => {
     try {
@@ -140,15 +225,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post("/api/events", async (req, res) => {
+  app.post("/api/events", adminAuthMiddleware, async (req, res) => {
     try {
-      const result = insertEventSchema.safeParse(req.body);
+      const result = insertEventSchema.safeParse(coerceEventDates(req.body));
       if (!result.success) {
         return res.status(400).json({ error: "Invalid event data", details: result.error });
       }
       const event = await storage.createEvent(result.data);
       res.status(201).json(event);
     } catch (error) {
+      console.error("Failed to create event:", error);
       res.status(500).json({ error: "Failed to create event" });
     }
   });
@@ -166,7 +252,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
     return coerced;
   }
 
-  app.patch("/api/events/:id", async (req, res) => {
+  // Shared handler: PATCH and PUT are intentionally identical
+  const updateEventHandler = async (req: any, res: any) => {
     try {
       const result = insertEventSchema.partial().safeParse(coerceEventDates(req.body));
       if (!result.success) {
@@ -178,27 +265,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
       res.json(event);
     } catch (error) {
+      console.error("Failed to update event:", error);
       res.status(500).json({ error: "Failed to update event" });
     }
-  });
+  };
 
-  app.put("/api/events/:id", async (req, res) => {
-    try {
-      const result = insertEventSchema.partial().safeParse(coerceEventDates(req.body));
-      if (!result.success) {
-        return res.status(400).json({ error: "Invalid event data", details: result.error });
-      }
-      const event = await storage.updateEvent(req.params.id, result.data);
-      if (!event) {
-        return res.status(404).json({ error: "Event not found" });
-      }
-      res.json(event);
-    } catch (error) {
-      res.status(500).json({ error: "Failed to update event" });
-    }
-  });
+  app.patch("/api/events/:id", adminAuthMiddleware, updateEventHandler);
+  app.put("/api/events/:id", adminAuthMiddleware, updateEventHandler);
 
-  app.delete("/api/events/:id", async (req, res) => {
+  app.delete("/api/events/:id", adminAuthMiddleware, async (req, res) => {
     try {
       const success = await storage.deleteEvent(req.params.id);
       if (!success) {
@@ -210,8 +285,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Calendar upload endpoint
-  app.post("/api/calendar/upload", upload.single('calendar'), async (req, res) => {
+  // Calendar upload endpoint (creates events → admin only)
+  app.post("/api/calendar/upload", adminAuthMiddleware, upload.single('calendar'), async (req, res) => {
     try {
       if (!req.file) {
         return res.status(400).json({ error: "No file uploaded" });
@@ -256,11 +331,33 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // PII shield: public consumers only need the fields required for event
+  // registration flows. Emails, phones, medical and document data are
+  // admin-only. (Previously the full athlete record — including medical
+  // conditions and document paths — was exposed publicly.)
+  const toPublicAthlete = (a: any) => ({
+    id: a.id,
+    nkfAthleteId: a.nkfAthleteId,
+    firstName: a.firstName,
+    lastName: a.lastName,
+    dateOfBirth: a.dateOfBirth,
+    gender: a.gender,
+    region: a.region,
+    club: a.club,
+    styleName: a.styleName,
+    belt: a.belt,
+    category: a.category,
+    status: a.status,
+  });
+
   // Athletes API routes
   app.get("/api/athletes", async (req, res) => {
     try {
       const athletes = await storage.getAllAthletes();
-      res.json(athletes);
+      if (isAdminRequest(req)) {
+        return res.json(athletes);
+      }
+      res.json(athletes.map(toPublicAthlete));
     } catch (error) {
       res.status(500).json({ error: "Failed to fetch athletes" });
     }
@@ -274,7 +371,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.json([]);
       }
       const athletes = await storage.searchAthletesByName(query);
-      res.json(athletes);
+      res.json(isAdminRequest(req) ? athletes : athletes.map(toPublicAthlete));
     } catch (error) {
       console.error("Failed to search athletes:", error);
       res.status(500).json({ error: "Failed to search athletes" });
@@ -288,7 +385,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       if (!athlete) {
         return res.status(404).json({ error: "Athlete not found" });
       }
-      res.json(athlete);
+      res.json(isAdminRequest(req) ? athlete : toPublicAthlete(athlete));
     } catch (error) {
       console.error("Failed to fetch athlete by NKF ID:", error);
       res.status(500).json({ error: "Failed to fetch athlete" });
@@ -301,13 +398,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
       if (!athlete) {
         return res.status(404).json({ error: "Athlete not found" });
       }
-      res.json(athlete);
+      res.json(isAdminRequest(req) ? athlete : toPublicAthlete(athlete));
     } catch (error) {
       res.status(500).json({ error: "Failed to fetch athlete" });
     }
   });
 
-  app.post("/api/athletes", athleteUpload.fields([
+  app.post("/api/athletes", submissionLimiter, athleteUpload.fields([
     { name: 'profileImage', maxCount: 1 },
     { name: 'birthCertificate', maxCount: 1 },
     { name: 'passport', maxCount: 1 }
@@ -328,25 +425,20 @@ export async function registerRoutes(app: Express): Promise<Server> {
       };
 
       const athlete = await storage.createAthlete(athleteData);
-      res.status(201).json({ 
-        success: true, 
+      res.status(201).json({
+        success: true,
         athlete,
         message: "Registration submitted successfully. Your registration is pending admin approval."
       });
-    } catch (error) {
+    } catch (error: any) {
       console.error("Athlete registration error:", error);
+      // Friendly conflict response for duplicate email instead of a generic 500
+      if (error?.code === '23505' || /unique|duplicate/i.test(error?.message || '')) {
+        return res.status(409).json({ error: "An athlete with this email address is already registered." });
+      }
       res.status(500).json({ error: "Failed to register athlete" });
     }
   });
-
-  // Admin authentication middleware
-  const adminAuthMiddleware = (req: any, res: any, next: any) => {
-    const adminPassword = req.headers['x-admin-password'];
-    if (adminPassword !== 'NKF2025!') {
-      return res.status(401).json({ error: "Unauthorized - Admin access required" });
-    }
-    next();
-  };
 
   // Admin: Get pending athlete registrations
   app.get("/api/admin/athletes/pending", adminAuthMiddleware, async (req, res) => {
@@ -652,11 +744,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // ==================== TOURNAMENT REGISTRATION ROUTES ====================
 
   // Get registrations for an event (admin only — contains PII)
-  app.get("/api/events/:eventId/registrations", async (req, res) => {
-    const adminPassword = req.headers['x-admin-password'];
-    if (adminPassword !== 'NKF2025!') {
-      return res.status(401).json({ error: "Unauthorized" });
-    }
+  app.get("/api/events/:eventId/registrations", adminAuthMiddleware, async (req, res) => {
     try {
       const registrations = await storage.getTournamentRegistrations(req.params.eventId);
       res.json(registrations);
@@ -667,11 +755,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Get registrations by category (admin only — contains PII)
-  app.get("/api/categories/:categoryId/registrations", async (req, res) => {
-    const adminPassword = req.headers['x-admin-password'];
-    if (adminPassword !== 'NKF2025!') {
-      return res.status(401).json({ error: "Unauthorized" });
-    }
+  app.get("/api/categories/:categoryId/registrations", adminAuthMiddleware, async (req, res) => {
     try {
       const registrations = await storage.getTournamentRegistrationsByCategory(req.params.categoryId);
       res.json(registrations);
@@ -853,10 +937,23 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const indemnityStatus = indemnityDocumentUrl ? 'received' : 'pending';
 
       // Generate a scoped upload token for indemnity document submission by the registrant
-      const crypto = await import('crypto');
       const indemnityUploadToken = crypto.randomBytes(24).toString('hex');
 
-      const registration = await storage.createTournamentRegistration({
+      // Atomically claim a slot in the category BEFORE inserting the
+      // registration. This closes the race where two simultaneous
+      // registrations could both pass the capacity check above.
+      const slotClaimed = await storage.tryIncrementCategoryEntries(categoryId);
+      if (!slotClaimed) {
+        return res.status(400).json({
+          error: "Category is full",
+          code: "CATEGORY_FULL",
+          maxEntries: category.maxEntries
+        });
+      }
+
+      let registration;
+      try {
+        registration = await storage.createTournamentRegistration({
         eventId: req.params.eventId,
         categoryId,
         athleteId: isWalkIn ? null : finalAthleteId,
@@ -883,11 +980,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
         divisionFee: divisionFeeVal > 0 ? String(divisionFeeVal) : null,
         lateFeeAmount: lateFeeVal > 0 ? String(lateFeeVal) : null,
         totalFee: totalFeeVal > 0 ? String(totalFeeVal) : null,
-      });
-      
-      // Increment category entries
-      await storage.incrementCategoryEntries(categoryId);
-      
+        });
+      } catch (insertError) {
+        // Release the claimed slot if the insert fails (e.g. duplicate athlete)
+        await storage.decrementCategoryEntries(categoryId).catch(() => {});
+        throw insertError;
+      }
+
       res.status(201).json({ 
         success: true, 
         registration, 
@@ -970,9 +1069,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       if (!req.file) {
         return res.status(400).json({ error: "No file uploaded" });
       }
-      const adminPwd = req.headers['x-admin-password'];
-      const isAdmin = typeof adminPwd === 'string' && adminPwd.length > 0 &&
-        (adminPwd === (process.env.ADMIN_PASSWORD || 'NKF2025!'));
+      const isAdmin = isAdminRequest(req);
       const uploadToken = req.headers['x-upload-token'] as string | undefined;
       
       // Fetch existing registration to verify token
@@ -1237,7 +1334,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   // ==================== END TOURNAMENT ROUTES ====================
 
-  app.patch("/api/athletes/:id", async (req, res) => {
+  app.patch("/api/athletes/:id", adminAuthMiddleware, async (req, res) => {
     try {
       const result = athleteRegistrationSchema.partial().safeParse(req.body);
       if (!result.success) {
@@ -1277,7 +1374,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post("/api/featured-athletes", async (req, res) => {
+  app.post("/api/featured-athletes", adminAuthMiddleware, async (req, res) => {
     try {
       const result = insertFeaturedAthleteSchema.safeParse(req.body);
       if (!result.success) {
@@ -1292,7 +1389,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.patch("/api/featured-athletes/:id", async (req, res) => {
+  app.patch("/api/featured-athletes/:id", adminAuthMiddleware, async (req, res) => {
     try {
       const result = insertFeaturedAthleteSchema.partial().safeParse(req.body);
       if (!result.success) {
@@ -1309,7 +1406,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.delete("/api/featured-athletes/:id", async (req, res) => {
+  app.delete("/api/featured-athletes/:id", adminAuthMiddleware, async (req, res) => {
     try {
       const success = await storage.deleteFeaturedAthlete(req.params.id);
       if (!success) {
@@ -1322,8 +1419,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Event Registrations API routes
-  app.get("/api/event-registrations", async (req, res) => {
+  // Event Registrations API routes (contain PII → admin only)
+  app.get("/api/event-registrations", adminAuthMiddleware, async (req, res) => {
     try {
       const { eventId, athleteId } = req.query;
       let registrations;
@@ -1385,7 +1482,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.patch("/api/event-registrations/:id", async (req, res) => {
+  app.patch("/api/event-registrations/:id", adminAuthMiddleware, async (req, res) => {
     try {
       const result = insertEventRegistrationSchema.partial().safeParse(req.body);
       if (!result.success) {
@@ -1401,7 +1498,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.delete("/api/event-registrations/:id", async (req, res) => {
+  app.delete("/api/event-registrations/:id", adminAuthMiddleware, async (req, res) => {
     try {
       const success = await storage.deleteEventRegistration(req.params.id);
       if (!success) {
@@ -1414,7 +1511,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Quick Event Registration (for users without athlete profiles)
-  app.post("/api/event-registrations/quick", async (req, res) => {
+  app.post("/api/event-registrations/quick", submissionLimiter, async (req, res) => {
     try {
       const { firstName, lastName, email, phone, categories, notes, eventId, eventTitle } = req.body;
       
@@ -1455,13 +1552,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
         eventTitle: eventTitle || event.title,
       });
       
-      // Update event participant count
-      await storage.updateEventParticipantCount(eventId, (event.currentParticipants || 0) + 1);
-      
-      res.status(201).json({ 
-        success: true, 
+      // Update event participant count (atomic increment — avoids lost updates
+      // when two people register at the same time)
+      await storage.incrementEventParticipantCount(eventId);
+
+      res.status(201).json({
+        success: true,
         registration: quickRegistration,
-        message: "Registration successful! You will receive a confirmation email shortly."
+        // Honest messaging: no email system is wired up yet, so don't promise one.
+        message: "Registration successful! The federation will be in touch with further details."
       });
     } catch (error) {
       console.error("Quick registration error:", error);
@@ -1469,71 +1568,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Featured Athletes API routes
-  app.get("/api/featured-athletes", async (req, res) => {
-    try {
-      const athletes = await storage.getAllFeaturedAthletes();
-      res.json(athletes);
-    } catch (error) {
-      res.status(500).json({ error: "Failed to fetch featured athletes" });
-    }
-  });
-
-  app.get("/api/featured-athletes/:id", async (req, res) => {
-    try {
-      const athlete = await storage.getFeaturedAthlete(req.params.id);
-      if (!athlete) {
-        return res.status(404).json({ error: "Featured athlete not found" });
-      }
-      res.json(athlete);
-    } catch (error) {
-      res.status(500).json({ error: "Failed to fetch featured athlete" });
-    }
-  });
-
-  app.post("/api/featured-athletes", async (req, res) => {
-    try {
-      const result = insertFeaturedAthleteSchema.safeParse(req.body);
-      if (!result.success) {
-        return res.status(400).json({ error: "Invalid featured athlete data", details: result.error.errors });
-      }
-      const athlete = await storage.createFeaturedAthlete(result.data);
-      res.status(201).json(athlete);
-    } catch (error) {
-      res.status(500).json({ error: "Failed to create featured athlete" });
-    }
-  });
-
-  app.patch("/api/featured-athletes/:id", async (req, res) => {
-    try {
-      const result = insertFeaturedAthleteSchema.partial().safeParse(req.body);
-      if (!result.success) {
-        return res.status(400).json({ error: "Invalid featured athlete data", details: result.error.errors });
-      }
-      const athlete = await storage.updateFeaturedAthlete(req.params.id, result.data);
-      if (!athlete) {
-        return res.status(404).json({ error: "Featured athlete not found" });
-      }
-      res.json(athlete);
-    } catch (error) {
-      res.status(500).json({ error: "Failed to update featured athlete" });
-    }
-  });
-
-  app.delete("/api/featured-athletes/:id", async (req, res) => {
-    try {
-      const success = await storage.deleteFeaturedAthlete(req.params.id);
-      if (!success) {
-        return res.status(404).json({ error: "Featured athlete not found" });
-      }
-      res.status(204).send();
-    } catch (error) {
-      res.status(500).json({ error: "Failed to delete featured athlete" });
-    }
-  });
+  // NOTE: a second, duplicate set of /api/featured-athletes routes used to be
+  // registered here (dead code — Express only ever matched the first set).
+  // Removed during the 2026-07 code health upgrade.
 
   // Contact form submission endpoint
-  app.post("/api/contact", async (req, res) => {
+  app.post("/api/contact", submissionLimiter, async (req, res) => {
     try {
       const result = contactFormSchema.safeParse(req.body);
       if (!result.success) {
@@ -1586,7 +1626,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post('/api/section-backgrounds/:sectionId', async (req, res) => {
+  app.post('/api/section-backgrounds/:sectionId', adminAuthMiddleware, async (req, res) => {
     try {
       const { sectionId } = req.params;
       const { backgroundImageUrl } = req.body;
@@ -1603,7 +1643,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.put('/api/section-backgrounds/:sectionId', async (req, res) => {
+  app.put('/api/section-backgrounds/:sectionId', adminAuthMiddleware, async (req, res) => {
     try {
       const { sectionId } = req.params;
       const { backgroundImageUrl } = req.body;
@@ -1620,7 +1660,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.delete('/api/section-backgrounds/:sectionId', async (req, res) => {
+  app.delete('/api/section-backgrounds/:sectionId', adminAuthMiddleware, async (req, res) => {
     try {
       const { sectionId } = req.params;
       const success = await storage.removeSectionBackground(sectionId);
@@ -1645,7 +1685,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.put('/api/hero-content', async (req, res) => {
+  app.put('/api/hero-content', adminAuthMiddleware, async (req, res) => {
     try {
       const content = await storage.updateHeroContent(req.body);
       res.json(content);

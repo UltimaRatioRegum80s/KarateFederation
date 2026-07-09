@@ -1,3 +1,4 @@
+import { getAdminPassword } from "@/lib/admin-auth";
 import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -27,7 +28,8 @@ export default function AdminStyleAdmins({ isAdminMode }: AdminStyleAdminsProps)
   const { toast } = useToast();
   const queryClient = useQueryClient();
 
-  const ADMIN_PASSWORD = 'NKF2025!';
+  // Password comes from the verified admin session (see lib/admin-auth)
+const ADMIN_PASSWORD = () => getAdminPassword() || '';
 
   const { data: nkfStyles } = useQuery({
     queryKey: ['/api/styles'],
@@ -43,7 +45,7 @@ export default function AdminStyleAdmins({ isAdminMode }: AdminStyleAdminsProps)
     queryKey: ['/api/admin/style-admins'],
     queryFn: async (): Promise<StyleAdmin[]> => {
       const response = await fetch('/api/admin/style-admins', {
-        headers: { 'X-Admin-Password': ADMIN_PASSWORD }
+        headers: { 'X-Admin-Password': ADMIN_PASSWORD() }
       });
       if (!response.ok) throw new Error('Failed to fetch style admins');
       return response.json();
@@ -57,7 +59,7 @@ export default function AdminStyleAdmins({ isAdminMode }: AdminStyleAdminsProps)
         method: 'POST',
         headers: { 
           'Content-Type': 'application/json',
-          'X-Admin-Password': ADMIN_PASSWORD
+          'X-Admin-Password': ADMIN_PASSWORD()
         },
         body: JSON.stringify(data)
       });
@@ -78,7 +80,7 @@ export default function AdminStyleAdmins({ isAdminMode }: AdminStyleAdminsProps)
     mutationFn: async (id: string) => {
       const response = await fetch(`/api/admin/style-admins/${id}`, {
         method: 'DELETE',
-        headers: { 'X-Admin-Password': ADMIN_PASSWORD }
+        headers: { 'X-Admin-Password': ADMIN_PASSWORD() }
       });
       if (!response.ok) throw new Error('Failed to delete style admin');
       return response.json();
@@ -98,7 +100,7 @@ export default function AdminStyleAdmins({ isAdminMode }: AdminStyleAdminsProps)
         method: 'PATCH',
         headers: { 
           'Content-Type': 'application/json',
-          'X-Admin-Password': ADMIN_PASSWORD
+          'X-Admin-Password': ADMIN_PASSWORD()
         },
         body: JSON.stringify({ isActive })
       });

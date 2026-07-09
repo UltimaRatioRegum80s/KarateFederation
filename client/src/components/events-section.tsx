@@ -8,7 +8,8 @@ import { useToast } from '@/hooks/use-toast';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { apiRequest } from '@/lib/queryClient';
 import type { SectionBackground } from '@shared/schema';
-import AdminEvents from '@/components/admin-events';
+import { lazy, Suspense } from 'react';
+const AdminEvents = lazy(() => import('@/components/admin-events'));
 
 interface EventsSectionProps {
   isAdminMode?: boolean;
@@ -218,7 +219,9 @@ export default function EventsSection({ isAdminMode = false }: EventsSectionProp
 
       {/* Events Content - AdminEvents handles both regular and admin calendar views */}
       <div className="relative z-5">
-        <AdminEvents isAdminMode={isAdminMode} />
+        <Suspense fallback={null}>
+          <AdminEvents isAdminMode={isAdminMode} />
+        </Suspense>
       </div>
     </div>
   );

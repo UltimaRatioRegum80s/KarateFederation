@@ -6,7 +6,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useToast } from '@/hooks/use-toast';
 
-import { ContactForm } from '@shared/types';
+import { type ContactForm } from '@shared/schema';
 
 export default function ContactSection() {
   const [formData, setFormData] = useState<ContactForm>({

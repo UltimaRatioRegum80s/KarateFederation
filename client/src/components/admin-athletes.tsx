@@ -1,3 +1,4 @@
+import { getAdminPassword, openAdminFile } from "@/lib/admin-auth";
 import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -20,13 +21,14 @@ export default function AdminAthletes({ isAdminMode }: AdminAthletesProps) {
   const { toast } = useToast();
   const queryClient = useQueryClient();
 
-  const ADMIN_PASSWORD = 'NKF2025!';
+  // Password comes from the verified admin session (see lib/admin-auth)
+const ADMIN_PASSWORD = () => getAdminPassword() || '';
 
   const { data: pendingAthletes, isLoading } = useQuery({
     queryKey: ['/api/admin/athletes/pending'],
     queryFn: async (): Promise<Athlete[]> => {
       const response = await fetch('/api/admin/athletes/pending', {
-        headers: { 'X-Admin-Password': ADMIN_PASSWORD }
+        headers: { 'X-Admin-Password': ADMIN_PASSWORD() }
       });
       if (!response.ok) throw new Error('Failed to fetch pending athletes');
       return response.json();
@@ -40,7 +42,7 @@ export default function AdminAthletes({ isAdminMode }: AdminAthletesProps) {
         method: 'POST',
         headers: { 
           'Content-Type': 'application/json',
-          'X-Admin-Password': ADMIN_PASSWORD
+          'X-Admin-Password': ADMIN_PASSWORD()
         },
         body: JSON.stringify({ adminNotes: notes })
       });
@@ -66,7 +68,7 @@ export default function AdminAthletes({ isAdminMode }: AdminAthletesProps) {
         method: 'POST',
         headers: { 
           'Content-Type': 'application/json',
-          'X-Admin-Password': ADMIN_PASSWORD
+          'X-Admin-Password': ADMIN_PASSWORD()
         },
         body: JSON.stringify({ adminNotes: notes })
       });
@@ -250,26 +252,24 @@ export default function AdminAthletes({ isAdminMode }: AdminAthletesProps) {
                   <h4 className="font-medium">Uploaded Documents</h4>
                   <div className="flex gap-4">
                     {selectedAthlete.birthCertificateUrl && (
-                      <a 
-                        href={`/${selectedAthlete.birthCertificateUrl}`} 
-                        target="_blank" 
-                        rel="noopener noreferrer"
+                      <button
+                        type="button"
+                        onClick={() => openAdminFile(selectedAthlete.birthCertificateUrl!)}
                         className="flex items-center gap-2 text-blue-600 hover:underline"
                       >
                         <FileText className="w-4 h-4" />
                         Birth Certificate
-                      </a>
+                      </button>
                     )}
                     {selectedAthlete.passportUrl && (
-                      <a 
-                        href={`/${selectedAthlete.passportUrl}`} 
-                        target="_blank" 
-                        rel="noopener noreferrer"
+                      <button
+                        type="button"
+                        onClick={() => openAdminFile(selectedAthlete.passportUrl!)}
                         className="flex items-center gap-2 text-blue-600 hover:underline"
                       >
                         <FileText className="w-4 h-4" />
                         Passport
-                      </a>
+                      </button>
                     )}
                     {!selectedAthlete.birthCertificateUrl && !selectedAthlete.passportUrl && (
                       <span className="text-gray-500">No documents uploaded</span>

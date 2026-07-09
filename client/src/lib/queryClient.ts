@@ -1,4 +1,5 @@
 import { QueryClient, QueryFunction } from "@tanstack/react-query";
+import { adminHeaders } from "./admin-auth";
 
 async function throwIfResNotOk(res: Response) {
   if (!res.ok) {
@@ -14,7 +15,13 @@ export async function apiRequest(
 ): Promise<Response> {
   const res = await fetch(url, {
     method,
-    headers: data ? { "Content-Type": "application/json" } : {},
+    // Admin header is attached automatically when an admin session is active,
+    // so admin-mode mutations (event CRUD, hero edits, backgrounds…) pass the
+    // server-side auth that now protects those endpoints.
+    headers: {
+      ...(data ? { "Content-Type": "application/json" } : {}),
+      ...adminHeaders(),
+    },
     body: data ? JSON.stringify(data) : undefined,
     credentials: "include",
   });
@@ -30,6 +37,7 @@ export const getQueryFn: <T>(options: {
   ({ on401: unauthorizedBehavior }) =>
   async ({ queryKey }) => {
     const res = await fetch(queryKey.join("/") as string, {
+      headers: adminHeaders(),
       credentials: "include",
     });
 

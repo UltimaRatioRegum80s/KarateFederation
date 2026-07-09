@@ -1,3 +1,4 @@
+import { getAdminPassword } from "@/lib/admin-auth";
 import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -12,7 +13,8 @@ interface AdminContactInboxProps {
   isAdminMode: boolean;
 }
 
-const ADMIN_PASSWORD = 'NKF2025!';
+// Password comes from the verified admin session (see lib/admin-auth)
+const ADMIN_PASSWORD = () => getAdminPassword() || '';
 
 export default function AdminContactInbox({ isAdminMode }: AdminContactInboxProps) {
   const [selectedMessage, setSelectedMessage] = useState<ContactSubmission | null>(null);
@@ -24,7 +26,7 @@ export default function AdminContactInbox({ isAdminMode }: AdminContactInboxProp
     queryKey: ['/api/admin/contact-submissions'],
     queryFn: async (): Promise<ContactSubmission[]> => {
       const response = await fetch('/api/admin/contact-submissions', {
-        headers: { 'X-Admin-Password': ADMIN_PASSWORD }
+        headers: { 'X-Admin-Password': ADMIN_PASSWORD() }
       });
       if (!response.ok) throw new Error('Failed to fetch contact submissions');
       return response.json();
@@ -38,7 +40,7 @@ export default function AdminContactInbox({ isAdminMode }: AdminContactInboxProp
         method: 'POST',
         headers: { 
           'Content-Type': 'application/json',
-          'X-Admin-Password': ADMIN_PASSWORD
+          'X-Admin-Password': ADMIN_PASSWORD()
         }
       });
       if (!response.ok) throw new Error('Failed to mark as read');

@@ -1,3 +1,4 @@
+import { verifyAdminPassword, clearAdminSession } from "@/lib/admin-auth";
 import { useState, useEffect } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Button } from '@/components/ui/button';
@@ -20,10 +21,12 @@ import RegionalStructureSection from '@/components/regional-structure-section';
 import ContactSection from '@/components/contact-section';
 import Footer from '@/components/footer';
 import SectionSpacer from '@/components/section-spacer';
-import AdminAthletes from '@/components/admin-athletes';
-import AdminAthleteDatabase from '@/components/admin-athlete-database';
-import AdminContactInbox from '@/components/admin-contact-inbox';
-import AdminStyleAdmins from '@/components/admin-style-admins';
+import { lazy, Suspense } from 'react';
+// Admin-only components are code-split so public visitors never download them
+const AdminAthletes = lazy(() => import('@/components/admin-athletes'));
+const AdminAthleteDatabase = lazy(() => import('@/components/admin-athlete-database'));
+const AdminContactInbox = lazy(() => import('@/components/admin-contact-inbox'));
+const AdminStyleAdmins = lazy(() => import('@/components/admin-style-admins'));
 
 export default function Home() {
   const [globalAdminMode, setGlobalAdminMode] = useState(false);
@@ -62,6 +65,7 @@ export default function Home() {
   const toggleGlobalAdminMode = () => {
     if (globalAdminMode) {
       // Exit admin mode
+      clearAdminSession();
       setGlobalAdminMode(false);
       toast({ title: "Admin Mode", description: "Exited admin mode" });
     } else {
@@ -70,8 +74,9 @@ export default function Home() {
     }
   };
 
-  const handlePasswordSubmit = () => {
-    if (password === 'NKF2025!') {
+  const handlePasswordSubmit = async () => {
+    const ok = await verifyAdminPassword(password);
+    if (ok) {
       setGlobalAdminMode(true);
       setIsPasswordDialogOpen(false);
       setPassword('');
@@ -156,10 +161,12 @@ export default function Home() {
       {/* Admin Panels */}
       {globalAdminMode && (
         <div className="container mx-auto px-4 pt-24 pb-4 space-y-4">
-          <AdminAthletes isAdminMode={globalAdminMode} />
-          <AdminAthleteDatabase isAdminMode={globalAdminMode} />
-          <AdminContactInbox isAdminMode={globalAdminMode} />
-          <AdminStyleAdmins isAdminMode={globalAdminMode} />
+          <Suspense fallback={null}>
+            <AdminAthletes isAdminMode={globalAdminMode} />
+            <AdminAthleteDatabase isAdminMode={globalAdminMode} />
+            <AdminContactInbox isAdminMode={globalAdminMode} />
+            <AdminStyleAdmins isAdminMode={globalAdminMode} />
+          </Suspense>
         </div>
       )}
       

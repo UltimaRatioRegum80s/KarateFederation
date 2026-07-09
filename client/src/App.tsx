@@ -14,6 +14,9 @@ function Router() {
       <Route path="/" component={Home} />
       <Route path="/register/athlete" component={AthleteRegistration} />
       <Route path="/register/event" component={EventRegistration} />
+      {/* Canonical route names per Governance Document v1.0 (aliases) */}
+      <Route path="/athlete-registration" component={AthleteRegistration} />
+      <Route path="/event-registration" component={EventRegistration} />
       <Route component={NotFound} />
     </Switch>
   );

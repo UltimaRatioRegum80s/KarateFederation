@@ -4,3 +4,9 @@ dist
 server/public
 vite.config.ts.*
 *.tar.gz
+# Uploaded documents contain PII (birth certificates, passports, indemnity
+# forms) and must never be committed to version control.
+uploads/
+# Environment secrets
+.env
+.env.*

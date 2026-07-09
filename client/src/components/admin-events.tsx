@@ -1,3 +1,4 @@
+import { getAdminPassword } from "@/lib/admin-auth";
 import { useState, useCallback, useEffect } from 'react';
 import React from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
@@ -1533,7 +1534,7 @@ export default function AdminEvents({ isAdminMode }: AdminEventsProps) {
               <AdminCategoryBuilder
                 eventId={categoryBuilderEvent.id}
                 eventTitle={categoryBuilderEvent.title}
-                adminToken="NKF2025!"
+                adminToken={getAdminPassword() || ""}
               />
             )}
           </DialogContent>
@@ -1554,7 +1555,7 @@ export default function AdminEvents({ isAdminMode }: AdminEventsProps) {
             {dashboardEvent && (
               <AdminInvoiceDashboard
                 eventId={dashboardEvent.id}
-                adminToken="NKF2025!"
+                adminToken={getAdminPassword() || ""}
               />
             )}
           </DialogContent>

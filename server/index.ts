@@ -6,6 +6,15 @@ const app = express();
 app.use(express.json({ limit: '10mb' })); // Increase limit for base64 image uploads
 app.use(express.urlencoded({ extended: false, limit: '10mb' }));
 
+// Basic security headers (lightweight alternative to helmet)
+app.use((_req, res, next) => {
+  res.setHeader("X-Content-Type-Options", "nosniff");
+  res.setHeader("X-Frame-Options", "SAMEORIGIN");
+  res.setHeader("Referrer-Policy", "strict-origin-when-cross-origin");
+  res.setHeader("Permissions-Policy", "camera=(), microphone=(), geolocation=()");
+  next();
+});
+
 app.use((req, res, next) => {
   const start = Date.now();
   const path = req.path;
@@ -43,8 +52,12 @@ app.use((req, res, next) => {
     const status = err.status || err.statusCode || 500;
     const message = err.message || "Internal Server Error";
 
-    res.status(status).json({ message });
-    throw err;
+    // Log the error, but never re-throw: re-throwing inside an Express error
+    // handler crashes the whole process on any unhandled route error.
+    console.error("Unhandled route error:", err);
+    if (!res.headersSent) {
+      res.status(status).json({ message });
+    }
   });
 
   // importantly only setup vite in development and after
